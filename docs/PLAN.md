@@ -9,6 +9,7 @@
 ## Pre-S0 — finish the design interview  `[~]`
 Settle the open questions in DESIGN.md §15 in design-interview rounds, then break S0 into final steps.
 - [x] Round 1–7 (2026-12-09): D1–D35 decided
+- [x] Follow-up (2026-12-09): D36–D40 decided
 - [ ] Gates walkthrough (wording, severities, exemptions)
 - [ ] Adoption audit checklist
 - [ ] Conversational-approval phrase list + negation test cases
@@ -22,13 +23,14 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 
 ### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[ ]`
 - Goal: a clean public repo that already enforces the rename rule (D35)
-- Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist)
+- Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist);
+  footprint-test scaffold with a fixture HOME (shell rc, git config, user statusLine) for D36
 - Touches: brand.json, package.json, tsconfig, vitest config, README.md, LICENSE, .gitignore, test/brand/**
 - Done when: `npm test` green, brand-leak test seen failing on a planted string; the human pushes the repo public
 
 ### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
-  AskUserQuestion results, every permission mode)
+  AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -36,9 +38,15 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   `allowManagedHooksOnly`, using a throwaway hello-world plugin
 - Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
 
+### S0.3b — Live dev loop spike (D39)  `[ ]`
+- Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
+  agents and output style; timing of the launcher plus a channel switch (latency added per hook)
+- Done when: findings recorded and ADR 0011 updated
+
 ### S0.4 — Statusline rendering  `[ ]`
-- Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals
-- Done when: findings + a screenshot; fallback ladder confirmed
+- Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
+  composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37)
+- Done when: findings + a screenshot; fallback ladder confirmed; compose behaviour confirmed
 
 ### S0.5 — Revert check in the sandbox  `[ ]`
 - Goal: run "new tests against the pre-change source" in a sandboxed scratch copy for Node/TS, Python, PHP
@@ -63,6 +71,8 @@ Hook contract tests against the S0.2 fixtures.
 Step 1 is a mockup sign-off (terminal screenshot + HTML mockup). Then: statusline (gradient, chips, fallbacks,
 "⟲ clear" chip), session banner, output style, usage ledger, `/claudemod:usage`. ClaudeMod goes live on its own
 repo.
+- Step: **dev channel live** (D39): launcher + channels + `/claudemod:promote dev|stable|rollback`; a product
+  project runs `dev`, the ClaudeMod repo runs `stable`; channel chip and "build is live" notice.
 
 ## S3 — Workflow  `[ ]`
 Rules modules, `/claudemod:setup` (profile interview), `/claudemod:init` (stack detection, templates, sandbox
@@ -91,3 +101,5 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 
 ## Progress log
 - 2026-12-09 — Design interview rounds 1–7; D1–D35 decided; DESIGN.md, PLAN.md and ADRs written.
+- 2026-12-09 — D36–D40 decided (respect user customizations, statusline composition, plan mode reminded +
+  enforced, live dev channels, one sandboxed session per project); ADR 0010–0011; S0.3b spike added.

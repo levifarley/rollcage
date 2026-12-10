@@ -83,6 +83,11 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D33 | **Auto mode** is the expected building mode. Gates run in every mode; deny beats auto-approval; planning still requires plan mode | ✅ |
 | D34 | Answers given in Claude Code's question dialogs count as human input for approvals | ✅ |
 | D35 | **Rename-ready**: the name lives only in `brand.json`; generated everywhere else; a test fails on stray brand strings; `legacyNames` migration; `docs/RENAME.md` runbook | ✅ |
+| D36 | **Respect user customizations** (§3.5): ClaudeMod writes only the Claude Code settings keys it needs, `~/.claude/claudemod/` and `.claudemod/`. It never touches shell rc files, `PS1`/`PROMPT_COMMAND`, terminal config, git config, env exports, `LS_COLORS`, fonts or `theme`. Existing values (statusLine, spinnerVerbs, outputStyle, sandbox) are merged or composed, never overwritten without an opt-in; every write shows a diff and keeps a backup; uninstall restores byte for byte | ✅ |
+| D37 | **Statusline composition**: an existing user or managed statusLine is composed with ClaudeMod's, not replaced (§3.5). Branch chip on by default; `statusline.hide: ["branch"]` (or any chip id) hides it, e.g. when the shell prompt already shows git | ✅ |
+| D38 | **Plan mode for planning, reminded and enforced.** *Remind:* UserPromptSubmit spots planning intent (`/claudemod:plan`, "let's plan / design …", a change to a recorded decision, phase `planning`) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work; the plan skill calls EnterPlanMode first. *Enforce* by profile (coach warn / guided ask / strict deny, D9): outside plan mode, writes during `planning`, edits to `docs/DESIGN.md`, `docs/PLAN.md` or `docs/adr/` that aren't part of the approved step, and Bash commands that write those files. The plan file is always writable | ✅ |
+| D39 | **Live dev loop** (§8.4): ClaudeMod can be developed in one window while another project uses it. Updates reach the using window through **one-step human-promoted channels** (`release` / `stable` / `dev`), never auto-live, because Claude must not change another Claude's guardrails unreviewed. The window developing ClaudeMod runs last-known-good (`stable`), so a broken dev build can't lock out its own fix | ✅ |
+| D40 | **One sandboxed session per project.** ClaudeMod recommends starting Claude in the project's own folder, sandboxed to it, one window per project. At SessionStart the sandbox gate also warns when the working directory isn't the project root, or when extra directories (`/add-dir`, `--add-dir`) reach into another project, and says how to open a separate session there instead (coach tip / guided ask / strict refuses to start a step until resolved or overridden, D25). Pairs with D39: windows share only human-promoted channel builds | ✅ |
 
 ## 3. Architecture
 
@@ -90,7 +95,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 claudemod/                     (plugin repo = marketplace)
 ├─ brand.json                  the only place the name, glyph and colours live (D35)
 ├─ .claude-plugin/             plugin.json, marketplace.json (generated from brand.json)
-├─ hooks/hooks.json            every hook event → node ${CLAUDE_PLUGIN_ROOT}/dist/engine.js hook <event>
+├─ hooks/hooks.json            every hook event → a tiny stable launcher → the channel's engine.js (§8.4)
 ├─ dist/engine.js              ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
 ├─ src/                        TypeScript: dispatcher, config, state, gates/, adapters/, providers/,
 │                              events/, usage/, ui/
@@ -126,7 +131,8 @@ Keys that weaken enforcement can only change through the human promote flow (§8
 `.claudemod/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
 append-only `events.jsonl` and `usage.jsonl`, and `snapshots/` (pre-edit copies of changed files, used for diffs
 and revert checks without git). Atomic writes (temp file + rename), a lockfile with stale-lock recovery, and
-state keyed per worktree for parallel lanes.
+state keyed per worktree for parallel lanes. State files carry a schema version (§8.4: builds of different ages
+may read the same state).
 
 ### 3.4 Machine-readable PLAN.md
 Steps use this format (parser is tolerant and reports precise errors):
@@ -145,6 +151,29 @@ Steps use this format (parser is tolerant and reports precise errors):
 Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only when verified this session), `[!]` blocked
 (one-line reason, stop and ask).
 
+### 3.5 Coexisting with user customizations (D36, D37)
+- **Write footprint.** ClaudeMod writes only the Claude Code settings keys it needs (with the rules below),
+  `~/.claude/claudemod/` and the project's `.claudemod/`. It never writes shell rc files, `PS1`/`PROMPT_COMMAND`,
+  terminal or font config, git config, environment exports, `LS_COLORS` or `theme`. Every settings write shows a
+  diff and keeps a backup, and uninstall undoes it byte for byte.
+- **Statusline composition.** If a statusLine already exists, setup doesn't replace it. It records it, and
+  ClaudeMod's statusline *composes* it:
+  - only a **user or managed** statusLine is composed, never a project-scoped one: a project command is project
+    code, which ClaudeMod never runs (ADR 0004). A project-scoped statusLine is left alone and `doctor` reports it;
+  - Claude Code's statusline stdin JSON is passed through unchanged; the user's output is printed **verbatim**
+    (colours, line count) and ClaudeMod's chips follow it; when the line is too narrow, ClaudeMod's chips drop
+    first;
+  - the user command gets a timeout (~300 ms): on timeout its last cached output is shown dimmed; on error its
+    line is dropped and `doctor` warns;
+  - a recursion guard (an environment marker) stops a user statusline that itself calls ClaudeMod from looping;
+  - in managed environments the administrator sets the composed command (D4); ClaudeMod never edits managed
+    settings;
+  - uninstall puts the original statusLine back.
+- **Other settings** (spinnerVerbs, outputStyle) are set only when empty; otherwise setup shows what it would add
+  and asks for an opt-in. Sandbox settings are merged, never overwritten (§4).
+- **Hiding chips:** `statusline.hide: ["branch", …]` hides any chip by id (e.g. the branch chip when the shell
+  prompt already shows git).
+
 ## 4. Workflow and gates
 
 Phases: `uninitialized → adopting? → planning → plan-approved → step-active(Sx.y) → step-review →
@@ -152,14 +181,14 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 
 | Gate | When | Behaviour |
 |---|---|---|
-| plan-mode | edits during `planning` | outside plan mode → deny "switch to plan mode (Shift+Tab)"; the plan file is always writable |
+| plan-mode | user prompt with planning intent; Edit/Write/Bash while `planning` or on design docs | *remind:* planning intent (`/claudemod:plan`, "let's plan / design …", changing a recorded decision, phase `planning`) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work. *Enforce* outside plan mode (coach warn / guided ask / strict deny): writes during `planning`, edits to DESIGN.md / PLAN.md / `docs/adr/` that aren't part of the approved step, and Bash commands that write them. The plan file is always writable (D38) |
 | approval | user prompt, question answers, ExitPlanMode | records human approval with the plan hash and covered steps (§5.3) |
 | scope | Edit/Write | file outside the active step's `Touches:` → deny (strict) with the way to extend scope |
 | tdd-red-first | Edit/Write on source | needs a new/changed test in this step **and** an observed failing run before production edits. Exempt: refactor steps (green before and after), docs/config/generated files, `spike` steps, characterization steps (§6), human override |
 | test-integrity | Edit on tests | removing assertions, adding skip/only/xfail, deleting tests, loosening snapshots → needs the human |
 | discrimination | step completion | basic provider: **revert check** (new tests run against the pre-change source in a sandboxed scratch copy and must fail) + test-smell lint. Pluggable providers: mutation tools per stack, external test tools |
 | anti-loop | after tool runs | same failing test/command 3× → stop, mark `[!]`, report what was tried |
-| sandbox | session start, entering a step | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Native Windows: one-time recorded opt-out |
+| sandbox | session start, entering a step | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Native Windows: one-time recorded opt-out. Also at session start (D40): working directory isn't the project root, or extra directories (`/add-dir`, `--add-dir`) reach into another project → coach tip / guided ask / strict refuses to start a step until resolved or overridden, with how to open a separate session there |
 | secrets | Write/Edit | high-confidence secret patterns → deny |
 | budget | spawning agents, Stop | step/sprint token budget: warn at 80%, block at 100% (strict); fan-out cap |
 | docs | step end | PLAN.md status log + NOTES.md entry before `[x]` |
@@ -237,6 +266,35 @@ Code hooks) and **its own tests** (required). Interfaces frozen in v1: `Gate`, `
 `claudemod.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
 Text in a repo can never change gates; only human-promoted config can.
 
+### 8.4 Developing ClaudeMod while using it (D39, ADR 0011)
+Two windows: a **product window** (another project, built with ClaudeMod enforcing) and the **ClaudeMod window**
+(this repo). Changes made in the ClaudeMod window should reach the product window in near real time, but only after
+a human promotes them.
+- **Channels:** `release` (the installed plugin), `stable` (last-known-good promoted build), `dev` (newest promoted
+  build). Each project picks one with `channel` in `.claudemod/config.local.json`. The product window uses `dev`;
+  the ClaudeMod repo uses `stable`, so a broken dev build can't lock out its own fix.
+- **Flow:** the ClaudeMod window builds `dist/engine.js` + markdown and runs the tests → the human runs
+  `/claudemod:promote dev` (human-only, D19) → the build is copied to a channel folder Claude can't write
+  (`~/.claude/claudemod/channels/dev/<build-id>/`, with a manifest + checksums) and a `current` pointer flips
+  atomically. A dev build that has proven itself is promoted to `stable`; `/claudemod:promote rollback` flips the
+  pointer back.
+- **What goes live when:** the engine (gates, statusline, config) runs as a fresh process per hook, so a new build
+  applies at the **next tool call or statusline refresh**, with no restart. Rules injected at SessionStart apply
+  after the next `/clear`. Skills, agents and the output style need a plugin reload or a new session (spike S0.3b).
+  `hooks.json` subscribes to every event once and the dispatcher routes internally, so adding gates never needs a
+  `hooks.json` change.
+- **Loading:** the plugin's hook entry is a tiny, stable **launcher**: read the project's channel → resolve
+  `current` → run that engine. It only reads channel folders written by the human promote flow and verifies them
+  against the manifest checksum. A missing or bad build falls back to `stable`, then `release`, and the statusline
+  goes amber. (Spike first, S0.3b: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; if they do, the
+  product window can use `claude --plugin-dir <channel>` instead.)
+- **Visibility:** a channel chip (`dev 3f2a · 2m`) in the product window's statusline. After a switch, a one-line
+  notice at the next prompt: "ClaudeMod dev build 3f2a is live: <changelog line>".
+- **State safety:** state files carry a schema version; a dev build never migrates state in place without a
+  backup, and an older build reading newer state goes advisory instead of crashing.
+- **Kill switch:** `/claudemod:promote rollback` or `channel: stable`; `claude --no-plugins` as a last resort.
+- Each window stays in its own sandboxed session (D40); the channel folder is the only thing they share.
+
 ## 9. Parallel work with subagents
 A subagent is a separate Claude with its own clean context, a narrow job, limited tools and its own model. It
 returns only a summary. It keeps the main context small and lets independent jobs run at once, but it spends the
@@ -282,8 +340,18 @@ One system across statusline, banner, output style, README and social card.
   ✳✚ claudemod  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · ⎇ lane-2
   sonnet·high  $0.42 est · ctx 38% · 5h ▰▰▰▱▱ 41% · 7d ▰▱▱▱▱ 12%
   ```
+- **Composed with a user statusline** (D37, §3.5): the user's line is printed first, verbatim; ClaudeMod's chips
+  follow and drop first when narrow. With `statusline.hide: ["branch"]`:
+  ```
+  ~/proj  main ✓  12:04                                    ← user's own statusline, untouched
+  ✳✚ claudemod  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · dev 3f2a · 2m
+  ```
+- **Channel chip** (D39): `dev 3f2a · 2m` (channel, build id, age) when a project runs a non-`release` channel;
+  amber when the launcher fell back.
+- *Proposed, not decided:* `palette: theme` option that maps chip colours onto the user's terminal palette
+  (16-colour) instead of 24-bit brand colours.
 - One-line gradient banner at session start; `claudemod` output style for consistent report blocks; optional
-  spinner verbs via setup.
+  spinner verbs via setup, **only when the user has none** (D36).
 
 ## 13. Edge-case register
 Each item gets a design answer and a test before its sprint closes.
@@ -297,6 +365,15 @@ by hand · approval words inside pasted text · negated approvals ("don't go ahe
 (state on disk, re-injection) · init in a home or root folder (refused) · uninstall restores backed-up settings ·
 managed environments that block non-managed hooks and statuslines · a renamed install finding legacy state.
 
+User customizations and dev loop (D36–D40): an existing user statusLine (composed) · a slow, failing or multi-line
+user statusline (timeout → cached dimmed, error → dropped + `doctor`, lines kept verbatim) · a project-scoped
+statusLine (never run, reported) · a shell prompt that already shows git (`statusline.hide`) · existing
+spinnerVerbs/outputStyle (left alone, opt-in) · planning started outside plan mode (remind, then gate) · design-doc
+edits through Bash (plan-mode gate) · a dev build that breaks mid-session (launcher falls back, amber) · a promote
+during a running tool call (atomic pointer flip; the running hook finishes on the old build) · an old build reading
+newer state (advisory, no crash) · two windows writing the same state (only the product project runs `dev`; each
+project's state is its own) · session started outside the project root · `/add-dir` into another project (D40).
+
 ## 14. Testing ClaudeMod
 Test-first with vitest:
 1. unit: gates, parser, config, state, UI rendering
@@ -304,6 +381,11 @@ Test-first with vitest:
 3. end-to-end on fixture projects (tiny repos per first-class stack)
 4. `claude plugin eval` scenario evals (manual/weekly, budget-capped)
 5. CI matrix Linux/macOS/Windows × Node 20/22/24; CI also fails if `dist/` is stale or a brand string leaks
+6. **footprint test** (D36): a fixture HOME with a shell rc, git config and a user statusLine → install + setup
+   write only inside the D36 allowlist, and uninstall leaves every file byte-identical
+7. statusline **compose** unit tests: verbatim output, timeout → cached dimmed, error → dropped, multi-line,
+   recursion guard, `hide`
+8. **launcher** tests (D39): channel resolution, checksum failure → fallback `stable` → `release`, rollback
 Dogfooding from Sprint 2.
 
 ## 15. Open questions (settle before Sprint 0 starts)

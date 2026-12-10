@@ -2,6 +2,7 @@
 
 - Status: Accepted (proposed default, D5)
 - Date: 2026-12-09
+- Refined by: ADR 0010 (existing statusLine and other user settings are composed or merged, never overwritten)
 
 ## Context
 ClaudeMod must be easy to install for anyone using Claude Code, on any OS, and easy to update and uninstall. Cloning files into ~/.claude mixes ClaudeMod with the user's own configuration and has no versioning.
