@@ -5,13 +5,16 @@
 > Rules: one step per focused session; `/clear` between steps; tests first and seen failing; a step is `[x]` only
 > when verified in the current session; max 3 attempts at the same failure, then `[!]` and report.
 > Markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked.
+> Every sprint ends with a retro that also harvests practice candidates (NOTES.md `→ practice candidate:` lines,
+> `docs/PRACTICES.md`): promote, keep watching or drop, each promotion approved (D46).
 
 ## Pre-S0 — finish the design interview  `[~]`
 Settle the open questions in DESIGN.md §15 in design-interview rounds, then break S0 into final steps.
 - [x] Round 1–7 (2026-12-09): D1–D35 decided
 - [x] Follow-up (2026-12-09): D36–D40 decided
-- [ ] Gates walkthrough (wording, severities, exemptions)
+- [x] Gates walkthrough (2026-12-10): D41–D45 decided, §4 rewritten, ADR 0012
 - [ ] Adoption audit checklist
+- [ ] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
@@ -30,7 +33,10 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 
 ### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
-  AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38)
+  AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
+  hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
+  the human and what the model receives (D42); which output at UserPromptSubmit / PreToolUse is shown to the human
+  once, for the one-shot background-result line (D48)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -45,7 +51,9 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 
 ### S0.4 — Statusline rendering  `[ ]`
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
-  composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37)
+  composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
+  style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
+  event or only on the next message (D48 result chips)
 - Done when: findings + a screenshot; fallback ladder confirmed; compose behaviour confirmed
 
 ### S0.5 — Revert check in the sandbox  `[ ]`
@@ -103,3 +111,9 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - 2026-12-09 — Design interview rounds 1–7; D1–D35 decided; DESIGN.md, PLAN.md and ADRs written.
 - 2026-12-09 — D36–D40 decided (respect user customizations, statusline composition, plan mode reminded +
   enforced, live dev channels, one sandboxed session per project); ADR 0010–0011; S0.3b spike added.
+- 2026-12-10 — Gates walkthrough: D41–D45 (severity floors, `[claudemod]` message form + colours, red = assertion
+  failure, file classes, `:mod` → `:customize`); DESIGN.md §4 rewritten with a severity column; ADR 0012.
+- 2026-12-10 — D46 (lessons from building ClaudeMod feed its standards via the retro; docs/PRACTICES.md with five
+  first candidates) and D47 proposed (ClaudeMod adapts to each user through the same approved loop).
+- 2026-12-10 — D48: background results shown live in the statusline, else once at the next prompt, always in
+  `/claudemod:status`; `done` / `failed` verbs added to D42; S0.2/S0.4 spikes extended.

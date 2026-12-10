@@ -56,10 +56,10 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D6 | **No MCP server** in v1 | proposed |
 | D7 | Defaults are **Pro-plan friendly**: 1 write lane + read-only helpers, per-step budgets, checkpoint stop at ~85% of the 5-hour window | ✅ |
 | D8 | Generic **TestProvider** interface: detect / map / generate / discriminate / report (all optional) so test-generation tools can plug in | ✅ |
-| D9 | **Strict by default** (profiles: `coach` warn, `guided` ask, `strict` deny). Every block = why + exact next step + how a human overrides. `/claudemod:why` explains the last decision | ✅ |
+| D9 | **Strict by default** (profiles: `coach` warn, `guided` ask, `strict` deny). Every block = why + exact next step + how a human overrides. `/claudemod:why` explains the last decision. Some gates have a severity floor (D41) | ✅ |
 | D10 | Approval from the human only: ExitPlanMode acceptance, the approval word, conversational approval (D27) or question-dialog answers (D34). Recorded with a plan hash; scope changes invalidate it | ✅ |
 | D11 | License **MIT**, SPDX headers on source files | ✅ |
-| D12 | Native Windows supported; no sandbox there, so the sandbox gate needs a one-time recorded opt-out; amber "no sandbox" chip; docs recommend WSL2 | ✅ |
+| D12 | Native Windows supported; no sandbox there, so the sandbox floor (D41) needs the explicit human opt-out (available on any platform without a working sandbox, D41); amber "no sandbox" chip; docs recommend WSL2 | ✅ |
 | D13 | Templates: public `NOTES.md` (decisions, lessons, changelog) + optional private, gitignored `.claudemod/journal.md` (talking points, numbers, blog ideas) | ✅ |
 | D14 | Build pace ~20 h/week on a Pro plan; plan around the weekly cap; dogfood budget features from Sprint 2 | ✅ |
 | D15 | Name `claudemod` (display "ClaudeMod"); original asterisk artwork, never Anthropic's; "unofficial" notice; brand guidance checked in Sprint 0 | ✅ |
@@ -79,7 +79,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D29 | ClaudeMod is developed **dogfooding** itself from Sprint 2 (its own gates enforce its own rules on this repo) | ✅ |
 | D30 | README: developers first, reviewers/employers impressed; honest about limits | ✅ |
 | D31 | The **design interview** (§7) is ClaudeMod's standard planning flow: `/claudemod:plan` | ✅ |
-| D32 | **Context hygiene**: ClaudeMod tells the user when to `/clear` (after plan approval, at step/sprint ends, when context > ~60%); state lives on disk, and SessionStart re-injects "where we are" | ✅ |
+| D32 | **Context hygiene**: ClaudeMod tells the user when to `/clear` (after plan approval, at step/sprint ends, when context > ~60%); state lives on disk, and SessionStart re-injects "where we are". `/clear` at step end is **enforced in every profile**: the next step can't start until it has run (D41) | ✅ |
 | D33 | **Auto mode** is the expected building mode. Gates run in every mode; deny beats auto-approval; planning still requires plan mode | ✅ |
 | D34 | Answers given in Claude Code's question dialogs count as human input for approvals | ✅ |
 | D35 | **Rename-ready**: the name lives only in `brand.json`; generated everywhere else; a test fails on stray brand strings; `legacyNames` migration; `docs/RENAME.md` runbook | ✅ |
@@ -87,7 +87,15 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D37 | **Statusline composition**: an existing user or managed statusLine is composed with ClaudeMod's, not replaced (§3.5). Branch chip on by default; `statusline.hide: ["branch"]` (or any chip id) hides it, e.g. when the shell prompt already shows git | ✅ |
 | D38 | **Plan mode for planning, reminded and enforced.** *Remind:* UserPromptSubmit spots planning intent (`/claudemod:plan`, "let's plan / design …", a change to a recorded decision, phase `planning`) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work; the plan skill calls EnterPlanMode first. *Enforce* by profile (coach warn / guided ask / strict deny, D9): outside plan mode, writes during `planning`, edits to `docs/DESIGN.md`, `docs/PLAN.md` or `docs/adr/` that aren't part of the approved step, and Bash commands that write those files. The plan file is always writable | ✅ |
 | D39 | **Live dev loop** (§8.4): ClaudeMod can be developed in one window while another project uses it. Updates reach the using window through **one-step human-promoted channels** (`release` / `stable` / `dev`), never auto-live, because Claude must not change another Claude's guardrails unreviewed. The window developing ClaudeMod runs last-known-good (`stable`), so a broken dev build can't lock out its own fix | ✅ |
-| D40 | **One sandboxed session per project.** ClaudeMod recommends starting Claude in the project's own folder, sandboxed to it, one window per project. At SessionStart the sandbox gate also warns when the working directory isn't the project root, or when extra directories (`/add-dir`, `--add-dir`) reach into another project, and says how to open a separate session there instead (coach tip / guided ask / strict refuses to start a step until resolved or overridden, D25). Pairs with D39: windows share only human-promoted channel builds | ✅ |
+| D40 | **One sandboxed session per project.** ClaudeMod recommends starting Claude in the project's own folder, sandboxed to it, one window per project. At SessionStart the sandbox gate also checks that the working directory is the project root and that extra directories (`/add-dir`, `--add-dir`) don't reach into another project, and says how to open a separate session there instead. Both are part of the sandbox **severity floor** (D41): no step starts in any profile until resolved or overridden once (D25). `/add-dir` to a folder that isn't a project only gets a notice. Pairs with D39: windows share only human-promoted channel builds | ✅ |
+| D41 | **Severity floors** (ADR 0012): some gates deny in every profile, whatever coach/guided/strict says: `secrets`, `self-protect`, `sandbox` (no sandbox, cwd ≠ project root, `/add-dir` into another project), `budget` at 100% and `context` at step end. `test-integrity` is at least *ask*. Floor bypasses are narrow: secrets once per match; self-protect never (only `/claudemod:customize` + promote); budget by a human-approved new budget; no sandbox by an **explicit human opt-out** on any platform (no reason needed, risks shown and confirmed, recorded, amber chip stays, listed in every sprint report) | ✅ |
+| D42 | **Message form**: every ClaudeMod message starts with the brand tag `[claudemod]` (generated from `brand.json`, D35) and one verb: **blocked** / **needs your OK** / **warning** / **notice**, plus **done** / **failed** for background results (D48). A block is three lines: `<verb> · <gate>: <what>`, `→ Next: <exact step>`, `→ Override (human): …` (floor gates: `→ Human route: …`). Styled for the human in the §12 system: gradient tag, dim brackets, verb colour (blocked red, needs your OK violet, warning amber, notice grey), bold gate id, blue arrows, green commands, same fallback ladder. Claude always receives the plain text, never escape codes. `/claudemod:why` gives the long form, adapted to the D28 experience level. No emoji | ✅ |
+| D43 | **Red means the right failure**: the observed failing run for `tdd-red-first` must fail on an assertion, or on a missing new symbol. Syntax errors, import errors of existing modules and setup crashes don't count | ✅ |
+| D44 | **File classes** (source / test / exempt) come from each stack adapter's default patterns, overridden by config globs (`files.source`, `files.test`, `files.exempt`). Files nothing matches count as **source** | ✅ |
+| D45 | `/claudemod:mod` renamed **`/claudemod:customize`** (clearer; "update" would read as updating the plugin version) | ✅ |
+| D46 | **Building ClaudeMod feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone | ✅ |
+| D47 | **ClaudeMod adapts to each user the same way** (§11.2): it notices signals (repeated corrections, the same override again and again, free-text answers that change a recommendation, "I prefer …"), keeps them as candidates with evidence, and proposes them at the retro. Only human-approved candidates take effect, as a personal profile or project rules. Adaptation never weakens enforcement (that stays `/claudemod:customize` + promote, D41) and every learned preference is visible and reversible. Mechanics in §15 | proposed |
+| D48 | **Background results** (§4.1): anything ClaudeMod runs or watches that finishes in the background is shown where the user already looks: a live statusline chip first; without one, a one-shot line at the next prompt or tool call (then cleared); always kept in `/claudemod:status` and the step report. Adds two verbs to D42, **done** (green) and **failed** (red), for background results only. Failures and warnings always show; successes are batched; each result shows once. Failures also reach Claude as plain text | ✅ |
 
 ## 3. Architecture
 
@@ -179,22 +187,59 @@ Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only whe
 Phases: `uninitialized → adopting? → planning → plan-approved → step-active(Sx.y) → step-review →
 (next step | sprint-review) → retro`.
 
-| Gate | When | Behaviour |
-|---|---|---|
-| plan-mode | user prompt with planning intent; Edit/Write/Bash while `planning` or on design docs | *remind:* planning intent (`/claudemod:plan`, "let's plan / design …", changing a recorded decision, phase `planning`) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work. *Enforce* outside plan mode (coach warn / guided ask / strict deny): writes during `planning`, edits to DESIGN.md / PLAN.md / `docs/adr/` that aren't part of the approved step, and Bash commands that write them. The plan file is always writable (D38) |
-| approval | user prompt, question answers, ExitPlanMode | records human approval with the plan hash and covered steps (§5.3) |
-| scope | Edit/Write | file outside the active step's `Touches:` → deny (strict) with the way to extend scope |
-| tdd-red-first | Edit/Write on source | needs a new/changed test in this step **and** an observed failing run before production edits. Exempt: refactor steps (green before and after), docs/config/generated files, `spike` steps, characterization steps (§6), human override |
-| test-integrity | Edit on tests | removing assertions, adding skip/only/xfail, deleting tests, loosening snapshots → needs the human |
-| discrimination | step completion | basic provider: **revert check** (new tests run against the pre-change source in a sandboxed scratch copy and must fail) + test-smell lint. Pluggable providers: mutation tools per stack, external test tools |
-| anti-loop | after tool runs | same failing test/command 3× → stop, mark `[!]`, report what was tried |
-| sandbox | session start, entering a step | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Native Windows: one-time recorded opt-out. Also at session start (D40): working directory isn't the project root, or extra directories (`/add-dir`, `--add-dir`) reach into another project → coach tip / guided ask / strict refuses to start a step until resolved or overridden, with how to open a separate session there |
-| secrets | Write/Edit | high-confidence secret patterns → deny |
-| budget | spawning agents, Stop | step/sprint token budget: warn at 80%, block at 100% (strict); fan-out cap |
-| docs | step end | PLAN.md status log + NOTES.md entry before `[x]` |
-| report | step end | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block |
-| context | step end, high context | "⟲ clear" prompt (D32) |
-| self-protect | Edit/Write/Bash | live ClaudeMod config/extensions/plugin files → deny with "stage it: /claudemod:mod" |
+| Gate | When | Severity | Behaviour |
+|---|---|---|---|
+| plan-mode | user prompt with planning intent; Edit/Write/Bash while `planning` or on design docs | warn / ask / deny | *remind:* planning intent (`/claudemod:plan`, "let's plan / design …", changing a recorded decision, phase `planning`) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work. *Enforce* outside plan mode: writes during `planning`, edits to DESIGN.md / PLAN.md / `docs/adr/` that aren't part of the approved step, and Bash commands that write them. The plan file is always writable (D38) |
+| approval | user prompt, question answers, ExitPlanMode | records only | records human approval with the plan hash and covered steps (§5.3) |
+| scope | Edit/Write | warn / ask / deny | file outside the active step's `Touches:`. Next step: Claude proposes a one-line `Touches:` amendment with a reason and the human approves it (any §5.3 route) → plan hash updated. A one-time override also works |
+| tdd-red-first | Edit/Write on source | warn / ask / deny | needs a new/changed test in this step **and** an observed failing run before production edits. Red = assertion failure or missing new symbol (D43). File classes from adapter defaults + config globs, unknown = source (D44). Exempt: refactor steps (green before and after), docs/config/generated files, `spike` steps, characterization steps (§6), human override |
+| test-integrity | Edit on tests | **ask** / ask / deny | removing assertions, adding skip/only/xfail, deleting tests, loosening snapshots → needs the human (coach asks too, D41) |
+| discrimination | step completion | warn / ask / deny | basic provider: **revert check** (new tests run against the pre-change source in a sandboxed scratch copy and must fail) + test-smell lint. **Per-test verdict:** each new test that passes on the old code is named; the step can't be `[x]` until each is fixed or accepted by the human with a reason. Pluggable providers: mutation tools per stack, external test tools |
+| anti-loop | after tool runs | warn / ask / deny | same failure 3× → stop, mark `[!]`, report what was tried. "Same" = same test id or command + normalized error signature (paths, line numbers, timings stripped); a different error resets the count |
+| sandbox | session start, entering a step | **floor** | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Bypass: explicit human opt-out, any platform (D41). Also (D40): working directory isn't the project root (the folder holding `.claudemod/`), or `/add-dir` / `--add-dir` reaches into another project (a folder with its own `.claudemod/`, `.git` or `CLAUDE.md`) → no step starts until resolved or overridden once, with how to open a separate session there. `/add-dir` to a non-project folder → notice |
+| secrets | Write/Edit | **floor** | high-confidence secret patterns → deny. Bypass: `/claudemod:override secrets "reason"` covers one match in one file, once (no `--step` / `--project`); fixture allowlists go through `/claudemod:customize` + promote |
+| budget | spawning agents, Stop | warn 80% · **floor** 100% | step/sprint token budget: warning at 80%, hard stop at 100% in every profile; continuing needs a human-approved new budget (same flow as a scope amendment). Every profile: at ~85% of the 5-hour window Claude checkpoints (state, status log) and stops cleanly (D7). Fan-out cap |
+| docs | step end | warn / ask / deny | PLAN.md status log + NOTES.md entry before `[x]` |
+| report | step end | warn / ask / deny | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block. Missing parts → the Stop hook sends Claude back once to finish it; blocks `[x]` |
+| context | step end, high context | **floor** at step end | the next step can't start until `/clear` (D32). Mid-step "high context" prompt stays advisory |
+| self-protect | Edit/Write/Bash | **floor** | live ClaudeMod config/extensions/plugin files → deny. No override; human route: stage with `/claudemod:customize`, then `/claudemod:promote` |
+
+**Severities** (D9, D41): `warn / ask / deny` = coach / guided / strict. A **floor** denies in every profile; its
+bypass is narrower than a normal override (see each row). Floors exist where a mistake is costly or the gate guards
+the guardrails themselves (ADR 0012).
+
+**Messages** (D42): every message starts with `[claudemod]` and one verb. A block, as the human sees it (styled per
+§12; Claude gets the same text plain):
+```
+[claudemod] blocked · scope: src/x.ts is outside S2.3 Touches
+  → Next: Claude proposes a Touches amendment for you to approve
+  → Override (human): /claudemod:override scope "reason"
+[claudemod] needs your OK · test-integrity: removes 2 assertions in parse.test.ts
+[claudemod] warning · tdd-red-first: no failing test seen yet for S2.3
+[claudemod] notice · /add-dir docs/shared is not a project, allowed
+```
+Whether each hook output channel shows ANSI colour is checked in S0.2/S0.4; a channel that strips it shows the
+plain form.
+
+### 4.1 Background results (D48)
+Covers background test runs and revert checks, parallel lanes and subagents finishing, budget thresholds, a
+channel build switch or fallback, `doctor` findings and an approval window expiring. Each result is appended to
+`.claudemod/state/notices.jsonl` with a `shown` flag. Delivery, first that works:
+1. **Statusline chip**, live: `✓ lane-2 done` (green), `✕ revert check: 2 tests` (red), amber for warnings. It
+   stays until the user has had one prompt to see it, then clears.
+2. **One-shot line** at the next prompt or tool call, when there is no ClaudeMod statusline (managed environment
+   without one, editor surfaces, chip hidden); marked shown and never repeated:
+   ```
+   [claudemod] failed · revert check: parse_empty, parse_crlf pass on the old code
+     → Next: /claudemod:why discrimination
+   [claudemod] done · lane-2 finished S2.4 (3 files, tests green)
+   ```
+3. **Never lost:** `/claudemod:status` and the step report list every result, shown or not.
+
+Quiet by default: failures and warnings always show; several successes collapse to
+`[claudemod] done · 3 background results → /claudemod:status`. Failures also go to Claude as plain text so it
+reacts instead of carrying on; successes only when they matter to the current step. Whether the statusline can
+refresh on a background event, or only on the next message, is spike S0.4.
 
 Every gate has an id, events, a severity per profile, a *why* and a *what to do next* message, tests and docs.
 
@@ -261,7 +306,7 @@ Code hooks) and **its own tests** (required). Interfaces frozen in v1: `Gate`, `
 `StatusChip`.
 
 ### 8.3 Self-modding
-`/claudemod:mod "…"` → Claude writes the extension or config change into the stage
+`/claudemod:customize "…"` (D45) → Claude writes the extension or config change into the stage
 (`~/.claude/claudemod/stage/`) with tests → the human runs `/claudemod:promote` → diff + extension tests → live.
 `claudemod.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
 Text in a repo can never change gates; only human-promoted config can.
@@ -322,10 +367,33 @@ Default cap: 1 write lane on Pro, more on higher plans.
   the 5-hour window passes ~85%.
 - Everything stays local. **No telemetry.**
 
-## 11. Memory
+## 11. Memory and learning
 - Per project: Claude Code's native auto memory, unchanged.
 - Across projects: `~/.claude/rules/claudemod-lessons.md` (native global rules), capped (~60 lines). The sprint
   retro proposes lessons; the human approves them.
+
+### 11.1 Learning from building ClaudeMod (D46)
+How the owner and Claude work together on this repo is evidence for ClaudeMod's standards.
+- **Capture:** a lesson that might generalize gets a `→ practice candidate:` line in its NOTES.md entry and a row
+  in `docs/PRACTICES.md` (candidate, where it came from, universal or personal).
+- **Review:** every sprint retro goes through the open candidates: promote, keep watching, or drop.
+- **Promote:** an approved decision (D-number when it changes the design). It lands in the core rules, a skill
+  or a gate, with a test when a gate can check it. Personal taste goes to config or setup questions instead.
+
+### 11.2 Adapting to each user (D47, proposed)
+ClaudeMod runs the same loop for its users:
+1. **Notice:** signals from the user's own messages and actions: the same correction twice, the same gate
+   overridden repeatedly, question answers typed as free text that change the recommended option, explicit
+   statements ("I prefer…", "don't…").
+2. **Keep as candidates** with evidence (quote, date, count) in `.claudemod/state/candidates.jsonl`; nothing
+   changes yet.
+3. **Propose** at the retro (or when the same signal reaches a threshold): "You've changed X three times; make it
+   your default?" with the evidence.
+4. **Apply only on approval**, to the user's profile (`~/.claude/claudemod/profile.md`: explanation style, tone,
+   message density, workflow habits) or to project rules. Within the D36 write footprint.
+5. **Limits:** adaptation can tune how ClaudeMod talks and works, never what it enforces (gate changes stay
+   `/claudemod:customize` + promote). Every learned preference is listed, `/claudemod:why` names the preference
+   that shaped a message, and each can be undone.
 
 ## 12. Visual identity
 One system across statusline, banner, output style, README and social card.
@@ -346,10 +414,15 @@ One system across statusline, banner, output style, README and social card.
   ~/proj  main ✓  12:04                                    ← user's own statusline, untouched
   ✳✚ claudemod  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · dev 3f2a · 2m
   ```
+- **Result chips** (D48): `✓ … done` green `#34D399`, `✕ …` red `#F87171`, warnings amber; message verbs **done**
+  green and **failed** red.
 - **Channel chip** (D39): `dev 3f2a · 2m` (channel, build id, age) when a project runs a non-`release` channel;
   amber when the launcher fell back.
 - *Proposed, not decided:* `palette: theme` option that maps chip colours onto the user's terminal palette
   (16-colour) instead of 24-bit brand colours.
+- **Messages** (D42): `[claudemod]` tag in the wordmark gradient with dim brackets; verb colours blocked red
+  `#F87171`, needs your OK violet `#A78BFA`, warning amber `#FBBF24`, notice dim grey; bold gate id, blue `→`,
+  green commands. Same fallback ladder; the model always gets plain text.
 - One-line gradient banner at session start; `claudemod` output style for consistent report blocks; optional
   spinner verbs via setup, **only when the user has none** (D36).
 
@@ -374,6 +447,12 @@ during a running tool call (atomic pointer flip; the running hook finishes on th
 newer state (advisory, no crash) · two windows writing the same state (only the product project runs `dev`; each
 project's state is its own) · session started outside the project root · `/add-dir` into another project (D40).
 
+Gates (D41–D45): a secret false positive in a fixture (override per match) · a new test that fails only on an
+import or syntax error (not red) · a new test that passes on the old code (named, fixed or accepted) · the same test
+failing with changing errors (counter resets) · a background result arriving during `/clear` or compaction (kept in
+notices.jsonl, shown after) · many results at once (batched) · a hook output channel that strips ANSI (plain form) · a file no
+pattern matches (source) · budget hit mid-edit (checkpoint first).
+
 ## 14. Testing ClaudeMod
 Test-first with vitest:
 1. unit: gates, parser, config, state, UI rendering
@@ -389,8 +468,10 @@ Test-first with vitest:
 Dogfooding from Sprint 2.
 
 ## 15. Open questions (settle before Sprint 0 starts)
-- Gate-by-gate walkthrough: exact wording, severity per profile, exemptions
+- ~~Gate-by-gate walkthrough: exact wording, severity per profile, exemptions~~ settled 2026-12-10 (D41–D45, §4)
 - Adoption audit checklist: what counts as "critical untested code"; how the gap list is scored
+- Adaptive learning (D47): exact signals and thresholds, profile format and cap, how proposals are shown, how
+  personal and project preferences combine
 - Conversational-approval phrase list + negation rules, with test cases from real messages
 - Minimum Claude Code version policy + full `doctor` checklist
 - Config schema v1 (every key, defaults, which keys count as enforcement)

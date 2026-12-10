@@ -3,6 +3,38 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Background results (D48)
+- Results that finish in the background (tests, revert checks, lanes, budget, channel switches, doctor) show live as
+  a statusline chip; when there's no statusline, as one line at the next prompt or tool call, shown once. All of them
+  stay in `/claudemod:status` and the step report.
+- Pattern borrowed from terminal job monitors that print a background failure at the next shell command, then clear it.
+- Two new verbs (`done`, `failed`) keep `blocked` reserved for gates. Tradeoff: six verbs instead of four, but a
+  background failure isn't a block and shouldn't read like one.
+- Open: whether the statusline can refresh on an event (S0.4).
+- → practice candidate: P6, show background results where the user already looks, once.
+
+## 2026-12-10 — Learning loop (D46, D47 proposed)
+- The way the owner and Claude build ClaudeMod is now input to ClaudeMod's own standards (D46): lessons are tagged
+  as practice candidates, reviewed at each retro, and promoted only with approval. Tradeoff: one person's taste
+  could leak into everyone's defaults, so every candidate is marked universal or personal, and personal ones become
+  config.
+- ClaudeMod should adapt to each user the same way (D47, proposed): notice repeated corrections and preferences,
+  propose them with evidence, apply only on approval, never weaken enforcement. Mechanics are an open question.
+- First candidates P1–P5 in `docs/PRACTICES.md`, all from the gates walkthrough.
+
+## 2026-12-10 — Gates walkthrough (D41–D45)
+- Severity floors (D41, ADR 0012): secrets, self-protect, sandbox (incl. wrong cwd and `/add-dir` into another
+  project), budget at 100% and `/clear` at step end deny in every profile; test-integrity always at least asks.
+  Tradeoff: coach can now block on day one, so message quality is a hard requirement.
+- The sandbox opt-out is open to anyone on any platform, but must be explicit: no reason asked, risks shown and
+  confirmed, always visible (amber chip, every sprint report). Chosen over "Windows only" so a broken sandbox never
+  traps a user, without making the risk quiet.
+- Messages (D42): `[claudemod] <verb> · <gate>: <what>`, then Next and the human route. First draft used a ⛔
+  emoji; dropped as loud and double-width. Colour follows the wordmark gradient for the human, but Claude always
+  gets plain text (escape codes would cost tokens). Open question for S0.2/S0.4: which hook channels keep ANSI.
+- Red-first needs the right failure (D43): an assertion or a missing new symbol, not a typo or import error.
+- `/claudemod:mod` → `/claudemod:customize` (D45); "update" was considered but reads as a plugin version update.
+
 ## 2026-12-09 — User customizations, plan mode, live dev loop (D36–D40)
 - ClaudeMod now treats the user's own setup as off-limits (D36, ADR 0010): an existing statusLine is composed,
   not replaced; spinner verbs and output style are set only when empty; shell, git and terminal config are never
