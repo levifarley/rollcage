@@ -3,6 +3,26 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Engineering standards, customization check, production hosts (D57–D66)
+- Eight standards settled, all on the recommended option: static checks and debug leftovers count only what's new
+  in the step (baseline otherwise), so adopting a messy repo doesn't block on day one. New deps and breaking
+  changes are *ask floors*: coach asks too, because both outlive the step and are cheap to ask about.
+- Review cost on Pro: the reviewer subagent runs only when a triggered lens applies or the diff is large;
+  otherwise Claude self-reviews and the report says so. Tradeoff: weaker review on small, plain steps.
+- Public surface and destructive commands are heuristics. The generic adapter only knows `files.public`, and
+  pattern matching on SQL/shell will miss creative forms. Both limits are stated in the docs.
+- Owner feedback between rounds: any customization that weakens a core standard needs explicit approval (D57).
+  Floors can't be weakened at all; everything else is accepted by name with a reason. Bulk accept exists for one
+  umbrella reason, but isn't recommended.
+- Owner raised running ClaudeMod on production servers (D66). Detection is local only (no network): hostnames,
+  a marker file, a managed flag; `*_ENV=production` alone only asks once, because dev builds often set it.
+  On prod only a human-started incident session runs, read-only by default.
+- Owner: the planning interview must feel like a feature, not a surprise (D67). A tour at setup and a preview
+  with cost first; depth fits the work; an exit to "recommended for the rest" every round; a closing summary that
+  retros check against. Tradeoff: an early exit means less-examined defaults, so they're listed for the retro.
+- Ideas that come up mid-step get parked, not lost and not acted on (D68). Same route as D54's parked questions.
+- → practice candidate: P11 (promoted directly by the owner, D57), P12, and P13–P14 (promoted directly, D67–D68).
+
 ## 2026-12-10 — Adoption audit, estimates, planning first (D52–D55)
 - Adoption audit (D55): a fixed checklist instead of free-form exploring, so a small model gives the same result
   on every run. Critical untested code comes from a risk rubric the human confirms. Tradeoff: name and path

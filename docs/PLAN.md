@@ -17,7 +17,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Gates walkthrough (2026-12-10): D41–D45 decided, §4 rewritten, ADR 0012
 - [x] Postmortem, usage by source, live plan checkboxes (2026-12-10): D49–D51, §10.1 cost model
 - [x] Adoption audit checklist (2026-12-10): D52–D55, §6 rewritten
-- [ ] Engineering standards: the 8 new standards (gates + review lenses)
+- [x] Engineering standards (2026-12-10): D57–D66, §4.2–4.3, ADR 0012 amended, ADR 0013–0014
+- [x] Interview expectations + idea parking (2026-12-10): D67–D68, §7
 - [ ] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
@@ -130,3 +131,8 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - 2026-12-10 — D52–D55: feedback pause between interview rounds, time estimates on every plan (overrun alerts
   opt-in), planning first, adoption audit checklist + critical-code rubric (DESIGN §6).
 - 2026-12-10 — D56: plan status colours on screen (green / yellow / red), file markers unchanged.
+- 2026-12-10 — Engineering standards: D57 (customization impact check: floors locked, per-standard accept),
+  D58–D65 (static checks, deps, debug leftovers, step size, regression tests, review lenses, breaking changes,
+  data safety), D66 (production hosts: incident mode only); §4.2–4.3; ADR 0012 amended; ADR 0013–0014.
+- 2026-12-10 — D67 (interview: setup tour, preview, depth, "recommended for the rest", closing summary, only when
+  it pays) and D68 (idea parking: `/claudemod:park`, ideas.md, retro review).

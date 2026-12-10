@@ -104,6 +104,18 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D54 | **Planning first** (§7): all planning happens before development. A plan can't be approved while open questions remain. No interview rounds during development: a non-blocking question is parked in the step report and settled at the sprint retro; a blocking one marks the step `[!]` and stops. The first interview round asks what the user already knows they'll want later | ✅ |
 | D55 | **Adoption audit checklist** (§6.1–6.2): fixed checklist; risk rubric for critical untested code, confirmed by the human; static test map + existing coverage; critical first, then checklist order; audit cost estimated, then asked; adopt-as-is keeps criticals visible; closed items re-checked at the Sprint 0 retro | ✅ |
 | D56 | **Plan status colours** (§3.4, §12): PLAN.md keeps the text markers `[ ] [~] [x] [!]`. Wherever ClaudeMod shows plan status (statusline, `/claudemod:status`, step and sprint reports), it colours them: **green** `[x]` done · **yellow** `[~]` in progress, or needs attention (waiting on a human OK; over its estimate only when `time.alerts` is on) · **red** `[!]` blocked, or critical (e.g. open adoption criticals) · **grey** `[ ]` not started. Uses the §12 fallback ladder: with no colour, the plain marker | ✅ |
+| D57 | **Standards-impact check on customization** (§8.3, ADR 0014): every staged `/claudemod:customize` change is compared with the core standards (gate severities, exemptions, file classes, enforcement config keys, extensions that change gate decisions, removed core rules). A change that weakens a **floor is refused**. Any other weakening is listed and must be **confirmed by name with a reason** (`/claudemod:promote --accept <gate> "reason"` or the question dialog); the plain promote doesn't cover it. **Bulk accept** (one umbrella reason for many weakenings) exists but isn't recommended. Accepted weakenings show in `/claudemod:status` and every sprint report until reverted | ✅ |
+| D58 | **Static checks** (§4): `static-checks` gate at step end. Needs a clean lint + typecheck run (adapter commands, run by Claude in the sandbox, ADR 0004) seen after the last edit. Only new problems count, against a recorded baseline. No tools found → notice suggesting a step to add them. Ladder | ✅ |
+| D59 | **New dependencies** (§4): `deps` gate, **ask floor**. A package not listed in the step's `Deps:` field needs the human's OK, shown with name, version, licence (from the lockfile), dev or runtime, and Claude's one-line reason | ✅ |
+| D60 | **Debug leftovers** (§4): `debug-leftovers` gate at step end, on lines added in this step only, using adapter patterns (console.log, print, debugger, var_dump, dd, breakpoint(), TODO/FIXME…). Allowed: `debug.allow` globs or patterns, an inline `keep: <reason>` comment, or a TODO also recorded in NOTES.md or the plan. Ladder | ✅ |
+| D61 | **Step size** (§3.4, §4): at plan approval, a step over 4 h or over 8 `Touches:` paths gets a "split?" warning. At step end, more than 400 changed lines (tests and generated files excluded, measured from snapshots, not git) needs an OK to accept or split. Thresholds in config. Ladder | ✅ |
+| D62 | **Regression tests for bugs** (§4): a `Kind: fix` step, or a bug found mid-step, needs a repro test that fails on the symptom (D43) before the fix and passes after. It names the bug, and test-integrity protects it from then on. Exempt only by human override with a reason (e.g. a bug that can't be tested). Ladder | ✅ |
+| D63 | **Review lenses** (§4.2): core lenses always, triggered lenses by what the step touches; each step's `Lenses:` line says how each is covered. The read-only reviewer checks the diff at step end; on Pro it runs only when a lens is triggered or the diff is over half the step-size limit, otherwise Claude self-reviews against a checklist (`review.mode: auto \| always \| self`). Findings block `[x]` until fixed or accepted with a reason. Ladder | ✅ |
+| D64 | **Breaking changes** (§4): `breaking` gate, **ask floor**. The adapter compares the public surface of changed files with the snapshot (exports, signatures, CLI flags, routes, config keys, file formats; plus the `files.public` glob, the generic adapter's only source). A break not declared in `Breaking:` needs an OK; any break needs a CHANGELOG entry with a migration note before `[x]` | ✅ |
+| D65 | **Data safety** (§4): `data-safety` gate. Destructive data commands (DROP/TRUNCATE, DELETE without WHERE, rm of data dirs, db reset/drop scripts) are an **ask floor**. A command or test config aimed at a host or URL in `data.production` is a **deny floor** (one-time override per command). A migration needs a down/rollback, or an "irreversible because …" note plus a backup step in the plan. Tests use fixtures or a throwaway database | ✅ |
+| D66 | **Production hosts: incident mode only** (§4.3, ADR 0013): `prod-host` **floor**. Prod is detected from local signals only (D18): certain = `production.hosts` hostname match, admin marker file, managed-settings flag; uncertain = `*_ENV=production` → asked once per machine, answer remembered. On a prod host there's no planning or building; only the human-only `/claudemod:incident "reason"` starts work: read-only by default, every state-changing write or command asks (even in auto mode), everything logged to `.claudemod/incidents/<date>.md`. Fixes go back as `fix` steps on a dev machine. Red `PROD` chip all session | ✅ |
+| D67 | **The interview is expected and worth it** (§7): setup gives a one-screen tour of the workflow and why planning comes first; every `/claudemod:plan` opens with a preview (rounds, questions, minutes, tokens, what it will ask about) and shows "Round n of ~N". Depth is suggested from the work's size (quick / standard / thorough) and can be changed. Every round offers "use the recommended answers for the rest" (recorded as defaults, reviewed at the first retro). Questions the repo, config or profile already answers are skipped and shown as "assumed: …". The interview ends with a summary: decisions, risks caught early, assumptions to watch; retros and the postmortem compare outcomes with it. A full interview runs only for a new project, a multi-step feature, a change to a recorded decision or adoption; a small change gets a one-step plan with stated assumptions and approval; ClaudeMod says which case it chose and why | ✅ |
+| D68 | **Idea parking** (§7): `/claudemod:park "idea"` at any time, and ClaudeMod offers to park a message that's off-topic for the active step. One-line confirmation, the step carries on. Ideas go to `.claudemod/ideas.md` with a count chip in the statusline; every retro reviews them: plan, keep or drop. Nothing is lost and nothing derails a step | ✅ |
 
 ## 3. Architecture
 
@@ -115,8 +127,8 @@ claudemod/                     (plugin repo = marketplace)
 ├─ dist/engine.js              ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
 ├─ src/                        TypeScript: dispatcher, config, state, gates/, adapters/, providers/,
 │                              events/, usage/, ui/
-├─ skills/                     setup, init, plan, sprint, step, report, postmortem, usage, why, doctor, mod,
-│                              promote*, integrate*, override*, approve*   (* human-only)
+├─ skills/                     setup, init, plan, sprint, step, report, postmortem, usage, why, doctor, customize,
+│                              park, promote*, integrate*, override*, approve*, incident*   (* human-only)
 ├─ agents/                     explorer, test-runner, reviewer, plan-critic, builder
 ├─ output-styles/claudemod.md
 ├─ rules/                      core.md (always on, ~1.5k tokens) + modules
@@ -141,7 +153,10 @@ claudemod/                     (plugin repo = marketplace)
 JSON files with a published JSON Schema (editor autocompletion), layered lowest to highest:
 plugin defaults → user (`~/.claude/claudemod/config.json`) → project (`.claudemod/config.json`, committed) →
 local (`.claudemod/config.local.json`, gitignored).
-Keys that weaken enforcement can only change through the human promote flow (§8.3).
+Keys that weaken enforcement can only change through the human promote flow (§8.3), which runs the standards-impact
+check (D57). Engineering-standard keys (D58–D66), all enforcement keys: `checks.lint`, `checks.typecheck`,
+`debug.allow`, `stepSize.{maxHours,maxTouches,maxLines}` (4, 8, 400), `review.mode`, `files.public`,
+`data.production`, `production.{hosts,markerFile}`.
 
 ### 3.3 State
 `.claudemod/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
@@ -167,6 +182,9 @@ Steps use this format (parser is tolerant and reports precise errors):
 ```
 Sprint headers show the sum of their step estimates: `## S2 — Core runtime  `[ ]`  · est. 9 h`. Plans never carry
 calendar dates (D53). The parser reports a step without `Estimate:` as an error at plan approval.
+Optional fields (D59, D61, D62, D64): `Kind: build | fix | refactor | spike | characterization` (default `build`;
+`fix` needs a `Bug:` line), `Deps:` (packages the step may add), `Breaking:` (planned breaks + migration note).
+At approval, a step over `stepSize.maxHours` or `stepSize.maxTouches` gets a "split?" warning (D61).
 Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only when verified this session), `[!]` blocked
 (one-line reason, stop and ask).
 On screen the markers are coloured: green done, yellow in progress or needs attention, red blocked or critical,
@@ -198,7 +216,7 @@ grey not started (D56). The file itself stays plain text.
 ## 4. Workflow and gates
 
 Phases: `uninitialized → adopting? → planning → plan-approved → step-active(Sx.y) → step-review →
-(next step | sprint-review) → retro → (next sprint | postmortem) → complete`.
+(next step | sprint-review) → retro → (next sprint | postmortem) → complete`. On a production host the only phase is `incident` (§4.3).
 
 | Gate | When | Severity | Behaviour |
 |---|---|---|---|
@@ -218,11 +236,21 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | report | step end | warn / ask / deny | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block. Missing parts → the Stop hook sends Claude back once to finish it; blocks `[x]` |
 | context | step end, high context | **floor** at step end | the next step can't start until `/clear` (D32). Mid-step "high context" prompt stays advisory |
 | time | step active, step end | **off by default** | D53, opt-in with `time.alerts: true`: notice when active time passes the estimate; at 150% needs your OK to re-estimate, split or carry on. Actual vs estimate always appears in the step report |
+| static-checks | step end | warn / ask / deny | D58: a clean lint + typecheck run (adapter commands, Claude runs them in the sandbox) seen after the last edit. Only new problems count against the recorded baseline (re-baselined only at a retro). No tools → notice suggesting a step to add them |
+| deps | Edit/Write on a manifest, install commands | **ask** / ask / deny | D59: a package not in the step's `Deps:` → needs your OK, shown with name, version, licence (lockfile), dev/runtime and Claude's reason |
+| debug-leftovers | step end | warn / ask / deny | D60: adapter patterns on lines added this step. Allowed: `debug.allow`, an inline `keep: <reason>`, a TODO also recorded in NOTES.md or the plan |
+| step-size | plan approval, step end | warn / ask / deny | D61: plan: > 4 h or > 8 `Touches:` → "split?". Step end: > 400 changed lines (tests, generated excluded; from snapshots) → accept or split |
+| regression | Edit/Write on source in a `fix` step or after a bug is found | warn / ask / deny | D62: a repro test that names the bug, fails on the symptom first (D43), passes after; protected by test-integrity. Exempt: human override with a reason |
+| review | step end | warn / ask / deny | D63, §4.2: reviewer or self-review against the step's lenses; findings fixed or accepted with a reason before `[x]` |
+| breaking | step end | **ask** / ask / deny | D64: public-surface change not declared in `Breaking:` → needs your OK; any break needs a CHANGELOG entry with a migration note |
+| data-safety | Bash, Edit/Write on migrations and test config | **ask** / ask / deny · **floor** for prod | D65: destructive data commands ask in every profile; a target in `data.production` is denied (one-time override per command); migrations need a rollback or an "irreversible because" note + backup step |
+| prod-host | session start | **floor** | D66, §4.3: on a production host no step starts; only `/claudemod:incident "reason"` (human-only). No other bypass |
 | self-protect | Edit/Write/Bash | **floor** | live ClaudeMod config/extensions/plugin files → deny. No override; human route: stage with `/claudemod:customize`, then `/claudemod:promote` |
 
 **Severities** (D9, D41): `warn / ask / deny` = coach / guided / strict. A **floor** denies in every profile; its
 bypass is narrower than a normal override (see each row). Floors exist where a mistake is costly or the gate guards
-the guardrails themselves (ADR 0012).
+the guardrails themselves (ADR 0012). An **ask floor** asks in every profile (coach asks too) and denies in strict:
+`test-integrity`, `deps`, `breaking`, destructive `data-safety`.
 
 **Messages** (D42): every message starts with `[claudemod]` and one verb. A block, as the human sees it (styled per
 §12; Claude gets the same text plain):
@@ -259,10 +287,31 @@ refresh on a background event, or only on the next message, is spike S0.4.
 
 Every gate has an id, events, a severity per profile, a *why* and a *what to do next* message, tests and docs.
 
+### 4.2 Review lenses (D63)
+- **Core**, always: correctness and edge cases · security (input, authz, secrets, injection) · error handling · test
+  quality (discriminating, plain-English notes) · simplicity (no dead code, no speculative abstraction).
+- **Triggered** by `Touches:` and diff signals: performance (I/O or queries in loops, hot paths) · concurrency (async,
+  locks, shared state) · data (migrations, schemas, deletes → D65) · API compatibility (public surface → D64) ·
+  accessibility (UI files) · i18n (user-facing strings).
+- At planning, each step's `Lenses:` line names the triggered lenses and how each is covered. At step end the
+  reviewer subagent (read-only) checks the diff against them; with `review.mode: auto` (default) it runs only when a
+  lens is triggered or the diff is over half `stepSize.maxLines`, otherwise Claude self-reviews against a checklist
+  and the report says so.
+
+### 4.3 Production hosts: incident mode (D66, ADR 0013)
+- **Detection**, local only (no network, D18). Certain: hostname in `production.hosts`, the admin marker file
+  (`production.markerFile`), a managed-settings flag. Uncertain: `NODE_ENV`/`APP_ENV`/`RAILS_ENV`/`ENV` =
+  `production` → ClaudeMod asks once whether this machine is production and remembers the answer per machine.
+- **On a prod host** no planning or building step can start (floor). `/claudemod:incident "reason"` (human-only)
+  opens an incident session: read-only by default; every write or command that changes state asks, even in auto
+  mode; red `PROD` chip all session.
+- **Incident note** `.claudemod/incidents/<date>.md`: reason, timeline, commands run, what changed, follow-up
+  `fix` steps. A fix found there goes back into the normal workflow on a dev machine with a regression test (D62).
+
 ## 5. Human control
 
 ### 5.1 Human-only commands
-`/claudemod:approve`, `:override`, `:promote`, `:integrate`, and the setup choices that weaken enforcement.
+`/claudemod:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), and the setup choices that weaken enforcement.
 They are skills with model invocation disabled, and the UserPromptSubmit hook confirms they came from the user.
 
 ### 5.2 Overrides
@@ -311,6 +360,7 @@ secrets and sandbox floors apply regardless.
 | A3 | Secrets in git history | Claude can't run git (D2): ADOPTION.md gives the human a scanner command; the result is recorded, "not checked" until then | any finding |
 | A4 | `.gitignore` covers env files, build output, `.claudemod/state/` | read | — |
 | A5 | Existing Claude setup: CLAUDE.md, `.claude/rules`, settings, hooks, statusLine that conflict or overlap with ClaudeMod | read; reported, never changed without opt-in (D36) | — |
+| A6 | Running on a production host | prod-host detection (§4.3) | yes |
 | **Tests** | | | |
 | B1 | Stack and test command | stack adapter, else asked once | — |
 | B2 | Test baseline: pass / fail / none | test-runner subagent in the sandbox (ADR 0004) | failing tests |
@@ -324,6 +374,7 @@ secrets and sandbox floors apply regardless.
 | C2 | Plan, notes and ADR files | templates offered | — |
 | **Hygiene** | | | |
 | D1 | Dependencies: lockfile committed, unpinned or abandoned-looking versions | read only, no network | — |
+| D2 | Lint and typecheck configured | stack adapter detection | — |
 
 "Untested" = the adapter's static test map (a test imports the file or follows the naming convention), plus
 coverage data when the project already has coverage set up. A static map can't see indirect coverage;
@@ -337,12 +388,26 @@ Each candidate lists its path, category and evidence (name, import or path patte
 confirms count as critical. Heuristics miss oddly named code; ADOPTION.md says so.
 
 ## 7. The design interview (`/claudemod:plan`)
-The standard way ClaudeMod plans anything non-trivial. It runs in plan mode:
+The standard way ClaudeMod plans anything non-trivial. It runs in plan mode.
+
+**No surprises, visible value (D67).** `/claudemod:setup` shows a one-screen tour of the workflow (interview →
+approve → small tested steps → retro) and why planning comes first. A full interview runs only for a new project,
+a feature of more than one step, a change to a recorded decision, or adoption; a small change gets a one-step plan
+with stated assumptions and approval. ClaudeMod says which case it chose and why, and the user can switch. Every
+interview opens with a preview; the depth (quick: 1 round · standard · thorough) is suggested from the work's size:
+```
+[claudemod] notice · plan: standard interview, ~3 rounds, ~10 questions, ~15 min, ~40k tokens
+  → It asks about choices that would cause redesigns later. Change depth: quick · thorough
+```
 1. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
    the design": the things that would cause redesigns later. The first round also asks what the user already
    knows they'll want later, so it's planned now (D54).
 2. **Rounds of at most four questions.** Every option states its tradeoff; the recommended option comes first and is
    marked; the user can always answer in their own words. Order by blast radius: architecture first, cosmetics last.
+   Each round shows "Round n of ~N". Questions the repo, config or the user's profile (D47) already answer are
+   skipped and listed as "assumed: …".
+   Every round offers **"use the recommended answers for the rest"**: those are recorded as defaults and listed
+   for review at the first retro.
 3. **Feedback pause** (D52): after each round, ask in plain text "Any feedback before the next round?" and wait.
 4. **Answer the user's questions in plain language** inside the plan.
 5. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
@@ -350,11 +415,23 @@ The standard way ClaudeMod plans anything non-trivial. It runs in plan mode:
 6. **Living plan file** updated after every round, with a shrinking open-questions list.
 7. **Honest pushback** when an answer creates a risk, with options.
 8. A **plan-critic** pass (strong model, brief, read-only) before approval.
-9. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
+9. A **closing summary**: decisions made, risks caught early ("X would have caused rework in S3"), assumptions to
+   watch. Retros and the postmortem compare what happened with it (held / reversed), so the value of planning
+   is visible, and D47 learns which questions matter.
+10. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
    `NOTES.md`; then a "⟲ clear" prompt.
-`/claudemod:plan --quick` does one round without ADRs for small features.
+`/claudemod:plan --quick` (the quick depth) does one round without ADRs for small features.
 During development there are no interview rounds (D54): non-blocking questions are parked in the step report for
 the retro.
+
+**Idea parking (D68).** A new idea shouldn't derail a step or get lost. `/claudemod:park "idea"` works any time, and
+when a message is off-topic for the active step ClaudeMod offers to park it. One line confirms it and the step
+carries on:
+```
+[claudemod] notice · parked: "support monorepos" → reviewed at the retro
+```
+Ideas go to `.claudemod/ideas.md` (date, text, step it came up in), with a count chip in the statusline (`💡 3`,
+hidden at zero). Every retro goes through them: plan, keep or drop.
 
 ## 8. Hackability
 
@@ -374,6 +451,18 @@ Code hooks) and **its own tests** (required). Interfaces frozen in v1: `Gate`, `
 (`~/.claude/claudemod/stage/`) with tests → the human runs `/claudemod:promote` → diff + extension tests → live.
 `claudemod.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
 Text in a repo can never change gates; only human-promoted config can.
+**Standards-impact check** (D57, ADR 0014): at stage and at promote, each change is compared with the core
+standards. Weakening a floor is refused; any other weakening is confirmed one by one, with a reason:
+```
+[claudemod] needs your OK · promote: 2 standards weakened
+  ⚠ tdd-red-first: src/legacy/** becomes exempt
+  ⚠ step-size: maxLines 400 → 1200
+  ✕ secrets: refused, floors can't be weakened (ADR 0012)
+  → Accept each: /claudemod:promote --accept tdd-red-first "reason"
+```
+`--accept-all "reason"` exists for many changes with one umbrella reason; it isn't recommended and says so.
+Accepted weakenings stay listed in `/claudemod:status` and every sprint report until reverted. Changes that only
+strengthen standards promote as before.
 
 ### 8.4 Developing ClaudeMod while using it (D39, ADR 0011)
 Two windows: a **product window** (another project, built with ClaudeMod enforcing) and the **ClaudeMod window**
@@ -542,6 +631,17 @@ scanned by the human ("not checked") · adopt-as-is with open critical items (am
 estimate (parser error at approval) · a laptop asleep mid-step (idle gap removed) · a question arising
 mid-development (parked, or `[!]` if blocking).
 
+Engineering standards (D57–D66): `NODE_ENV=production` on a dev laptop during a build (asked once, remembered) · a
+prod host with a generic hostname (marker file) · the generic adapter's public surface (only `files.public`) · a
+bug that can't be tested (override + reason) · intentional `print` in a CLI (`debug.allow`) · a lint baseline that
+drifts (re-baselined only at a retro) · a customization that both weakens and strengthens (only the weakening
+parts are listed) · a dependency added by an install command rather than a manifest edit (`deps` watches both).
+
+Interview and ideas (D67–D68): a user who takes the "recommended for the rest" exit at round 1 every time (D47
+signal → propose `quick` as their default) · an interview that runs past its preview (the preview is an estimate;
+the summary shows the actual) · an off-topic message that is really a blocking question (not parked: `[!]`, D54)
+· a parked idea that changes a recorded decision (planned at the retro, through plan mode).
+
 ## 14. Testing ClaudeMod
 Test-first with vitest:
 1. unit: gates, parser, config, state, UI rendering
@@ -560,8 +660,8 @@ Dogfooding from Sprint 2.
 - ~~Gate-by-gate walkthrough: exact wording, severity per profile, exemptions~~ settled 2026-12-10 (D41–D45, §4)
 - ~~Adoption audit checklist: what counts as "critical untested code"; how the gap list is scored~~ settled
   2026-12-10 (D55, §6)
-- Engineering standards: severities and details for static checks, new dependencies, debug leftovers, step size,
-  regression tests for bugs, review lenses, breaking changes, data safety
+- ~~Engineering standards: severities and details for static checks, new dependencies, debug leftovers, step size,
+  regression tests for bugs, review lenses, breaking changes, data safety~~ settled 2026-12-10 (D57–D66, §4.2–4.3)
 - Adaptive learning (D47): exact signals and thresholds, profile format and cap, how proposals are shown, how
   personal and project preferences combine
 - Conversational-approval phrase list + negation rules, with test cases from real messages
