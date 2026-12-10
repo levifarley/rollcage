@@ -1,0 +1,93 @@
+# ClaudeMod — Plan
+
+> Source of truth for execution. Intent and architecture: `docs/DESIGN.md`.
+> Pace: ~20 h/week on a Pro plan → half-week sprints, v0.1 public in about 4.5 weeks.
+> Rules: one step per focused session; `/clear` between steps; tests first and seen failing; a step is `[x]` only
+> when verified in the current session; max 3 attempts at the same failure, then `[!]` and report.
+> Markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked.
+
+## Pre-S0 — finish the design interview  `[~]`
+Settle the open questions in DESIGN.md §15 in design-interview rounds, then break S0 into final steps.
+- [x] Round 1–7 (2026-12-09): D1–D35 decided
+- [ ] Gates walkthrough (wording, severities, exemptions)
+- [ ] Adoption audit checklist
+- [ ] Conversational-approval phrase list + negation test cases
+- [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
+- [ ] Minimum Claude Code version + `doctor` checklist
+- [ ] README outline + demo script
+
+## S0 — Spikes + public skeleton  `[ ]`
+Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
+ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept out of `src/`).
+
+### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[ ]`
+- Goal: a clean public repo that already enforces the rename rule (D35)
+- Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist)
+- Touches: brand.json, package.json, tsconfig, vitest config, README.md, LICENSE, .gitignore, test/brand/**
+- Done when: `npm test` green, brand-leak test seen failing on a planted string; the human pushes the repo public
+
+### S0.2 — Hook fixture capture  `[ ]`
+- Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
+  AskUserQuestion results, every permission mode)
+- Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
+
+### S0.3 — Managed-environment install  `[ ]`
+- Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
+  `allowManagedHooksOnly`, using a throwaway hello-world plugin
+- Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
+
+### S0.4 — Statusline rendering  `[ ]`
+- Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals
+- Done when: findings + a screenshot; fallback ladder confirmed
+
+### S0.5 — Revert check in the sandbox  `[ ]`
+- Goal: run "new tests against the pre-change source" in a sandboxed scratch copy for Node/TS, Python, PHP
+- Done when: time + disk cost measured on a small and a medium repo; the approach is chosen (full copy, hardlinks,
+  or per-file overlay)
+
+### S0.6 — Worktree lanes without agent git  `[ ]`
+- Goal: worktree-isolated subagents in a git-denied environment; what the human must run to integrate
+- Done when: finding + the integrate flow sketched
+
+### S0.7 — Latency, advisory mode, evals, name check  `[ ]`
+- Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow;
+  brand/trademark guidance for the name
+- Done when: four findings recorded; any rename decided before S1 (D35 makes it cheap anyway)
+
+## S1 — Core runtime  `[ ]`
+Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
+writes, locks, per-worktree keys), Gate interface + decision merging, fail-safe wrapper, dormant mode, `doctor`.
+Hook contract tests against the S0.2 fixtures.
+
+## S2 — Identity + visibility (dogfooding starts)  `[ ]`
+Step 1 is a mockup sign-off (terminal screenshot + HTML mockup). Then: statusline (gradient, chips, fallbacks,
+"⟲ clear" chip), session banner, output style, usage ledger, `/claudemod:usage`. ClaudeMod goes live on its own
+repo.
+
+## S3 — Workflow  `[ ]`
+Rules modules, `/claudemod:setup` (profile interview), `/claudemod:init` (stack detection, templates, sandbox
+check, adoption mode), PLAN.md parser, phase machine, approval (all four routes) + plan-mode gates, report skill,
+`/claudemod:plan` design interview, context-hygiene prompts.
+
+## S4 — TDD + test quality  `[ ]`
+Stack adapters (Node/TS, Python, PHP first-class + generic), red-first, test-integrity, anti-loop, test smells,
+revert check, `TestProvider` interface + mutation-tool providers.
+
+## S5 — Parallel + budget  `[ ]`
+Agent roster, lane planner, worktree lanes, `/claudemod:integrate`, budget gates.
+
+## S6 — Hackability  `[ ]`
+Events, extensions, mod → stage → promote, `claudemod.lock`, an example extension and a test-provider stub.
+
+## S7 — Launch v0.1.0  `[ ]`
+README (hero SVG, demo GIF, 30-second install), docs (ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING,
+RENAME, CHANGELOG), CI matrix, marketplace release.
+
+## Risks
+- Pro weekly cap slows the pace → human-side tasks move forward; budget features dogfooded early
+- Claude Code hook schema changes → fixture contract tests per version, `doctor`
+- Name/brand guidance → rename-ready design (D35), checked in S0.7
+- Revert check too slow on large repos → S0.5 decides the approach; mutation providers as an alternative
+
+## Progress log
+- 2026-12-09 — Design interview rounds 1–7; D1–D35 decided; DESIGN.md, PLAN.md and ADRs written.

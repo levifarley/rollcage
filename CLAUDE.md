@@ -1,0 +1,28 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository.
+
+## Project status
+Design approved, pre-implementation. No code, build or test commands exist yet: don't invent them. Add them here
+as they appear (Sprint 0).
+
+## Read first
+- `docs/DESIGN.md`: intent, decisions (D1–D35), architecture, gates, edge cases. Don't re-litigate decisions
+  marked ✅ without asking.
+- `docs/PLAN.md`: sprints, step format, check-off rules, progress log. Work only on the approved step.
+- `docs/adr/`: one record per architecture-level decision.
+Read only the sections the current step needs.
+
+## What this project is
+ClaudeMod: a markdown-first Claude Code plugin that enforces good engineering practice (approval gate, sprint
+planning, TDD with discriminating tests, honest reporting, safety) on any stack. Markdown advises, hooks enforce,
+scripts verify. One bundled TypeScript engine (Node ≥ 20) is the only code.
+
+## Working rules
+- Test-first: write the failing test, see it fail for the right reason, then implement.
+- Never run git commands; the owner does all git. End each step with a summary and a suggested commit message.
+- Ask before adding any dependency or going beyond the approved step. Max 3 attempts at the same failure.
+- Public repo: never commit personal data, absolute home paths or anything from the owner's private setup. Private
+  notes live in `.claudemod/journal.md` and `.claudemod/private/` (gitignored).
+- The product name lives only in `brand.json` (D35). Don't hard-code it elsewhere.
+- After each step: update PLAN.md (status log + progress log) and NOTES.md; tell the owner when to `/clear`.

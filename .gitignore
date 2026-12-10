@@ -1,0 +1,11 @@
+# ClaudeMod local state and private notes (never committed)
+.claudemod/state/
+.claudemod/config.local.json
+.claudemod/journal.md
+.claudemod/private/
+
+# Build / tooling
+node_modules/
+coverage/
+*.log
+.DS_Store

@@ -1,0 +1,13 @@
+# ADR 0006: Approvals come only from things the model cannot produce
+
+- Status: Accepted (D10, D19, D27, D34)
+- Date: 2026-12-09
+
+## Context
+An approval gate is worthless if the agent can approve itself. The owner also wants to approve conversationally, the way people do in chat.
+
+## Decision
+Approval sources: ExitPlanMode acceptance, the approval word in the user's own prompt (first word or alone on a line, not in pasted content), answers in question dialogs, and conversational approval with two keys (the UserPromptSubmit hook detects approval language with a negation guard and opens a window for that turn only; Claude must echo exactly what it read as approved, quoting the user). Human-only actions are slash commands with model invocation disabled.
+
+## Consequences
+Approvals are recorded with a plan hash and covered steps; scope changes need a new approval. The phrase list and negation rules need a thorough test set.

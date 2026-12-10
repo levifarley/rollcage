@@ -1,0 +1,317 @@
+# ClaudeMod — Design
+
+> Status: **approved design, pre-implementation** (planning session 2026-12-09).
+> This file is the source of truth for *intent and architecture*. `docs/PLAN.md` is the source of truth for
+> *execution*. Architecture-level decisions also have an ADR in `docs/adr/`.
+> Open questions still to settle before Sprint 0 are listed at the end.
+
+## 1. What ClaudeMod is
+
+ClaudeMod is a markdown-first extension for [Claude Code](https://code.claude.com) that **enforces** good
+engineering practice on any stack, in any language, in any project:
+
+- an approval gate (nothing is built without a human-approved plan)
+- planning in small sprints with checkable "done when" lines
+- test-driven development, with tests that are proven to *discriminate* (they fail on the old code)
+- honest reporting, safety and security habits, and docs that stay current
+- visible usage and token-cost tracking, and budget-aware autonomous work
+- a hackable core: events, gates, adapters and test providers that anyone (or Claude, through a reviewed
+  promotion step) can extend
+
+It is distributed as a Claude Code plugin from this GitHub repo. It is **unofficial and not affiliated with
+Anthropic**.
+
+### Core principle
+
+**Markdown advises, hooks enforce, scripts verify.**
+
+| Layer | What | Why |
+|---|---|---|
+| Advise | rules, skills, agents, output style, templates (markdown) | lazy-loaded and cheap; Claude reads them when needed |
+| Enforce | hook gates that return allow / ask / deny with a reason and a next step | deterministic; Claude can't talk its way past them |
+| Verify | sandboxed commands Claude runs (tests, revert checks), observed by hooks | "it should work" is not a result |
+
+ClaudeMod is **guardrails for a cooperating agent, not a security boundary.** Real containment comes from
+Claude Code's sandbox and OS permissions. The README says this plainly.
+
+### Why hooks and markdown, not an MCP server
+
+An MCP server gives the model new tools and data. It cannot block or force anything, every tool definition costs
+context tokens in every session, and it needs a running server. ClaudeMod's job (gates, state, approvals) is what
+**hooks** do, and its guidance is what **skills and rules** do. MCP fits companion tools that *provide* capabilities,
+for example a test-generation tool exposing "map this codebase" or "generate tests for X". A plugin can bundle such
+a server later.
+
+## 2. Decision log
+
+Decisions marked ✅ were made by the project owner. "Proposed" ones stand unless challenged.
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | Engine in **TypeScript**, bundled into one committed zero-dependency JS file; Node ≥ 20; tests with vitest | ✅ |
+| D2 | Git policy setting `git: human-only \| read-only \| agent`. ClaudeMod never depends on Claude running git. Parallel lanes use Claude Code's worktree isolation; a human runs `/claudemod:integrate` | ✅ |
+| D3 | Main surface is the **terminal** (statusline, banner). Editor/ACP surfaces get the in-chat identity (output style) | ✅ |
+| D4 | **Managed environments** (where `allowManagedHooksOnly` is set) are supported: the admin force-enables the plugin in managed `enabledPlugins` (exempt from that setting per the docs) and sets a managed `statusLine` | ✅ |
+| D5 | Distribution: Claude Code **plugin**, with this repo as its own **marketplace** | proposed |
+| D6 | **No MCP server** in v1 | proposed |
+| D7 | Defaults are **Pro-plan friendly**: 1 write lane + read-only helpers, per-step budgets, checkpoint stop at ~85% of the 5-hour window | ✅ |
+| D8 | Generic **TestProvider** interface: detect / map / generate / discriminate / report (all optional) so test-generation tools can plug in | ✅ |
+| D9 | **Strict by default** (profiles: `coach` warn, `guided` ask, `strict` deny). Every block = why + exact next step + how a human overrides. `/claudemod:why` explains the last decision | ✅ |
+| D10 | Approval from the human only: ExitPlanMode acceptance, the approval word, conversational approval (D27) or question-dialog answers (D34). Recorded with a plan hash; scope changes invalidate it | ✅ |
+| D11 | License **MIT**, SPDX headers on source files | ✅ |
+| D12 | Native Windows supported; no sandbox there, so the sandbox gate needs a one-time recorded opt-out; amber "no sandbox" chip; docs recommend WSL2 | ✅ |
+| D13 | Templates: public `NOTES.md` (decisions, lessons, changelog) + optional private, gitignored `.claudemod/journal.md` (talking points, numbers, blog ideas) | ✅ |
+| D14 | Build pace ~20 h/week on a Pro plan; plan around the weekly cap; dogfood budget features from Sprint 2 | ✅ |
+| D15 | Name `claudemod` (display "ClaudeMod"); original asterisk artwork, never Anthropic's; "unofficial" notice; brand guidance checked in Sprint 0 | ✅ |
+| D16 | ClaudeMod's rules start from the author's public "AI-assisted coding system instructions" (v1.1) and are maintained separately from it | ✅ |
+| D17 | Integrations for specific tools live in **those tools' repos** (e.g. `integrations/claudemod`); ClaudeMod only knows the generic interfaces | ✅ |
+| D18 | **Markdown-first, one engine**: the only code is one bundled engine file (hooks + statusline). No npm package, no MCP, no CLI, no network. Without Node → *advisory mode* (markdown still loads; the first message says enforcement is off and why) | ✅ |
+| D19 | Human-only actions are **slash commands** with model invocation disabled, confirmed by the UserPromptSubmit hook. No terminal CLI | ✅ |
+| D20 | First-class stack adapters: **Node/TS, Python, PHP**. Every other language uses the generic adapter (test-file heuristics + a test command asked once + exit code). TDD enforced everywhere unless opted out | ✅ |
+| D21 | Public GitHub repo early (Sprint 0); no package-registry name claim | ✅ |
+| D22 | Statusline shows model + effort and branch/lane (read from files, never by running git); the wordmark anchors one visual system | ✅ |
+| D23 | Core rules injected at SessionStart (initialized projects only); details in skills; `/claudemod:init --materialize` copies rules into `.claude/rules/` | ✅ |
+| D24 | **Adoption mode** for existing projects (§6) | ✅ |
+| D25 | Overrides apply **once** by default; `--step` / `--project` optional; a reason is required; every override appears in the sprint report | ✅ |
+| D26 | `git: agent` → Claude commits after the human approves the step (never pushes). `human-only` → ready-to-paste commit block | ✅ |
+| D27 | Approval word default `APPROVED` (also `GO`, `BUILD`; configurable): counts as the first word or alone on a line, uppercase, never inside pasted content. **Conversational approval** uses two keys (§5.3) | ✅ |
+| D28 | `/claudemod:setup` asks experience level and explanation style. Plain-English notes for every test are always on | ✅ |
+| D29 | ClaudeMod is developed **dogfooding** itself from Sprint 2 (its own gates enforce its own rules on this repo) | ✅ |
+| D30 | README: developers first, reviewers/employers impressed; honest about limits | ✅ |
+| D31 | The **design interview** (§7) is ClaudeMod's standard planning flow: `/claudemod:plan` | ✅ |
+| D32 | **Context hygiene**: ClaudeMod tells the user when to `/clear` (after plan approval, at step/sprint ends, when context > ~60%); state lives on disk, and SessionStart re-injects "where we are" | ✅ |
+| D33 | **Auto mode** is the expected building mode. Gates run in every mode; deny beats auto-approval; planning still requires plan mode | ✅ |
+| D34 | Answers given in Claude Code's question dialogs count as human input for approvals | ✅ |
+| D35 | **Rename-ready**: the name lives only in `brand.json`; generated everywhere else; a test fails on stray brand strings; `legacyNames` migration; `docs/RENAME.md` runbook | ✅ |
+
+## 3. Architecture
+
+```
+claudemod/                     (plugin repo = marketplace)
+├─ brand.json                  the only place the name, glyph and colours live (D35)
+├─ .claude-plugin/             plugin.json, marketplace.json (generated from brand.json)
+├─ hooks/hooks.json            every hook event → node ${CLAUDE_PLUGIN_ROOT}/dist/engine.js hook <event>
+├─ dist/engine.js              ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
+├─ src/                        TypeScript: dispatcher, config, state, gates/, adapters/, providers/,
+│                              events/, usage/, ui/
+├─ skills/                     setup, init, plan, sprint, step, report, usage, why, doctor, mod,
+│                              promote*, integrate*, override*, approve*   (* human-only)
+├─ agents/                     explorer, test-runner, reviewer, plan-critic, builder
+├─ output-styles/claudemod.md
+├─ rules/                      core.md (always on, ~1.5k tokens) + modules
+├─ adapters/                   stack adapter definitions (JSON + markdown)
+├─ templates/                  PLAN.md, NOTES.md, journal.md, ARCHITECTURE.md, ADR, CHANGELOG
+└─ test/                       unit, hook-contract fixtures, fixture projects per stack
+```
+
+### 3.1 Engine and hook dispatcher
+- One entry point for every hook event: parse stdin JSON → load layered config → **stay dormant unless the
+  project is initialized** (a `.claudemod/` folder exists), so sessions in other folders are untouched → run the
+  gates subscribed to the event → merge decisions (deny > ask > allow) → write hook JSON.
+- **Fail-safe, never silent.** Every error is caught. Enforcement gates deny with "ClaudeMod error — run
+  /claudemod:doctor"; advisory gates fail open. The statusline turns amber ("degraded").
+- **Latency budget:** < 80 ms p95 per hook. No network, work proportional to changed files only.
+- **Hooks never run project code.** Hooks run outside the sandbox, so every test or build run goes through
+  Claude's sandboxed Bash tool (or the test-runner subagent). Hooks only observe results.
+- `${CLAUDE_PLUGIN_ROOT}` changes on plugin updates; persistent data lives in the project's `.claudemod/` and
+  in `${CLAUDE_PLUGIN_DATA}`.
+
+### 3.2 Configuration
+JSON files with a published JSON Schema (editor autocompletion), layered lowest to highest:
+plugin defaults → user (`~/.claude/claudemod/config.json`) → project (`.claudemod/config.json`, committed) →
+local (`.claudemod/config.local.json`, gitignored).
+Keys that weaken enforcement can only change through the human promote flow (§8.3).
+
+### 3.3 State
+`.claudemod/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
+append-only `events.jsonl` and `usage.jsonl`, and `snapshots/` (pre-edit copies of changed files, used for diffs
+and revert checks without git). Atomic writes (temp file + rename), a lockfile with stale-lock recovery, and
+state keyed per worktree for parallel lanes.
+
+### 3.4 Machine-readable PLAN.md
+Steps use this format (parser is tolerant and reports precise errors):
+
+```markdown
+### S2.3 — Reconcile mismatched assertions  `[ ]`
+- Goal: one sentence
+- Tests first: test names + one-line intent
+- Touches: src/reconcile/**, test/reconcile/**
+- Depends: S2.1
+- Lenses: concerns from the review lenses and how each is covered
+- Budget: attempts 3, tokens 150k
+- Done when: specific, checkable criteria
+- Status log: (filled in during work)
+```
+Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only when verified this session), `[!]` blocked
+(one-line reason, stop and ask).
+
+## 4. Workflow and gates
+
+Phases: `uninitialized → adopting? → planning → plan-approved → step-active(Sx.y) → step-review →
+(next step | sprint-review) → retro`.
+
+| Gate | When | Behaviour |
+|---|---|---|
+| plan-mode | edits during `planning` | outside plan mode → deny "switch to plan mode (Shift+Tab)"; the plan file is always writable |
+| approval | user prompt, question answers, ExitPlanMode | records human approval with the plan hash and covered steps (§5.3) |
+| scope | Edit/Write | file outside the active step's `Touches:` → deny (strict) with the way to extend scope |
+| tdd-red-first | Edit/Write on source | needs a new/changed test in this step **and** an observed failing run before production edits. Exempt: refactor steps (green before and after), docs/config/generated files, `spike` steps, characterization steps (§6), human override |
+| test-integrity | Edit on tests | removing assertions, adding skip/only/xfail, deleting tests, loosening snapshots → needs the human |
+| discrimination | step completion | basic provider: **revert check** (new tests run against the pre-change source in a sandboxed scratch copy and must fail) + test-smell lint. Pluggable providers: mutation tools per stack, external test tools |
+| anti-loop | after tool runs | same failing test/command 3× → stop, mark `[!]`, report what was tried |
+| sandbox | session start, entering a step | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Native Windows: one-time recorded opt-out |
+| secrets | Write/Edit | high-confidence secret patterns → deny |
+| budget | spawning agents, Stop | step/sprint token budget: warn at 80%, block at 100% (strict); fan-out cap |
+| docs | step end | PLAN.md status log + NOTES.md entry before `[x]` |
+| report | step end | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block |
+| context | step end, high context | "⟲ clear" prompt (D32) |
+| self-protect | Edit/Write/Bash | live ClaudeMod config/extensions/plugin files → deny with "stage it: /claudemod:mod" |
+
+Every gate has an id, events, a severity per profile, a *why* and a *what to do next* message, tests and docs.
+
+## 5. Human control
+
+### 5.1 Human-only commands
+`/claudemod:approve`, `:override`, `:promote`, `:integrate`, and the setup choices that weaken enforcement.
+They are skills with model invocation disabled, and the UserPromptSubmit hook confirms they came from the user.
+
+### 5.2 Overrides
+`/claudemod:override <gate> "<reason>"` covers the next blocked action. `--step` covers the current step,
+`--project` changes config (through promote). Every override is logged and listed in the sprint report.
+
+### 5.3 Approvals (D10, D27, D34)
+Approval can only come from things the model cannot produce:
+1. **ExitPlanMode acceptance** in the UI.
+2. **Approval word** in the user's own prompt: first word or alone on a line, uppercase, not inside pasted content.
+3. **Conversational approval** ("1 and 3 sound good, go ahead"), two keys:
+   - key 1: the UserPromptSubmit hook finds approval language in the user's own text (phrase list + negation
+     guard, pasted content ignored) and opens an approval window for that turn;
+   - key 2: Claude echoes exactly what it read as approved, quoting the user
+     (`✓ Approved S2.3 + S2.4 — from: "1 and 3 sound good, go ahead"`). If it's ambiguous, it asks one question.
+4. **Answers in Claude Code's question dialogs** (PostToolUse on AskUserQuestion).
+An approval stores the plan hash and the covered steps. Changing a step's `Touches:` or scope needs a new approval.
+
+## 6. Adoption mode (existing projects)
+Running `/claudemod:init` in a project that already has code:
+1. **Stops feature work**: phase `adopting`, only plan/report files are writable.
+2. **Audits the repo** (budget-capped: explorer agents on a small model, sampling large repos and saying so):
+   stack and test command, test baseline (pass/fail/none), untested critical code, test-quality smells, missing
+   docs/sandbox/.gitignore, secrets issues, and a standards gap list → `docs/ADOPTION.md`.
+3. Drafts **Sprint 0 "bring up to standards"**: remediation steps, highest risk first, for approval.
+4. Remediation adds **characterization tests** for existing untested code. They pass by design, so they are
+   exempt from red-first, but they must pass the discrimination check.
+5. Existing failing tests are recorded as a baseline: they don't block, but new work can't add failures.
+Feature work resumes once Sprint 0 is approved, or after a recorded human "adopt as-is".
+
+## 7. The design interview (`/claudemod:plan`)
+The standard way ClaudeMod plans anything non-trivial. It runs in plan mode:
+1. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
+   the design": the things that would cause redesigns later.
+2. **Rounds of at most four questions.** Every option states its tradeoff; the recommended option comes first and is
+   marked; the user can always answer in their own words. Order by blast radius: architecture first, cosmetics last.
+3. **Answer the user's questions in plain language** inside the plan.
+4. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
+   conflicts with earlier decisions are surfaced, not silently resolved.
+5. **Living plan file** updated after every round, with a shrinking open-questions list.
+6. **Honest pushback** when an answer creates a risk, with options.
+7. A **plan-critic** pass (strong model, brief, read-only) before approval.
+8. On approval: `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`, `NOTES.md`; then a "⟲ clear" prompt.
+`/claudemod:plan --quick` does one round without ADRs for small features.
+
+## 8. Hackability
+
+### 8.1 Events (versioned, `apiVersion: 1`)
+`session.start`, `phase.changed`, `plan.approved`, `step.started`, `test.red`, `test.green`, `gate.decided`,
+`budget.warn`, `step.done`, `sprint.done`, `promote.*`, `usage.recorded`.
+
+### 8.2 Extensions
+Folders in `~/.claude/claudemod/extensions/` (user) or `.claudemod/extensions/` (project), each with an
+`extension.json` (name, version, apiVersion, subscribed events, contributed gates / adapters / test providers /
+skills / statusline chips), an executable in any language (JSON on stdin → JSON on stdout, same shape as Claude
+Code hooks) and **its own tests** (required). Interfaces frozen in v1: `Gate`, `StackAdapter`, `TestProvider`,
+`StatusChip`.
+
+### 8.3 Self-modding
+`/claudemod:mod "…"` → Claude writes the extension or config change into the stage
+(`~/.claude/claudemod/stage/`) with tests → the human runs `/claudemod:promote` → diff + extension tests → live.
+`claudemod.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
+Text in a repo can never change gates; only human-promoted config can.
+
+## 9. Parallel work with subagents
+A subagent is a separate Claude with its own clean context, a narrow job, limited tools and its own model. It
+returns only a summary. It keeps the main context small and lets independent jobs run at once, but it spends the
+same usage limits (agent teams roughly 7× tokens).
+
+| Agent | Model | Tools | Job |
+|---|---|---|---|
+| explorer | small | read-only | "where is X / how does Y work" |
+| test-runner | small | test commands, read | run tests, return counts + failures only |
+| reviewer | standard | read-only | diff vs Done-when + review lenses |
+| plan-critic | strongest, briefly | read-only | missing edge cases, contradictions, untestable criteria |
+| builder | standard | write, worktree isolation | one step lane |
+
+**Lane planner** (`/claudemod:sprint parallel`): steps with no dependency path between them and non-overlapping
+`Touches:` become lanes → the user sees the lanes and a cost estimate → approval → each lane runs in its own
+worktree with every gate applied (hooks see the agent id) → green lanes → the human runs `/claudemod:integrate`
+(prints merge commands for `git: human-only`, merges for `git: agent`) → the full suite runs on the result.
+Default cap: 1 write lane on Pro, more on higher plans.
+
+## 10. Usage and token tracking
+- Statusline: cost (list-price estimate, labelled as such), context %, cache state, 5-hour and 7-day plan limits.
+- Ledger: Stop/SubagentStop hooks append totals per session/step/agent to `usage.jsonl` using documented fields
+  only. `/claudemod:usage` shows per-step/sprint/agent tables and the most expensive steps.
+- Budget-aware autonomy: estimate before fan-out, model per agent, budget gate, stop at a clean checkpoint when
+  the 5-hour window passes ~85%.
+- Everything stays local. **No telemetry.**
+
+## 11. Memory
+- Per project: Claude Code's native auto memory, unchanged.
+- Across projects: `~/.claude/rules/claudemod-lessons.md` (native global rules), capped (~60 lines). The sprint
+  retro proposes lessons; the human approves them.
+
+## 12. Visual identity
+One system across statusline, banner, output style, README and social card.
+- **Mark:** an original asterisk glyph plus a plus sign, `✳✚`. The plus is **green while enforcing**, amber when
+  degraded/advisory, grey when dormant: the logo is the "alive" indicator.
+- **Wordmark:** per-letter 24-bit gradient violet `#A78BFA` → blue `#60A5FA` → green `#34D399`. Fallbacks: 256
+  colours → 16 colours → `NO_COLOR` → ASCII (`*+ claudemod`).
+- **Chips:** phase violet, TDD semantic red/green, sandbox green/amber, budget green→amber→red at 60/85%, neutral
+  dim grey. Contrast checked on dark and light themes.
+- **Statusline** (two lines when wide, one when narrow; chips drop by priority):
+  ```
+  ✳✚ claudemod  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · ⎇ lane-2
+  sonnet·high  $0.42 est · ctx 38% · 5h ▰▰▰▱▱ 41% · 7d ▰▱▱▱▱ 12%
+  ```
+- One-line gradient banner at session start; `claudemod` output style for consistent report blocks; optional
+  spinner verbs via setup.
+
+## 13. Edge-case register
+Each item gets a design answer and a test before its sprint closes.
+Non-git projects · git-denied environments · monorepos with several stacks · no test framework yet (init
+bootstraps one) · test commands that need services or network (sandbox domains) · slow suites (focused runs during
+a step, full run at the end) · flaky tests (re-run once, flag, never "fixed" by retrying) · generated/vendored
+files · huge repos · binary files · CRLF, Windows paths, case-insensitive file systems · two sessions in one
+project · parallel subagents writing state · crash/Ctrl+C mid-step · Claude Code changes its hook JSON (fixture
+contract tests, `doctor`, minimum version) · plugin update mid-session · Node missing or too old · plan file edited
+by hand · approval words inside pasted text · negated approvals ("don't go ahead yet") · compaction and `/clear`
+(state on disk, re-injection) · init in a home or root folder (refused) · uninstall restores backed-up settings ·
+managed environments that block non-managed hooks and statuslines · a renamed install finding legacy state.
+
+## 14. Testing ClaudeMod
+Test-first with vitest:
+1. unit: gates, parser, config, state, UI rendering
+2. hook contract tests: recorded real hook inputs per Claude Code version
+3. end-to-end on fixture projects (tiny repos per first-class stack)
+4. `claude plugin eval` scenario evals (manual/weekly, budget-capped)
+5. CI matrix Linux/macOS/Windows × Node 20/22/24; CI also fails if `dist/` is stale or a brand string leaks
+Dogfooding from Sprint 2.
+
+## 15. Open questions (settle before Sprint 0 starts)
+- Gate-by-gate walkthrough: exact wording, severity per profile, exemptions
+- Adoption audit checklist: what counts as "critical untested code"; how the gap list is scored
+- Conversational-approval phrase list + negation rules, with test cases from real messages
+- Minimum Claude Code version policy + full `doctor` checklist
+- Config schema v1 (every key, defaults, which keys count as enforcement)
+- Extension manifest v1 + `TestProvider` signatures
+- Statusline/banner mockup sign-off and hero SVG
+- README outline + demo recording script
