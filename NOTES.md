@@ -3,6 +3,23 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Adoption audit, estimates, planning first (D52–D55)
+- Adoption audit (D55): a fixed checklist instead of free-form exploring, so a small model gives the same result
+  on every run. Critical untested code comes from a risk rubric the human confirms. Tradeoff: name and path
+  heuristics miss oddly named code, and a static test map misses indirect coverage; both are stated in ADOPTION.md.
+- Sprint 0 follows checklist order, but critical items (exposed secret, no sandbox, failing baseline, confirmed
+  critical code) go first, so a leaked key never waits behind docs fixes.
+- Every plan gets hour estimates and never dates (D53); actual time is always recorded. Overrun alerts are opt-in:
+  the owner and most users don't want time nagging. Built and tested anyway.
+- Planning first (D54): no interview rounds once development starts, for ClaudeMod users or for building ClaudeMod.
+- ClaudeMod's own PLAN.md has no estimates, by the owner's choice. Open: once dogfooding starts (S2, D29), the
+  parser will require them. Either add them then or exempt this repo in config.
+- Eight more engineering standards found missing (static checks, new deps, debug leftovers, step size, regression
+  tests, review lenses, breaking changes, data safety); designed in the next Pre-S0 item.
+- Plan status colours (D56) are shown on screen only; the file keeps plain markers so the parser, diffs and
+  plain-text readers stay simple. Emoji in the file were considered and dropped.
+- → practice candidate: P9 and P10, both promoted directly by the owner (D52, D54).
+
 ## 2026-12-10 — Postmortem, usage by source, live plan checkboxes (D49–D51)
 - Every project now ends with a postmortem after the last sprint (D49), and PLAN.md markers must follow the work
   (`[~]` on start, `[x]` when verified, D51). Both are severity floors (ADR 0012 amended): the owner wants them on

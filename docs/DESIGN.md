@@ -99,6 +99,11 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/claudemod:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/claudemod:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
 | D50 | **Usage by source** (§10, §10.1): the ledger tags tokens by source: `work`, and ClaudeMod's own overhead as `rules`, `hook-context`, `skills`, `gate-rework`, `reports`. `/claudemod:usage`, every retro and the postmortem show the overhead as tokens and % of total, cached vs uncached. Documented fields only, attribution approximate, local only (no telemetry) | ✅ |
 | D51 | **PLAN.md checkboxes kept live, enforced on every project** (§4): entering a step sets its marker to `[~]`; the step can't be reported done, and the next step can't start, until its marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine checks that PLAN.md and the step state agree (PLAN.md parser, S3). **Floor** (ADR 0012); bypass: one human override with a reason. The NOTES.md part of the `docs` gate keeps the D9 ladder | ✅ |
+| D52 | **Feedback pause between interview rounds** (§7): after each round of questions, `/claudemod:plan` asks in plain text "Any feedback before the next round?" and waits. Feedback is recorded like an answer; conflicts are surfaced | ✅ |
+| D53 | **Time estimates on every plan, never dates** (§3.4, §10): every step has `Estimate: N h`; every sprint header shows the sum. Actual active time is always recorded (session timestamps, idle gaps > 15 min removed) and shown against the estimate in step reports, retros and the postmortem. **Overrun alerts are opt-in** (`time.alerts: true`, default off): notice at 100%, ask at 150% (re-estimate, split or carry on). Time never blocks on its own | ✅ |
+| D54 | **Planning first** (§7): all planning happens before development. A plan can't be approved while open questions remain. No interview rounds during development: a non-blocking question is parked in the step report and settled at the sprint retro; a blocking one marks the step `[!]` and stops. The first interview round asks what the user already knows they'll want later | ✅ |
+| D55 | **Adoption audit checklist** (§6.1–6.2): fixed checklist; risk rubric for critical untested code, confirmed by the human; static test map + existing coverage; critical first, then checklist order; audit cost estimated, then asked; adopt-as-is keeps criticals visible; closed items re-checked at the Sprint 0 retro | ✅ |
+| D56 | **Plan status colours** (§3.4, §12): PLAN.md keeps the text markers `[ ] [~] [x] [!]`. Wherever ClaudeMod shows plan status (statusline, `/claudemod:status`, step and sprint reports), it colours them: **green** `[x]` done · **yellow** `[~]` in progress, or needs attention (waiting on a human OK; over its estimate only when `time.alerts` is on) · **red** `[!]` blocked, or critical (e.g. open adoption criticals) · **grey** `[ ]` not started. Uses the §12 fallback ladder: with no colour, the plain marker | ✅ |
 
 ## 3. Architecture
 
@@ -156,11 +161,16 @@ Steps use this format (parser is tolerant and reports precise errors):
 - Depends: S2.1
 - Lenses: concerns from the review lenses and how each is covered
 - Budget: attempts 3, tokens 150k
+- Estimate: 2 h
 - Done when: specific, checkable criteria
 - Status log: (filled in during work)
 ```
+Sprint headers show the sum of their step estimates: `## S2 — Core runtime  `[ ]`  · est. 9 h`. Plans never carry
+calendar dates (D53). The parser reports a step without `Estimate:` as an error at plan approval.
 Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only when verified this session), `[!]` blocked
 (one-line reason, stop and ask).
+On screen the markers are coloured: green done, yellow in progress or needs attention, red blocked or critical,
+grey not started (D56). The file itself stays plain text.
 
 ### 3.5 Coexisting with user customizations (D36, D37)
 - **Write footprint.** ClaudeMod writes only the Claude Code settings keys it needs (with the rules below),
@@ -207,6 +217,7 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | postmortem | project complete, new sprint after the last one | **floor** | D49: after the last sprint's retro, the project can't be marked complete and no sprint can start until `/claudemod:postmortem` has written the postmortem and the human has approved it. No bypass |
 | report | step end | warn / ask / deny | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block. Missing parts → the Stop hook sends Claude back once to finish it; blocks `[x]` |
 | context | step end, high context | **floor** at step end | the next step can't start until `/clear` (D32). Mid-step "high context" prompt stays advisory |
+| time | step active, step end | **off by default** | D53, opt-in with `time.alerts: true`: notice when active time passes the estimate; at 150% needs your OK to re-estimate, split or carry on. Actual vs estimate always appears in the step report |
 | self-protect | Edit/Write/Bash | **floor** | live ClaudeMod config/extensions/plugin files → deny. No override; human route: stage with `/claudemod:customize`, then `/claudemod:promote` |
 
 **Severities** (D9, D41): `warn / ask / deny` = coach / guided / strict. A **floor** denies in every profile; its
@@ -273,29 +284,77 @@ An approval stores the plan hash and the covered steps. Changing a step's `Touch
 ## 6. Adoption mode (existing projects)
 Running `/claudemod:init` in a project that already has code:
 1. **Stops feature work**: phase `adopting`, only plan/report files are writable.
-2. **Audits the repo** (budget-capped: explorer agents on a small model, sampling large repos and saying so):
-   stack and test command, test baseline (pass/fail/none), untested critical code, test-quality smells, missing
-   docs/sandbox/.gitignore, secrets issues, and a standards gap list → `docs/ADOPTION.md`.
-3. Drafts **Sprint 0 "bring up to standards"**: remediation steps, highest risk first, for approval.
-4. Remediation adds **characterization tests** for existing untested code. They pass by design, so they are
+2. **Estimates, then asks** (D55): files are counted first (Glob only, no explorer cost); the human sees a token
+   estimate and the cap (default 150k, `adoption.auditBudget`) and approves. Repos larger than the cap allows are
+   sampled, and `docs/ADOPTION.md` lists what was skipped.
+3. **Audits the repo** with explorer agents (small model, read-only) against the checklist (§6.1) →
+   `docs/ADOPTION.md`: one row per check with result, evidence and tier.
+4. Drafts **Sprint 0 "bring up to standards"** as a PLAN.md checklist: critical items first (§6.1), then checklist
+   order (safety → tests → docs → hygiene), each step with an estimate (D53). At approval the human confirms or
+   demotes each critical item and may reorder.
+5. Remediation adds **characterization tests** for existing untested code. They pass by design, so they are
    exempt from red-first, but they must pass the discrimination check.
-5. Existing failing tests are recorded as a baseline: they don't block, but new work can't add failures.
-Feature work resumes once Sprint 0 is approved, or after a recorded human "adopt as-is".
+6. Existing failing tests are recorded as a baseline: they don't block, but new work can't add failures.
+7. At the Sprint 0 retro, the checks for items marked fixed run again (only those); ADOPTION.md gets a
+   before/after table. A full re-audit runs only on request.
+
+Feature work resumes once Sprint 0 is approved, or after a recorded human **"adopt as-is"** (reason required).
+After adopt-as-is, open critical items stay in an amber `adopt` chip and in every sprint report until fixed; the
+secrets and sandbox floors apply regardless.
+
+### 6.1 Audit checklist
+| # | Check | How | Critical when |
+|---|---|---|---|
+| **Safety** | | | |
+| A1 | Sandbox enabled, session at project root | same check as the sandbox gate | no sandbox |
+| A2 | Secrets in the working tree | secrets-gate patterns | any match |
+| A3 | Secrets in git history | Claude can't run git (D2): ADOPTION.md gives the human a scanner command; the result is recorded, "not checked" until then | any finding |
+| A4 | `.gitignore` covers env files, build output, `.claudemod/state/` | read | — |
+| A5 | Existing Claude setup: CLAUDE.md, `.claude/rules`, settings, hooks, statusLine that conflict or overlap with ClaudeMod | read; reported, never changed without opt-in (D36) | — |
+| **Tests** | | | |
+| B1 | Stack and test command | stack adapter, else asked once | — |
+| B2 | Test baseline: pass / fail / none | test-runner subagent in the sandbox (ADR 0004) | failing tests |
+| B3 | Untested critical code | rubric §6.2 + human confirmation | confirmed items |
+| B4 | Untested code, everything else | test map per module | — |
+| B5 | Coverage | used if already configured (run in the sandbox); if not, Sprint 0 recommends the stack's coverage tool as a step (new dependency → approval) | — |
+| B6 | Test-quality smells | the discrimination gate's smell lint | — |
+| B7 | CI exists and runs the tests | read CI config | — |
+| **Docs** | | | |
+| C1 | README says how to run and how to test | read | — |
+| C2 | Plan, notes and ADR files | templates offered | — |
+| **Hygiene** | | | |
+| D1 | Dependencies: lockfile committed, unpinned or abandoned-looking versions | read only, no network | — |
+
+"Untested" = the adapter's static test map (a test imports the file or follows the naming convention), plus
+coverage data when the project already has coverage set up. A static map can't see indirect coverage;
+ADOPTION.md says so.
+
+### 6.2 Critical untested code rubric
+Code is a **candidate** when it is untested and matches at least one category: auth & permissions · money
+(payments, billing, prices) · data deletion & migrations · secrets & crypto · parsing outside input (requests,
+uploads, CLI args, deserialization) · public entry points (routes, CLI commands, exported API).
+Each candidate lists its path, category and evidence (name, import or path pattern). Only candidates the human
+confirms count as critical. Heuristics miss oddly named code; ADOPTION.md says so.
 
 ## 7. The design interview (`/claudemod:plan`)
 The standard way ClaudeMod plans anything non-trivial. It runs in plan mode:
 1. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
-   the design": the things that would cause redesigns later.
+   the design": the things that would cause redesigns later. The first round also asks what the user already
+   knows they'll want later, so it's planned now (D54).
 2. **Rounds of at most four questions.** Every option states its tradeoff; the recommended option comes first and is
    marked; the user can always answer in their own words. Order by blast radius: architecture first, cosmetics last.
-3. **Answer the user's questions in plain language** inside the plan.
-4. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
+3. **Feedback pause** (D52): after each round, ask in plain text "Any feedback before the next round?" and wait.
+4. **Answer the user's questions in plain language** inside the plan.
+5. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
    conflicts with earlier decisions are surfaced, not silently resolved.
-5. **Living plan file** updated after every round, with a shrinking open-questions list.
-6. **Honest pushback** when an answer creates a risk, with options.
-7. A **plan-critic** pass (strong model, brief, read-only) before approval.
-8. On approval: `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`, `NOTES.md`; then a "⟲ clear" prompt.
+6. **Living plan file** updated after every round, with a shrinking open-questions list.
+7. **Honest pushback** when an answer creates a risk, with options.
+8. A **plan-critic** pass (strong model, brief, read-only) before approval.
+9. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
+   `NOTES.md`; then a "⟲ clear" prompt.
 `/claudemod:plan --quick` does one round without ADRs for small features.
+During development there are no interview rounds (D54): non-blocking questions are parked in the step report for
+the retro.
 
 ## 8. Hackability
 
@@ -374,6 +433,8 @@ Default cap: 1 write lane on Pro, more on higher plans.
 - By source (D50): every ledger entry is tagged `work` or one of ClaudeMod's overhead sources (`rules`,
   `hook-context`, `skills`, `gate-rework`, `reports`). `/claudemod:usage`, each retro and the postmortem (D49)
   show the overhead as tokens and % of total, cached vs uncached. Attribution is approximate.
+- Time (D53): active time per step from session timestamps (idle gaps > 15 min removed), shown against
+  `Estimate:` in the step report, retro and postmortem. Local only.
 
 ### 10.1 Cost model: what a user can expect (estimate, measured in S0.7)
 | Source | Size | When |
@@ -476,6 +537,11 @@ failing with changing errors (counter resets) · a background result arriving du
 notices.jsonl, shown after) · many results at once (batched) · a hook output channel that strips ANSI (plain form) · a file no
 pattern matches (source) · budget hit mid-edit (checkpoint first).
 
+Adoption and time (D53–D55): a repo larger than the audit cap (sampled, skipped parts listed) · git history not yet
+scanned by the human ("not checked") · adopt-as-is with open critical items (amber chip) · a step without an
+estimate (parser error at approval) · a laptop asleep mid-step (idle gap removed) · a question arising
+mid-development (parked, or `[!]` if blocking).
+
 ## 14. Testing ClaudeMod
 Test-first with vitest:
 1. unit: gates, parser, config, state, UI rendering
@@ -492,7 +558,10 @@ Dogfooding from Sprint 2.
 
 ## 15. Open questions (settle before Sprint 0 starts)
 - ~~Gate-by-gate walkthrough: exact wording, severity per profile, exemptions~~ settled 2026-12-10 (D41–D45, §4)
-- Adoption audit checklist: what counts as "critical untested code"; how the gap list is scored
+- ~~Adoption audit checklist: what counts as "critical untested code"; how the gap list is scored~~ settled
+  2026-12-10 (D55, §6)
+- Engineering standards: severities and details for static checks, new dependencies, debug leftovers, step size,
+  regression tests for bugs, review lenses, breaking changes, data safety
 - Adaptive learning (D47): exact signals and thresholds, profile format and cap, how proposals are shown, how
   personal and project preferences combine
 - Conversational-approval phrase list + negation rules, with test cases from real messages

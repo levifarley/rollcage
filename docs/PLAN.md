@@ -16,7 +16,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Follow-up (2026-12-09): D36–D40 decided
 - [x] Gates walkthrough (2026-12-10): D41–D45 decided, §4 rewritten, ADR 0012
 - [x] Postmortem, usage by source, live plan checkboxes (2026-12-10): D49–D51, §10.1 cost model
-- [ ] Adoption audit checklist
+- [x] Adoption audit checklist (2026-12-10): D52–D55, §6 rewritten
+- [ ] Engineering standards: the 8 new standards (gates + review lenses)
 - [ ] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
@@ -126,3 +127,6 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - 2026-12-10 — D49–D51: project postmortem after the last sprint and live PLAN.md checkboxes, both severity
   floors (ADR 0012 amended); usage tagged by source with a `/claudemod:usage` overhead view; §10.1 cost estimate
   (~5% low, ~10–15% typical, ~25–30% heavy), to be measured in S0.7.
+- 2026-12-10 — D52–D55: feedback pause between interview rounds, time estimates on every plan (overrun alerts
+  opt-in), planning first, adoption audit checklist + critical-code rubric (DESIGN §6).
+- 2026-12-10 — D56: plan status colours on screen (green / yellow / red), file markers unchanged.
