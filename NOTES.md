@@ -3,6 +3,15 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Plan mode for every planning step (D38 amended)
+- The owner started the D47 design step with "start adaptive learning mechs". Claude began working outside plan
+  mode (one PLAN.md marker edit) and didn't flag it. D38's reminder only looked at planning words in the prompt.
+- Fix: starting a PLAN.md item whose work is planning (interview, design, Pre-S0 item) now counts as planning
+  intent, whatever the wording. Edge case added to §13.
+- D47 interview started; round 1 (signals, when proposals are shown, threshold, personal vs project precedence)
+  not yet answered. Draft plan kept outside the repo.
+- → practice candidate: P15, promoted directly by the owner (D38 amended).
+
 ## 2026-12-10 — Engineering standards, customization check, production hosts (D57–D66)
 - Eight standards settled, all on the recommended option: static checks and debug leftovers count only what's new
   in the step (baseline otherwise), so adopting a messy repo doesn't block on day one. New deps and breaking

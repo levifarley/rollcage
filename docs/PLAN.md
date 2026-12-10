@@ -19,7 +19,7 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Adoption audit checklist (2026-12-10): D52–D55, §6 rewritten
 - [x] Engineering standards (2026-12-10): D57–D66, §4.2–4.3, ADR 0012 amended, ADR 0013–0014
 - [x] Interview expectations + idea parking (2026-12-10): D67–D68, §7
-- [ ] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
+- [~] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
@@ -136,3 +136,5 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
   data safety), D66 (production hosts: incident mode only); §4.2–4.3; ADR 0012 amended; ADR 0013–0014.
 - 2026-12-10 — D67 (interview: setup tour, preview, depth, "recommended for the rest", closing summary, only when
   it pays) and D68 (idea parking: `/claudemod:park`, ideas.md, retro review).
+- 2026-12-10 — D38 amended (owner request): starting a PLAN.md planning item counts as planning intent; plan-mode
+  reminder fires even on a short "start <item>". Adaptive learning (D47) interview started, round 1 not yet run.
