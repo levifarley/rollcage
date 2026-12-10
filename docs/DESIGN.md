@@ -96,6 +96,9 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D46 | **Building ClaudeMod feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone | ✅ |
 | D47 | **ClaudeMod adapts to each user the same way** (§11.2): it notices signals (repeated corrections, the same override again and again, free-text answers that change a recommendation, "I prefer …"), keeps them as candidates with evidence, and proposes them at the retro. Only human-approved candidates take effect, as a personal profile or project rules. Adaptation never weakens enforcement (that stays `/claudemod:customize` + promote, D41) and every learned preference is visible and reversible. Mechanics in §15 | proposed |
 | D48 | **Background results** (§4.1): anything ClaudeMod runs or watches that finishes in the background is shown where the user already looks: a live statusline chip first; without one, a one-shot line at the next prompt or tool call (then cleared); always kept in `/claudemod:status` and the step report. Adds two verbs to D42, **done** (green) and **failed** (red), for background results only. Failures and warnings always show; successes are batched; each result shows once. Failures also reach Claude as plain text | ✅ |
+| D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/claudemod:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/claudemod:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
+| D50 | **Usage by source** (§10, §10.1): the ledger tags tokens by source: `work`, and ClaudeMod's own overhead as `rules`, `hook-context`, `skills`, `gate-rework`, `reports`. `/claudemod:usage`, every retro and the postmortem show the overhead as tokens and % of total, cached vs uncached. Documented fields only, attribution approximate, local only (no telemetry) | ✅ |
+| D51 | **PLAN.md checkboxes kept live, enforced on every project** (§4): entering a step sets its marker to `[~]`; the step can't be reported done, and the next step can't start, until its marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine checks that PLAN.md and the step state agree (PLAN.md parser, S3). **Floor** (ADR 0012); bypass: one human override with a reason. The NOTES.md part of the `docs` gate keeps the D9 ladder | ✅ |
 
 ## 3. Architecture
 
@@ -107,7 +110,7 @@ claudemod/                     (plugin repo = marketplace)
 ├─ dist/engine.js              ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
 ├─ src/                        TypeScript: dispatcher, config, state, gates/, adapters/, providers/,
 │                              events/, usage/, ui/
-├─ skills/                     setup, init, plan, sprint, step, report, usage, why, doctor, mod,
+├─ skills/                     setup, init, plan, sprint, step, report, postmortem, usage, why, doctor, mod,
 │                              promote*, integrate*, override*, approve*   (* human-only)
 ├─ agents/                     explorer, test-runner, reviewer, plan-critic, builder
 ├─ output-styles/claudemod.md
@@ -185,7 +188,7 @@ Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only whe
 ## 4. Workflow and gates
 
 Phases: `uninitialized → adopting? → planning → plan-approved → step-active(Sx.y) → step-review →
-(next step | sprint-review) → retro`.
+(next step | sprint-review) → retro → (next sprint | postmortem) → complete`.
 
 | Gate | When | Severity | Behaviour |
 |---|---|---|---|
@@ -199,7 +202,9 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | sandbox | session start, entering a step | **floor** | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Bypass: explicit human opt-out, any platform (D41). Also (D40): working directory isn't the project root (the folder holding `.claudemod/`), or `/add-dir` / `--add-dir` reaches into another project (a folder with its own `.claudemod/`, `.git` or `CLAUDE.md`) → no step starts until resolved or overridden once, with how to open a separate session there. `/add-dir` to a non-project folder → notice |
 | secrets | Write/Edit | **floor** | high-confidence secret patterns → deny. Bypass: `/claudemod:override secrets "reason"` covers one match in one file, once (no `--step` / `--project`); fixture allowlists go through `/claudemod:customize` + promote |
 | budget | spawning agents, Stop | warn 80% · **floor** 100% | step/sprint token budget: warning at 80%, hard stop at 100% in every profile; continuing needs a human-approved new budget (same flow as a scope amendment). Every profile: at ~85% of the 5-hour window Claude checkpoints (state, status log) and stops cleanly (D7). Fan-out cap |
-| docs | step end | warn / ask / deny | PLAN.md status log + NOTES.md entry before `[x]` |
+| plan-checkbox | step start, step end | **floor** | D51: entering a step sets its PLAN.md marker to `[~]`; the step can't be reported done and the next step can't start until the marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine compares PLAN.md with the step state. Bypass: one human override with a reason |
+| docs | step end | warn / ask / deny | PLAN.md status/progress log + NOTES.md entry before `[x]` |
+| postmortem | project complete, new sprint after the last one | **floor** | D49: after the last sprint's retro, the project can't be marked complete and no sprint can start until `/claudemod:postmortem` has written the postmortem and the human has approved it. No bypass |
 | report | step end | warn / ask / deny | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block. Missing parts → the Stop hook sends Claude back once to finish it; blocks `[x]` |
 | context | step end, high context | **floor** at step end | the next step can't start until `/clear` (D32). Mid-step "high context" prompt stays advisory |
 | self-protect | Edit/Write/Bash | **floor** | live ClaudeMod config/extensions/plugin files → deny. No override; human route: stage with `/claudemod:customize`, then `/claudemod:promote` |
@@ -366,6 +371,24 @@ Default cap: 1 write lane on Pro, more on higher plans.
 - Budget-aware autonomy: estimate before fan-out, model per agent, budget gate, stop at a clean checkpoint when
   the 5-hour window passes ~85%.
 - Everything stays local. **No telemetry.**
+- By source (D50): every ledger entry is tagged `work` or one of ClaudeMod's overhead sources (`rules`,
+  `hook-context`, `skills`, `gate-rework`, `reports`). `/claudemod:usage`, each retro and the postmortem (D49)
+  show the overhead as tokens and % of total, cached vs uncached. Attribution is approximate.
+
+### 10.1 Cost model: what a user can expect (estimate, measured in S0.7)
+| Source | Size | When |
+|---|---|---|
+| Always-on context (core.md, output style, skill + agent descriptions) | ~3k tokens | every turn; cached after the first, billed mostly at cache-read rate |
+| Skills loaded (plan, step, report) | ~1–3k each | stay in context once loaded |
+| Gate messages | ~50–150 tokens each | ~10–30 per step |
+| Reports (step, retro, postmortem) | ~1–2k output | once each |
+| Gate rework | 0–5 extra turns per step | the main variable |
+| Hooks + scripts (revert check, test runs) | 0 model tokens | run locally |
+
+Likely increase in tokens per step vs plain Claude Code: **low ~5%** (few blocks), **typical ~10–15%**, **heavy
+~25–30%** (strict profile, many blocks and rework). Offsets, not yet measured: `/clear` between steps keeps context
+small; fewer failed attempts mean less rework. Design interviews are work the user chooses, not overhead. Dollar
+figures come only from the statusline's list-price estimate.
 
 ## 11. Memory and learning
 - Per project: Claude Code's native auto memory, unchanged.
@@ -478,3 +501,4 @@ Dogfooding from Sprint 2.
 - Extension manifest v1 + `TestProvider` signatures
 - Statusline/banner mockup sign-off and hero SVG
 - README outline + demo recording script
+- Postmortem template (D49): exact sections and length

@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Postmortem, usage by source, live plan checkboxes (D49–D51)
+- Every project now ends with a postmortem after the last sprint (D49), and PLAN.md markers must follow the work
+  (`[~]` on start, `[x]` when verified, D51). Both are severity floors (ADR 0012 amended): the owner wants them on
+  every project, whatever the profile. Tradeoff: two more blocks a coach user can meet, so their messages must say
+  exactly what to do.
+- Users will ask what ClaudeMod costs them. The ledger now tags tokens by source (D50), and `/claudemod:usage`,
+  retros and the postmortem show the overhead. Chosen over A/B benchmark runs, which would cost real tokens on a
+  Pro plan for one-off numbers. Tradeoff: attribution is approximate (e.g. where gate rework ends).
+- §10.1 estimate: ~5% low, ~10–15% typical, ~25–30% heavy extra tokens per step, mostly cached always-on context
+  and gate rework. To be replaced by measured numbers in S0.7.
+- Out of scope by the owner's choice: tracking what building ClaudeMod itself costs.
+- Naming: ClaudeMod is a **plugin** (what it ships and installs as), not a framework.
+- → practice candidate: P7 and P8, both promoted directly by the owner (D51, D49).
+
 ## 2026-12-10 — Background results (D48)
 - Results that finish in the background (tests, revert checks, lanes, budget, channel switches, doctor) show live as
   a statusline chip; when there's no statusline, as one line at the next prompt or tool call, shown once. All of them

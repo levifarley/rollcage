@@ -1,6 +1,6 @@
 # ADR 0012: Severity floors for high-cost gates
 
-- Status: Accepted (D41; with D42–D45 from the same walkthrough)
+- Status: Accepted (D41; with D42–D45 from the same walkthrough; amended by D49, D51)
 - Date: 2026-12-10
 - Refines: ADR 0007 (strict by default) and D9 (profiles), D12 (Windows opt-out), D32 (context hygiene), D40 (one session per project)
 
@@ -14,6 +14,8 @@ These gates have a **floor**: they deny in every profile.
 - `sandbox`: no sandbox, working directory not the project root, or `/add-dir` into another project. No sandbox can be bypassed by an explicit human opt-out on any platform: no reason needed, but the risks are shown and must be confirmed; it is recorded, the amber chip stays and every sprint report lists it. The directory checks are resolved or overridden once.
 - `budget` at 100%: hard stop; continuing needs a human-approved new budget. The ~85% 5-hour checkpoint applies in every profile.
 - `context` at step end: the next step can't start until `/clear`.
+- `plan-checkbox` (D51, added 2026-12-10): a step's PLAN.md marker must be `[~]` while active and `[x]` (or `[!]` with the reason) before it is reported done or the next step starts. Bypass: one human override with a reason.
+- `postmortem` (D49, added 2026-12-10): after the last sprint's retro, the project can't be marked complete and no sprint can start until the postmortem is written and human-approved. No bypass.
 
 `test-integrity` is at least *ask* (coach asks too). All other gates keep the D9 ladder.
 

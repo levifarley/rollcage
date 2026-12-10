@@ -7,18 +7,22 @@
 > Markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked.
 > Every sprint ends with a retro that also harvests practice candidates (NOTES.md `→ practice candidate:` lines,
 > `docs/PRACTICES.md`): promote, keep watching or drop, each promotion approved (D46).
+> Markers change as work happens: `[~]` when a step starts, `[x]` when it is verified (D51). The project ends
+> with a human-approved postmortem after the last sprint (D49).
 
 ## Pre-S0 — finish the design interview  `[~]`
 Settle the open questions in DESIGN.md §15 in design-interview rounds, then break S0 into final steps.
 - [x] Round 1–7 (2026-12-09): D1–D35 decided
 - [x] Follow-up (2026-12-09): D36–D40 decided
 - [x] Gates walkthrough (2026-12-10): D41–D45 decided, §4 rewritten, ADR 0012
+- [x] Postmortem, usage by source, live plan checkboxes (2026-12-10): D49–D51, §10.1 cost model
 - [ ] Adoption audit checklist
 - [ ] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
 - [ ] README outline + demo script
+- [ ] Postmortem template (D49): sections and length
 
 ## S0 — Spikes + public skeleton  `[ ]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -67,8 +71,8 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 
 ### S0.7 — Latency, advisory mode, evals, name check  `[ ]`
 - Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow;
-  brand/trademark guidance for the name
-- Done when: four findings recorded; any rename decided before S1 (D35 makes it cheap anyway)
+  brand/trademark guidance for the name; ClaudeMod's token overhead per source (D50) on a scripted step
+- Done when: five findings recorded; the §10.1 cost estimate replaced with measured numbers; any rename decided before S1 (D35 makes it cheap anyway)
 
 ## S1 — Core runtime  `[ ]`
 Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
@@ -77,7 +81,7 @@ Hook contract tests against the S0.2 fixtures.
 
 ## S2 — Identity + visibility (dogfooding starts)  `[ ]`
 Step 1 is a mockup sign-off (terminal screenshot + HTML mockup). Then: statusline (gradient, chips, fallbacks,
-"⟲ clear" chip), session banner, output style, usage ledger, `/claudemod:usage`. ClaudeMod goes live on its own
+"⟲ clear" chip), session banner, output style, usage ledger with source tagging (D50), `/claudemod:usage`. ClaudeMod goes live on its own
 repo.
 - Step: **dev channel live** (D39): launcher + channels + `/claudemod:promote dev|stable|rollback`; a product
   project runs `dev`, the ClaudeMod repo runs `stable`; channel chip and "build is live" notice.
@@ -85,7 +89,8 @@ repo.
 ## S3 — Workflow  `[ ]`
 Rules modules, `/claudemod:setup` (profile interview), `/claudemod:init` (stack detection, templates, sandbox
 check, adoption mode), PLAN.md parser, phase machine, approval (all four routes) + plan-mode gates, report skill,
-`/claudemod:plan` design interview, context-hygiene prompts.
+`/claudemod:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
+`/claudemod:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks.
 
 ## S4 — TDD + test quality  `[ ]`
 Stack adapters (Node/TS, Python, PHP first-class + generic), red-first, test-integrity, anti-loop, test smells,
@@ -106,6 +111,7 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - Claude Code hook schema changes → fixture contract tests per version, `doctor`
 - Name/brand guidance → rename-ready design (D35), checked in S0.7
 - Revert check too slow on large repos → S0.5 decides the approach; mutation providers as an alternative
+- ClaudeMod overhead higher than the §10.1 estimate → trim core.md, move rules to on-demand modules
 
 ## Progress log
 - 2026-12-09 — Design interview rounds 1–7; D1–D35 decided; DESIGN.md, PLAN.md and ADRs written.
@@ -117,3 +123,6 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
   first candidates) and D47 proposed (ClaudeMod adapts to each user through the same approved loop).
 - 2026-12-10 — D48: background results shown live in the statusline, else once at the next prompt, always in
   `/claudemod:status`; `done` / `failed` verbs added to D42; S0.2/S0.4 spikes extended.
+- 2026-12-10 — D49–D51: project postmortem after the last sprint and live PLAN.md checkboxes, both severity
+  floors (ADR 0012 amended); usage tagged by source with a `/claudemod:usage` overhead view; §10.1 cost estimate
+  (~5% low, ~10–15% typical, ~25–30% heavy), to be measured in S0.7.
