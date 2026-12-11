@@ -1,0 +1,18 @@
+{
+  "name": "Rollcage",
+  "id": "rollcage",
+  "tag": "[rollcage]",
+  "tagline": "Build it right, whoever you are.",
+  "description": "A plugin for Claude Code",
+  "nonAffiliation": "unofficial, not affiliated with Anthropic",
+  "stateDir": ".rollcage",
+  "configFile": "config.json",
+  "colors": {
+    "gradient": ["#A78BFA", "#60A5FA", "#34D399"],
+    "red": "#F87171",
+    "amber": "#FBBF24",
+    "green": "#34D399",
+    "violet": "#A78BFA"
+  },
+  "legacyNames": []
+}

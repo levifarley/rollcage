@@ -3,8 +3,14 @@
 Guidance for Claude Code in this repository.
 
 ## Project status
-Design approved, pre-implementation. No code, build or test commands exist yet: don't invent them. Add them here
-as they appear (Sprint 0).
+Sprint 0 (spikes + public skeleton). Add commands here as they appear.
+
+## Commands
+- `npm test`: vitest, every `test/**/*.test.ts` (brand leak, README freshness, footprint scaffold)
+- `npm run typecheck`: `tsc --noEmit`
+- `npm run render`: rewrite README.md from `scripts/readme/template.md` + brand.json (the tests fail when stale)
+- `node scripts/brand-scan.mjs`: list brand-string leaks with file and line
+- In the sandbox, npm needs `--cache "$TMPDIR/npm-cache"` (the home npm cache isn't writable)
 
 ## Read first
 - `docs/DESIGN.md`: intent, decisions (D1–D35), architecture, gates, edge cases. Don't re-litigate decisions

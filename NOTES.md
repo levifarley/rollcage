@@ -3,6 +3,25 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — S0.1: repo skeleton, brand-leak scan, coming-soon README
+- Built test-first: stubs first so every assertion failed on its own check (not on a missing module), then the
+  code. 16 tests green, 2 `todo` for install/uninstall. Done-when checks run by hand: a planted brand string in
+  `src/` and a stale README each failed the suite, then were removed.
+- Leak scope (owner): product files only. The design record (docs/, NOTES.md, CLAUDE.md) stays readable history,
+  allowlisted; ADR 0008 and D35 amended. The first real run caught a leak in the scanner itself (the state-folder
+  name in its allowlist), now read from `brand.stateDir`. → practice candidate: P46.
+- README render (D101): `scripts/readme/template.md` + `{{field}}` from brand.json, zero dependencies, unknown
+  placeholder throws, freshness test. Before-code count frozen: 119 decisions, 23 amended or reversed.
+- Toolchain: Node wasn't installed for the claude user; the owner installed Fedora's `nodejs` (v22). npm's home
+  cache isn't writable in the sandbox, so installs use `--cache "$TMPDIR/npm-cache"` (in CLAUDE.md).
+- Owner question: why the questions looked different. They were build decisions, not interview rounds, so they
+  had Recommended options; the "50" follow-up was improvised because the opener text had no before:/after: prefix.
+- Assumed, not asked: tooling lives in `scripts/` (outside `Touches:`, because the render needs a home);
+  package.json has no `name` (private, keeps the brand out); the header has no hero SVG or badges yet (hero is S7,
+  no CI yet); the docs index lists only docs that exist; the fixture HOME is written by code, so no shell-rc files
+  sit in the repo; `.gitignore` unchanged (already covers node_modules and coverage).
+- Cleanup: stubs replaced, planted file and `src/` removed, no processes started; npm cache in `$TMPDIR` only.
+
 ## 2026-12-11 — Command-first, later notes, /continue anywhere, cleanup standard (D114–D117)
 - Command-first (D114): bare `/rollcage` is a hub (setup when there's no project, status + menu in one), five core
   commands have bare names, typed phrases keep working with a one-time hint. Safety detection (planning intent,

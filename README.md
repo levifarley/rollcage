@@ -1,0 +1,37 @@
+# Rollcage
+
+**Build it right, whoever you are.**
+
+A plugin for Claude Code · unofficial, not affiliated with Anthropic
+
+> **Coming soon.** Rollcage is designed and in its first build sprint. Nothing is installable yet.
+> Follow the build in [docs/PLAN.md](docs/PLAN.md).
+
+## Why
+
+**Good engineering for developers of any skill level.** Rollcage makes you and Claude work together: an approved
+plan before code, tests that prove something, honest reports and safe defaults, on any stack.
+
+**A streamlined process** from idea to plan to verified step, with less to remember and less rework.
+
+## Honest limits
+
+- **Guardrails for a cooperating agent, not a security boundary.** Real containment comes from Claude Code's
+  sandbox and your OS permissions.
+- **It costs tokens.** Rules, hooks and reports add overhead; the real figure is measured during the build and
+  published here.
+- **It depends on Claude Code's hook schema.** A minimum supported version is pinned and checked by `doctor`.
+- **Managed environments** (admin-controlled settings) need an administrator to install it.
+- **First-class stacks:** Node/TypeScript, Python and PHP. Every other language works through a generic adapter.
+
+## Docs, contributing, license
+
+- [Design](docs/DESIGN.md): intent, decisions, architecture, gates, edge cases
+- [Plan](docs/PLAN.md): sprints, steps and progress
+- [Notes](NOTES.md): tradeoffs, mistakes and lessons, newest first
+- [Practices](docs/PRACTICES.md): working practices harvested from building it
+- [Architecture decision records](docs/adr/)
+
+Contributions open once the first release ships. License: [MIT](LICENSE).
+
+A plugin for Claude Code · unofficial, not affiliated with Anthropic.

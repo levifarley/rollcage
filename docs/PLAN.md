@@ -39,11 +39,11 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   notes saved for the step end; `/continue` works anywhere, `/clear` alone resumes only if S0.2 proves it clean;
   clean up before moving on, with a `cleanup` gate)
 
-## S0 — Spikes + public skeleton  `[ ]`
+## S0 — Spikes + public skeleton  `[~]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
 ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept out of `src/`).
 
-### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[ ]`
+### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[~]`
 - Goal: a clean public repo that already enforces the rename rule (D35)
 - Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist);
   footprint-test scaffold with a fixture HOME (shell rc, git config, user statusLine) for D36
@@ -51,6 +51,8 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   2, 7, 10, rendered with the brand; the "before code" decision count frozen here, D102), LICENSE, .gitignore,
   test/brand/**
 - Done when: `npm test` green, brand-leak test seen failing on a planted string; the human pushes the repo public
+- Status (2026-12-11): built and verified (16 tests green, 2 todo for install/uninstall; typecheck clean; planted
+  brand string and a stale README each seen failing). Waiting on the owner's public push, then `[x]`.
 
 ### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
@@ -227,3 +229,8 @@ Release checklist: re-record the demo if the message form, the statusline or the
   `/plan` `/doctor` `/later`, typed phrases still work), later notes in one list with D87 ideas, `/continue` from
   any state (auto-resume after `/clear` only if S0.2 proves it clean), cleanup standard + `cleanup` gate (ADR 0012
   amended). S0.2 extended. Pre-S0 complete; next: S0.1. P44–P45.
+- 2026-12-11 — S0.1 built: brand.json, package.json (private, no name, so no brand), tsconfig, vitest, MIT
+  LICENSE, brand-leak scan (`scripts/brand-scan.mjs`; product files only, the design record allowlisted, ADR 0008
+  amended), README rendered from `scripts/readme/template.md` (D101 mechanism) with a freshness test, "before code"
+  count frozen at 119 decisions / 23 amended or reversed (`scripts/readme/before-code.json`), footprint scaffold
+  with a fixture HOME. Dev deps (owner OK): vitest, typescript, @types/node; Node from Fedora's `nodejs`. P46.
