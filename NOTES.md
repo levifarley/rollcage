@@ -3,6 +3,25 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Conversational approval, side notes, live plan-mode check (D89, D90, D88 amended)
+- Approval spec (D89) in two rounds, all on the recommended option. The list is fixed and English only. A phrasing
+  it misses falls to *none*, and the user approves by dialog or approval word: fail-safe on purpose. Tradeoff:
+  natural approvals sometimes need a second try.
+- Mining the owner's real messages found two things a made-up list would miss. "no feedback, draft approved" means
+  negation has to be scoped to the clause. A typo ("imeplent everything") doesn't match at all, which is fine for
+  safety but kept as a private test.
+- The hook doesn't parse scope ("1 and 3", "all but 2"); Claude maps it in the echo and the Stop hook checks that
+  the quote is real and the steps exist. Chosen over a scope parser, which would be brittle with free phrasing.
+- Side notes (D90): the owner wanted a second fill-in box under "Other" for unrelated points. Claude Code's dialog
+  can't do that, so every round ends with a fixed question instead. The owner then merged the separate feedback
+  question into it: one question, "Feedback or side notes?", and Claude says how it sorted each answer. Rounds keep
+  3 design questions.
+- D88 finding: `defaultMode: "plan"` was set, yet the session came back in auto mode after `/restart`. Cause unknown
+  (S0.2). SessionStart now checks the live mode.
+- Assumed, not asked: P28/P29 added as candidates from the last session's notes; the cases live in
+  `docs/APPROVAL-CASES.md` as the S3 fixture.
+- → practice candidate: P28, P29, P32; P30 and P31 promoted directly by the owner (D90, D88 amended).
+
 ## 2026-12-10 — Session lessons become standards (D83–D88, D46 amended, D68 reversed)
 - The owner asked for a review of how we worked this session. Found: resuming a paused interview meant digging
   through old plan files (D83); the rename step's memory copy silently never happened (D84); an assumption went in

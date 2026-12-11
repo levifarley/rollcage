@@ -11,3 +11,11 @@ Approval sources: ExitPlanMode acceptance, the approval word in the user's own p
 
 ## Consequences
 Approvals are recorded with a plan hash and covered steps; scope changes need a new approval. The phrase list and negation rules need a thorough test set.
+
+## Amendment (2026-12-10, D89)
+The conversational route is specified in DESIGN §5.3.1: a fixed English phrase list with strong phrases (count
+anywhere) and weak words (only in a short reply), negators scoped to their clause, and three outcomes: approve,
+unsure (Claude asks one question, whose answer is the approval) and none. With nothing pending, no window opens.
+The Stop hook records the approval only after checking Claude's echo: the quote must be in the prompt and every
+named step must exist. Adding phrases through config counts as weakening (D57); removing them is free. The test
+set is `docs/APPROVAL-CASES.md`.

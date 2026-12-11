@@ -25,7 +25,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   ADR 0017
 - [x] Spikes standard in planning (2026-12-10): D82
 - [x] Session lessons (2026-12-10): D83–D88, D46 amended, D68 reversed
-- [ ] Conversational-approval phrase list + negation test cases
+- [x] Conversational approval (2026-12-10): D89 (phrase list, negation rules, docs/APPROVAL-CASES.md), D90 (one
+  end-of-round feedback and side-notes question), D88 amended (live plan-mode check)
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
 - [ ] README outline + demo script (leads with D80: good engineering for any skill level, then streamlining)
@@ -48,7 +49,8 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
   the human and what the model receives (D42); which output at UserPromptSubmit / PreToolUse is shown to the human
   once, for the one-shot background-result line (D48); whether `/clear` keeps plan mode and whether a hook can switch
-  into plan mode mid-session (D88)
+  into plan mode mid-session (D88); whether `/restart` or resume keeps the previous permission mode over
+  `defaultMode` (D88 live check); how pasted content appears in the UserPromptSubmit `prompt` (D89)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -107,7 +109,8 @@ repo.
 Rules modules, `/rollcage:setup` (profile interview), `/rollcage:init` (stack detection, templates, sandbox
 check, adoption mode), PLAN.md parser, phase machine, approval (all four routes) + plan-mode gates, report skill,
 `/rollcage:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
-`/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks.
+`/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks. Approval matcher
+tested against `docs/APPROVAL-CASES.md` (D89); Feedback or side notes question in the plan skill (D90).
 
 ## S4 — TDD + test quality  `[ ]`
 Stack adapters (Node/TS, Python, PHP first-class + generic), red-first, test-integrity, anti-loop, test smells,
@@ -173,3 +176,7 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - 2026-12-10 — Session lessons: D83 interview resume, D84 plan reconciliation, D85 assumptions labelled, D86 one
   approval, D87 route ideas (D68 reversed), D88 sessions start in plan mode, D46 amended (the session is the
   blueprint; lessons in every step report). P21–P27; P14 reversed.
+- 2026-12-10 — Conversational approval settled (D89): strong and weak phrases, clause-scoped negation, approve /
+  unsure / none, echo checked at Stop, nothing pending → no window; 31 test cases in docs/APPROVAL-CASES.md. D90:
+  one end-of-round "Feedback or side notes?" question replaces the separate feedback question (owner request).
+  D88 amended: SessionStart checks the live permission mode. P28–P32.

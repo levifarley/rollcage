@@ -81,7 +81,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D24 | **Adoption mode** for existing projects (§6) | ✅ |
 | D25 | Overrides apply **once** by default; `--step` / `--project` optional; a reason is required; every override appears in the sprint report | ✅ |
 | D26 | `git: agent` → Claude commits after the human approves the step (never pushes). `human-only` → ready-to-paste commit block | ✅ |
-| D27 | Approval word default `APPROVED` (also `GO`, `BUILD`; configurable): counts as the first word or alone on a line, uppercase, never inside pasted content. **Conversational approval** uses two keys (§5.3) | ✅ |
+| D27 | Approval word default `APPROVED` (also `GO`, `BUILD`; configurable): counts as the first word or alone on a line, uppercase, never inside pasted content. **Conversational approval** uses two keys (§5.3). Conversational approval details: D89 | ✅ |
 | D28 | `/rollcage:setup` asks experience level and explanation style. Plain-English notes for every test are always on | ✅ |
 | D29 | Rollcage is developed **dogfooding** itself from Sprint 2 (its own gates enforce its own rules on this repo) | ✅ |
 | D30 | README: developers first, reviewers/employers impressed; honest about limits | ✅ |
@@ -106,7 +106,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/rollcage:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/rollcage:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
 | D50 | **Usage by source** (§10, §10.1): the ledger tags tokens by source: `work`, and Rollcage's own overhead as `rules`, `hook-context`, `skills`, `gate-rework`, `reports`. `/rollcage:usage`, every retro and the postmortem show the overhead as tokens and % of total, cached vs uncached. Documented fields only, attribution approximate, local only (no telemetry) | ✅ |
 | D51 | **PLAN.md checkboxes kept live, enforced on every project** (§4): entering a step sets its marker to `[~]`; the step can't be reported done, and the next step can't start, until its marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine checks that PLAN.md and the step state agree (PLAN.md parser, S3). **Floor** (ADR 0012); bypass: one human override with a reason. The NOTES.md part of the `docs` gate keeps the D9 ladder | ✅ |
-| D52 | **Feedback between interview rounds** (§7): the first question of each next round is "Any feedback on round n?", with a one-line summary of that round's answers; after the last round it comes with the closing summary. Feedback is recorded like an answer; conflicts are surfaced. (Amended 2026-12-10, owner feedback: was a separate plain-text stop) | ✅ |
+| D52 | **Feedback between interview rounds** (§7): the first question of each next round is "Any feedback on round n?", with a one-line summary of that round's answers; after the last round it comes with the closing summary. Feedback is recorded like an answer; conflicts are surfaced. (Amended 2026-12-10, owner feedback: was a separate plain-text stop.) **Amended again 2026-12-10 (D90):** the separate feedback question is gone; feedback comes through the end-of-round "Feedback or side notes?" question | ✅ |
 | D53 | **Time estimates on every plan, never dates** (§3.4, §10): every step has `Estimate: N h`; every sprint header shows the sum. Actual active time is always recorded (session timestamps, idle gaps > 15 min removed) and shown against the estimate in step reports, retros and the postmortem. **Overrun alerts are opt-in** (`time.alerts: true`, default off): notice at 100%, ask at 150% (re-estimate, split or carry on). Time never blocks on its own | ✅ |
 | D54 | **Planning first** (§7): all planning happens before development. A plan can't be approved while open questions remain. No interview rounds during development: a non-blocking question is parked in the step report and settled at the sprint retro; a blocking one marks the step `[!]` and stops. The first interview round asks what the user already knows they'll want later | ✅ |
 | D55 | **Adoption audit checklist** (§6.1–6.2): fixed checklist; risk rubric for critical untested code, confirmed by the human; static test map + existing coverage; critical first, then checklist order; audit cost estimated, then asked; adopt-as-is keeps criticals visible; closed items re-checked at the Sprint 0 retro | ✅ |
@@ -141,8 +141,10 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D84 | **Plan reconciliation at step end** (§4 `report`): the step report lists every item of the approved plan as done or skipped with a reason, including actions outside the repo (memory, staged files, settings). A skipped item blocks `[x]` until the human accepts it | ✅ |
 | D85 | **Unasked assumptions are labelled** (§7): a decision Claude fills in without asking is marked "Assumed, not asked" in the decision log and listed at the next retro, like D67's recommended-for-the-rest defaults | ✅ |
 | D86 | **One approval when the plan holds the text** (§7): for design and docs work the plan file carries the final text and where it goes; approving the plan (ExitPlanMode or a §5.3 route) is the only approval. A second approval only when the text changes after approval | ✅ |
-| D87 | **Route ideas, don't park** (§7; reverses D68): no `/rollcage:park`, ideas file or idea chip. An idea raised mid-step gets one line ("noted, handled after S2.3") and goes into the step report; after the step it is settled in plan mode: small → decided at once, larger → a new item or step in the sprint plan. An idea that changes the active step → `[!]` and planning reopens. Instead of more questions, an "Any feedback?" line ends every step report, retro and postmortem, and follows plan approval. Non-blocking *questions* still wait for the retro (D54) | ✅ |
-| D88 | **Every session starts in plan mode** (§5, amends D38): `/rollcage:init` sets `permissions.defaultMode: "plan"` in the project's local settings (D36: an existing value is shown and asked about, never overwritten). Leaving plan mode needs a plan approval, so nothing is built and no unscheduled change is made without an approved plan. Turning it off goes through `/rollcage:customize` and counts as weakening (D57). `doctor` checks it. Spike S0.2: whether `/clear` keeps the mode and whether a hook can switch into plan mode mid-session (if so, D38's reminder switches automatically) | ✅ |
+| D87 | **Route ideas, don't park** (§7; reverses D68): no `/rollcage:park`, ideas file or idea chip. An idea raised mid-step gets one line ("noted, handled after S2.3") and goes into the step report; after the step it is settled in plan mode: small → decided at once, larger → a new item or step in the sprint plan. An idea that changes the active step → `[!]` and planning reopens. Instead of more questions, an "Any feedback?" line ends every step report, retro and postmortem, and follows plan approval. Non-blocking *questions* still wait for the retro (D54). Interview side notes: D90 | ✅ |
+| D88 | **Every session starts in plan mode** (§5, amends D38): `/rollcage:init` sets `permissions.defaultMode: "plan"` in the project's local settings (D36: an existing value is shown and asked about, never overwritten). Leaving plan mode needs a plan approval, so nothing is built and no unscheduled change is made without an approved plan. Turning it off goes through `/rollcage:customize` and counts as weakening (D57). `doctor` checks it. Spike S0.2: whether `/clear` keeps the mode and whether a hook can switch into plan mode mid-session (if so, D38's reminder switches automatically). **Live check** (2026-12-10): the setting alone isn't enough: a session came back in auto mode after `/restart` with `defaultMode: "plan"` set. SessionStart reads the real `permission_mode`; when it isn't `plan`, the reminder shows at once, before any prompt. S0.2 checks whether resume keeps the old mode | ✅ |
+| D89 | **Conversational approval spec** (§5.3, amends D27): key 1 matches a fixed English phrase list in the user's own text only (pastes, `>` quotes, code and text in quotation marks ignored), and only while an approval is pending. Three outcomes: *approve* (window opens, Claude echoes, the Stop hook records it), *unsure* (no approval; Claude asks one question, and that answer is the approval) and *none*. Strong phrases count anywhere; weak words only in a short reply. Negators act within their clause. Scope ("1 and 3", "all but 2") is mapped by Claude in the echo; the hook checks that the quote is in the prompt and every named step exists. `approval.phrases.add` counts as weakening (D57); `.remove` is free. Test set: `docs/APPROVAL-CASES.md` | ✅ |
+| D90 | **Feedback and side notes, one question per round** (§7, amends D87 and D52): every round's last question is the fixed "Feedback or side notes?" question (from round 2 on, with a one-line summary of the previous round's answers): *Nothing to add* · *Stop the interview, urgent* · Other = anything. Claude sorts what's typed and says which in one line: feedback on the interview is applied in the next round; anything else is a side note, kept in the plan file's "Side notes" list (survives `/clear`) and settled in plan mode right after the plan is approved, before building (D87 routing). *Urgent* (or Esc on the dialog): the interview status is saved, the concern is handled in plan mode, then the interview resumes with the D83 recap. A round holds at most 3 design questions plus this one | ✅ |
 
 ## 3. Architecture
 
@@ -255,7 +257,7 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | Gate | When | Severity | Behaviour |
 |---|---|---|---|
 | plan-mode | user prompt with planning intent; Edit/Write/Bash while `planning` or on design docs | warn / ask / deny | D88: sessions start in plan mode. *remind:* planning intent (`/rollcage:plan`, "let's plan / design …", changing a recorded decision, phase `planning`, starting a PLAN.md planning item) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work. *Enforce* outside plan mode: writes during `planning`, edits to DESIGN.md / PLAN.md / `docs/adr/` that aren't part of the approved step, and Bash commands that write them. The plan file is always writable (D38) |
-| approval | user prompt, question answers, ExitPlanMode | records only | records human approval with the plan hash and covered steps (§5.3) |
+| approval | user prompt, question answers, ExitPlanMode | records only | records human approval with the plan hash and covered steps (§5.3). Route 3 (D89): window on *approve*, one question on *unsure*, recorded at Stop after the echo check |
 | scope | Edit/Write | warn / ask / deny | file outside the active step's `Touches:`. Next step: Claude proposes a one-line `Touches:` amendment with a reason and the human approves it (any §5.3 route) → plan hash updated. A one-time override also works |
 | tdd-red-first | Edit/Write on source | warn / ask / deny | needs a new/changed test in this step **and** an observed failing run before production edits. Red = assertion failure or missing new symbol (D43). File classes from adapter defaults + config globs, unknown = source (D44). Exempt: refactor steps (green before and after), docs/config/generated files, `spike` steps, characterization steps (§6), human override |
 | test-integrity | Edit on tests | **ask** / ask / deny | removing assertions, adding skip/only/xfail, deleting tests, loosening snapshots → needs the human (coach asks too, D41) |
@@ -370,13 +372,39 @@ Every session starts in plan mode (D88), so leaving it always takes a human plan
 Approval can only come from things the model cannot produce:
 1. **ExitPlanMode acceptance** in the UI.
 2. **Approval word** in the user's own prompt: first word or alone on a line, uppercase, not inside pasted content.
-3. **Conversational approval** ("1 and 3 sound good, go ahead"), two keys:
-   - key 1: the UserPromptSubmit hook finds approval language in the user's own text (phrase list + negation
-     guard, pasted content ignored) and opens an approval window for that turn;
-   - key 2: Claude echoes exactly what it read as approved, quoting the user
-     (`✓ Approved S2.3 + S2.4 — from: "1 and 3 sound good, go ahead"`). If it's ambiguous, it asks one question.
+3. **Conversational approval** ("1 and 3 sound good, go ahead", D89), two keys:
+   - key 1: the UserPromptSubmit hook reads the user's own text (pastes, `>` quote lines, code and text in
+     quotation marks removed). Only when an approval is **pending** (a plan awaiting approval, a `Touches:`
+     amendment, a new budget, a D84 skipped item, a D61 size OK, a D57 accept) does it classify the text as
+     approve / unsure / none (§5.3.1). *Approve* opens a window for that turn; *unsure* tells Claude to ask one
+     question (a dialog answer is route 4); *none* does nothing.
+   - key 2: Claude echoes what it read as approved, quoting the user
+     (`✓ Approved S2.3 + S2.4 — from: "1 and 3 sound good, go ahead"`). The Stop hook records the approval only if
+     the quote is in the prompt and every named step exists in the pending item; otherwise nothing is recorded and
+     a notice says why. The window closes at Stop.
 4. **Answers in Claude Code's question dialogs** (PostToolUse on AskUserQuestion).
 An approval stores the plan hash and the covered steps. Changing a step's `Touches:` or scope needs a new approval.
+
+### 5.3.1 Phrase list and negation rules (D89)
+Case-insensitive, whole words. Clause = text between `, ; . ! ?` or a line break; sentence = between `. ! ?` or a
+line break.
+- **Strong** (anywhere): approve, approved, go ahead, go for it, proceed, do it, let's do it, ship it, build it,
+  start building, implement it / that / everything / the plan, write it in, make the changes, lgtm, looks good,
+  sounds good, all good, make it so, green light.
+- **Weak** (only when the whole reply is ≤ 6 words, `approval.shortReply`): yes, yep, yeah, y, ok, okay, sure,
+  fine, go, 👍, ✅.
+- **None** (blocks): a negator earlier in the phrase's clause (not, no, don't, do not, never, can't, won't,
+  shouldn't); hold, stop, pause or "not yet" anywhere in the prompt; a timing word in the phrase's clause (before,
+  until, after, once, when, first).
+- **Unsure**: the phrase's sentence ends in `?`; a condition in the sentence (if, unless, as long as, assuming);
+  a hedge (maybe, probably, I think, I guess, not sure); "wait"; a but / however / although clause after the
+  phrase that names no step; praise with no instruction ("I like the plan / draft / that").
+- **Scope, not doubt**: except / all but / but not / apart from + a step or option reference → approve; Claude
+  maps the scope in the echo.
+- Config: `approval.phrases.add` (weakening, accepted by name, D57), `approval.phrases.remove` (free),
+  `approval.shortReply` (default 6; raising it is weakening). v0.1 ships English only.
+- Test set: `docs/APPROVAL-CASES.md`, the owner's real messages paraphrased plus one case per rule. A phrasing
+  the list misses falls to *none*, so the user approves by dialog or approval word instead: fail-safe on purpose.
 
 ## 6. Adoption mode (existing projects)
 Running `/rollcage:init` in a project that already has code:
@@ -456,8 +484,10 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    skipped and listed as "assumed: …".
    Every round offers **"use the recommended answers for the rest"**: those are recorded as defaults and listed
    for review at the first retro.
-3. **Feedback** (D52): the first question of the next round is "Any feedback on round n?", with a one-line summary
-   of its answers; after the last round it comes with the closing summary.
+   The last question of every round is the fixed **Feedback or side notes?** question (D90), so a round has at
+   most 3 design questions.
+3. **Feedback** (D52, D90): through the round's last question, "Feedback or side notes?"; after the last round it
+   is asked with the closing summary.
 4. **Answer the user's questions in plain language** inside the plan.
 5. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
    conflicts with earlier decisions are surfaced, not silently resolved. Assumptions Claude made are marked
@@ -485,7 +515,8 @@ line and goes into the step report; the step carries on:
 ```
 After the step it is settled in plan mode: a small idea is decided at once, a larger one becomes a new item or step
 in the sprint plan. An idea that changes the active step sets it `[!]` and reopens planning. Instead of more
-questions, an "Any feedback?" line ends every step report, retro and postmortem, and follows plan approval.
+questions, an "Any feedback?" line ends every step report, retro and postmortem, and follows plan approval. In an
+interview, ideas come through the Feedback or side notes question (D90).
 
 ## 8. Hackability
 
@@ -736,12 +767,17 @@ bug that can't be tested (override + reason) · intentional `print` in a CLI (`d
 drifts (re-baselined only at a retro) · a customization that both weakens and strengthens (only the weakening
 parts are listed) · a dependency added by an install command rather than a manifest edit (`deps` watches both).
 
-Interview and ideas (D67, D83–D88): a user who takes the "recommended for the rest" exit at round 1 every time (D47
+Interview and ideas (D67, D83–D90): a user who takes the "recommended for the rest" exit at round 1 every time (D47
 signal → propose `quick` as their default) · an interview that runs past its preview (the preview is an estimate;
 the summary shows the actual) · an off-topic message that is really a blocking question (`[!]`, D54) · an idea
 that changes the active step (`[!]`, planning reopens, D87) · an idea raised in plan mode mid-interview (answered in
 the next round) · a paused interview with no plan file (recap from PLAN.md + NOTES.md, the missing answers asked
-again, D83) · a user whose `defaultMode` is already set (shown and asked, D36, D88).
+again, D83) · a user whose `defaultMode` is already set (shown and asked, D36, D88) · a resumed session in a
+non-plan mode despite `defaultMode: plan` (live check, D88) · a side note that changes the plan under discussion
+(answered in the next round, not after approval, D90) · Esc on an interview dialog (urgent pause, D90).
+
+Approvals (D89): approval language with nothing pending (no window) · "no …, approved" across clauses · an echo
+quoting words not in the prompt · an echo naming a step that doesn't exist.
 
 Standards, lanes and prod tests (D70–D79): a local endpoint that's down or too slow (the lane fails, shown once,
 never retried on Claude without the human) · a small model that loops (anti-loop applies per lane) · the overnight
@@ -795,7 +831,8 @@ Dogfooding from Sprint 2.
   regression tests for bugs, review lenses, breaking changes, data safety~~ settled 2026-12-10 (D57–D66, §4.2–4.3)
 - ~~Adaptive learning (D47): exact signals and thresholds, profile format and cap, how proposals are shown, how
   personal and project preferences combine~~ settled 2026-12-10 (D47, D81, §11.2)
-- Conversational-approval phrase list + negation rules, with test cases from real messages
+- ~~Conversational-approval phrase list + negation rules, with test cases from real messages~~ settled 2026-12-10
+  (D89, §5.3.1, docs/APPROVAL-CASES.md)
 - Minimum Claude Code version policy + full `doctor` checklist
 - Config schema v1 (every key, defaults, which keys count as enforcement)
 - Extension manifest v1 + `TestProvider` signatures
