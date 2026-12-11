@@ -33,7 +33,11 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Minimum Claude Code version + `doctor` checklist (2026-12-11): D98–D100, DESIGN §3.6
 - [x] README outline + demo script (2026-12-11): D101–D103, DESIGN §12.1, docs/DEMO.md; D97 amended
 - [x] Postmortem + retro template, /continue, opener (2026-12-11): D106–D108, DESIGN §4.4
-- [ ] Statusline/banner mockup sign-off, hero SVG and the new glyph (D69; listed in DESIGN §15, missing here, D84)
+- [x] Statusline/banner sign-off, hero, tagline (2026-12-11): D109–D113 (no glyph, `[rollcage]` tag is the mark;
+  branded prompts; test-summary chip; banner; hero B + social card)
+- [ ] Owner side notes (2026-12-11): command-first standard (`/rollcage` entry, slash commands over typed
+  phrases); non-blocking "later" notes during long runs (like `/btw`, saved for the step end); `/clear` that resumes
+  by itself (SessionStart `clear` source runs the `/continue` recap)
 
 ## S0 — Spikes + public skeleton  `[ ]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -75,7 +79,7 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
   composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
   style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
-  event or only on the next message (D48 result chips)
+  event or only on the next message (D48 result chips); whether it refreshes fast enough for the tag shimmer (D109)
 - Done when: findings + a screenshot; fallback ladder confirmed; compose behaviour confirmed
 
 ### S0.5 — Revert check in the sandbox  `[ ]`
@@ -112,7 +116,7 @@ Hook contract tests against the S0.2 fixtures. Tier 0 self-test lint (D77): fron
 core.md rule → gate/test map.
 
 ## S2 — Identity + visibility (dogfooding starts)  `[ ]`
-Step 1 is a mockup sign-off (terminal screenshot + HTML mockup). Then: statusline (gradient, chips, fallbacks,
+Step 1 checks the real render against the signed-off mockups (D109–D113; terminal screenshot). Then: statusline (gradient, chips, fallbacks,
 "⟲ clear" chip), session banner, output style, usage ledger with source tagging (D50), `/rollcage:usage`. Rollcage goes live on its own
 repo.
 - Step: **dev channel live** (D39): launcher + channels + `/rollcage:promote dev|stable|rollback`; a product
@@ -213,3 +217,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
   postmortem one page in docs/POSTMORTEM.md, analysis across sprints instead of repeats, PLAN.md close-out as the
   final action. Owner requests at the opener: /continue switches into plan mode instead of reminding (D106);
   opener options Continue · Exit, text in Other (D107). P38–P41.
+- 2026-12-11 — Visual identity settled (D109–D113): the glyph was scrapped (owner) and the gradient `[rollcage]`
+  tag is the only mark, with the state in its colour and words and a shimmer if S0.4 allows; everything Rollcage
+  prompts starts with the tag; test chip shows pass/fail counts; banner; README hero B, tagline "Build it right,
+  whoever you are.", social card. Next: the owner's three side notes (new Pre-S0 item). P42–P43.

@@ -22,3 +22,5 @@ with the hero SVG. Rollcage is not published on npm. The README describes it as 
 Every doc, ADR and private note was renamed; the old name remains only here and in the NOTES.md entry.
 `legacyNames` stays empty because nothing was ever shipped under the old name. A name check against trademarks and
 existing plugins becomes practice P17.
+
+*Amended 2026-12-11 (D109):* no glyph is chosen after all; the gradient `[rollcage]` tag is the only mark.

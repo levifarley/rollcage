@@ -73,7 +73,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D12 | Native Windows supported; no sandbox there, so the sandbox floor (D41) needs the explicit human opt-out (available on any platform without a working sandbox, D41); amber "no sandbox" chip; docs recommend WSL2 | ✅ |
 | D13 | Templates: public `NOTES.md` (decisions, lessons, changelog) + optional private, gitignored `.rollcage/journal.md` (talking points, numbers, blog ideas) | ✅ |
 | D14 | Build pace ~20 h/week on a Pro plan; plan around the weekly cap; dogfood budget features from Sprint 2 | ✅ |
-| D15 | Name `rollcage` (display "Rollcage"); "unofficial" notice; original artwork, never Anthropic's. *Amended by D69:* no Anthropic mark in the name, and no glyph that resembles one (the asterisk is dropped) | ✅ |
+| D15 | Name `rollcage` (display "Rollcage"); "unofficial" notice; original artwork, never Anthropic's. *Amended by D69:* no Anthropic mark in the name, and no glyph that resembles one (the asterisk is dropped). *Amended by D109:* no glyph at all; the `[rollcage]` tag is the mark | ✅ |
 | D16 | Rollcage's rules start from the author's public "AI-assisted coding system instructions" (v1.1) and are maintained separately from it | ✅ |
 | D17 | Integrations for specific tools live in **those tools' repos** (e.g. `integrations/rollcage`); Rollcage only knows the generic interfaces | ✅ |
 | D18 | **Markdown-first, one engine**: the only code is one bundled engine file (hooks + statusline). No npm package, no MCP, no CLI, no network. Without Node → *advisory mode* (markdown still loads; the first message says enforcement is off and why) | ✅ |
@@ -127,7 +127,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D66 | **Production hosts: incident mode only** (§4.3, ADR 0013): `prod-host` **floor**. Prod is detected from local signals only (D18): certain = `production.hosts` hostname match, admin marker file, managed-settings flag; uncertain = `*_ENV=production` → asked once per machine, answer remembered. On a prod host there's no planning or building; only the human-only `/rollcage:incident "reason"` starts work: read-only by default, every state-changing write or command asks (even in auto mode), everything logged to `.rollcage/incidents/<date>.md`. Fixes go back as `fix` steps on a dev machine. Red `PROD` chip all session | ✅ |
 | D67 | **The interview is expected and worth it** (§7): setup gives a one-screen tour of the workflow and why planning comes first; every `/rollcage:plan` opens with a preview (rounds, questions, minutes, tokens, what it will ask about) and shows "Round n of ~N". Depth is suggested from the work's size (quick / standard / thorough) and can be changed. Every round offers "use the recommended answers for the rest" (recorded as defaults, reviewed at the first retro). Questions the repo, config or profile already answers are skipped and shown as "assumed: …". The interview ends with a summary: decisions, risks caught early, assumptions to watch; retros and the postmortem compare outcomes with it. A full interview runs only for a new project, a multi-step feature, a change to a recorded decision or adoption; a small change gets a one-step plan with stated assumptions and approval; Rollcage says which case it chose and why | ✅ |
 | D68 | **Idea parking** (§7): `/rollcage:park "idea"` at any time, and Rollcage offers to park a message that's off-topic for the active step. One-line confirmation, the step carries on. Ideas go to `.rollcage/ideas.md` with a count chip in the statusline; every retro reviews them: plan, keep or drop. Nothing is lost and nothing derails a step | reversed by D87 |
-| D69 | **Name: Rollcage** (ADR 0015): `rollcage`, `/rollcage:*`, `.rollcage/`, `[rollcage]`. The earlier name used Anthropic's mark, which their trademark guidelines and Agent SDK branding rules don't allow. Checked against existing Claude Code plugins before choosing (P17). Not published on npm. Glyph chosen with the hero SVG (§12) | ✅ |
+| D69 | **Name: Rollcage** (ADR 0015): `rollcage`, `/rollcage:*`, `.rollcage/`, `[rollcage]`. The earlier name used Anthropic's mark, which their trademark guidelines and Agent SDK branding rules don't allow. Checked against existing Claude Code plugins before choosing (P17). Not published on npm. Glyph chosen with the hero SVG (§12). *Amended by D109:* no glyph; the gradient `[rollcage]` tag is the only mark | ✅ |
 | D70 | **Local-model lanes in v0.1** (§9.1, ADR 0016): a lane is always a Claude Code session (`claude -p` in a worktree) with a configurable model endpoint, `lanes.backends`: `claude` (default) or `local` (an Anthropic-compatible endpoint). Every hook and gate still applies; a model running outside Claude Code is never used. Only steps tagged `Kind: routine` may go to a local backend; results wait for the human `/rollcage:integrate` (D2). Skills and messages work for small models; nothing assumes a Claude model; the ledger records the backend (local = no tokens billed, time only) | ✅ |
 | D71 | **Overnight queue** (§9.1): runs approved `routine` steps and self-test scenarios on a local backend only, never a Claude one. Never conflicts with the machine's other nightly jobs: an `overnight.window`; defer, then skip, while a listed lock file or process is present (`overnight.deferWhile`, checked only, never runs a command) or on battery. A skipped or failed run shows once at the next session (D48). Scheduling is the user's own (a timer they install); setup prints an example | ✅ |
 | D72 | **Blast radius** (§4): `blast-radius` gate. Editing code that is used from outside the step's `Touches:` → warn / ask / deny by profile, naming the dependents. Whatever the profile, the dependents' tests run before the step can be `[x]`. Dependents come from the stack adapter's import graph, a regex import scan in the generic adapter, and the full suite as the last resort | ✅ |
@@ -167,12 +167,17 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D106 | **`/rollcage:continue`: switch, don't remind** (owner, 2026-12-11; amends D38, D88; §4, §7): `/rollcage:continue` (typed as `/continue` when no other command has that name; S0.2 checks) resumes after `/clear`: it reads PLAN.md, the item's plan file and NOTES.md, gives the D83 recap and asks the D97 opener. If the item is planning and `permission_mode` ≠ `plan`, Claude calls EnterPlanMode first and the user approves with one click. The text reminder is replaced by the same switch: planning intent outside plan mode → the plan-mode gate tells Claude to call EnterPlanMode before any other tool. Declined → one notice line (Shift+Tab), then the gate enforces as before. The D88 SessionStart live check triggers the switch at the first prompt | ✅ |
 | D107 | **Free text goes in Other** (owner, 2026-12-11; amends D97; §7): the opener has two options, **Continue** (start the task) and **Exit** (stop here, nothing starts). Anything to handle goes in Other, starting with `before:` or `after:`; text without a prefix gets one follow-up asking which. Every question Rollcage asks follows the rule: an option never needs typed text to make sense; text always goes in Other | ✅ |
 | D108 | **Retro and postmortem templates** (owner, 2026-12-11; settles §15, amends D49; §4.4): one 8-section template, filled for one sprint (retro, about half a page, `docs/retros/S<n>.md`) or the whole project (postmortem, about 1 page: generated tables plus at most ~40 lines of text, `docs/POSTMORTEM.md`). Both committed. The postmortem takes its numbers from the retros, but its text must be new analysis across sprints, not a repeat. Final action: after the postmortem is approved, PLAN.md is closed out to hold the final state; the project is `complete` only after that (postmortem floor) | ✅ |
+| D109 | **No glyph: the gradient `[rollcage]` tag is the only mark** (owner, 2026-12-11; amends D15, D69; §12): the tag shows the state: full gradient = enforcing, amber `[rollcage · advisory]` = degraded/advisory, grey `[rollcage · off]` = dormant; in `NO_COLOR`/ASCII the words carry the state. While a gate or check runs the gradient shimmers across the word if S0.4 shows the statusline can refresh fast enough; otherwise the tag stays static and the result chips (D48) show the outcome. Dropped: a `#` cage glyph family that morphs per state | ✅ |
+| D110 | **Everything Rollcage prompts is branded** (owner, 2026-12-11; §12): every AskUserQuestion raised by Rollcage's skills or hooks starts with `[rollcage] ` (the header chip keeps the topic); every plan file and step report Rollcage writes is headed `# [rollcage] …`; hook messages as D42. Claude's ordinary chat text is not tagged, so Rollcage's voice stays distinct | ✅ |
+| D111 | **Statusline signed off; test chip = test summary** (owner, 2026-12-11; §12): layout as §12, led by the tag. The test chip shows `✓ 12 passed` green and `✕ 1 failed` red, non-zero parts only (ASCII `12 passed, 1 failed`), replacing `TDD red→green`, which needed explaining. The red-first gate still enforces the TDD order. Reason: any skill level (D80) | ✅ |
+| D112 | **Session banner** (§12): printed once at session start: `[rollcage] v<version> · <profile> · sandbox on · next <step id> <title> → /continue` | ✅ |
+| D113 | **README hero, tagline, social card** (owner, 2026-12-11; §12.1): hero = the wordmark over a statusline strip on its own dark panel (reads on both GitHub themes), an SVG with text converted to paths, rendered from brand.json. Tagline **"Build it right, whoever you are."** Social card 1280×640 in the same style (wordmark, tagline, strip, non-affiliation line). No custom avatar or favicon | ✅ |
 
 ## 3. Architecture
 
 ```
 rollcage/                     (plugin repo = marketplace)
-├─ brand.json                  the only place the name, glyph and colours live (D35)
+├─ brand.json                  the only place the name, tag, tagline and colours live (D35)
 ├─ .claude-plugin/             plugin.json, marketplace.json (generated from brand.json)
 ├─ hooks/hooks.json            every hook event → a tiny stable launcher → the channel's engine.js (§8.4)
 ├─ dist/engine.js              ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
@@ -881,23 +886,25 @@ enforces.
 
 ## 12. Visual identity
 One system across statusline, banner, output style, README and social card.
-- **Mark:** *to redesign with the hero SVG (D69)*: no asterisk or anything that resembles Claude's or Anthropic's
-  marks. Working placeholder `✚`: **green while enforcing**, amber when degraded/advisory, grey when dormant: the
-  logo is the "alive" indicator.
+- **Mark (D109):** no glyph. The gradient `[rollcage]` tag is the only mark, and it is the "alive" indicator: full
+  gradient while enforcing, amber `[rollcage · advisory]` when degraded or advisory, grey `[rollcage · off]` when
+  dormant. While a gate or check runs, the gradient shimmers across the word if S0.4 shows the statusline can
+  refresh fast enough; otherwise it stays static and the result chips show the outcome. Nothing resembles Claude's
+  or Anthropic's marks (D69).
 - **Wordmark:** per-letter 24-bit gradient violet `#A78BFA` → blue `#60A5FA` → green `#34D399`. Fallbacks: 256
-  colours → 16 colours → `NO_COLOR` → ASCII (`+ rollcage`).
-- **Chips:** phase violet, TDD semantic red/green, sandbox green/amber, budget green→amber→red at 60/85%, neutral
+  colours → 16 colours → `NO_COLOR` → ASCII (`[rollcage]`, `[rollcage · advisory]`, `[rollcage · off]`: the words carry the state).
+- **Chips:** phase violet, test summary `✓ 12 passed` green / `✕ 1 failed` red (non-zero parts only, D111), sandbox green/amber, budget green→amber→red at 60/85%, neutral
   dim grey. Contrast checked on dark and light themes.
-- **Statusline** (two lines when wide, one when narrow; chips drop by priority):
+- **Statusline** (signed off 2026-12-11, D111; two lines when wide, one when narrow; chips drop by priority):
   ```
-  ✚ rollcage  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · ⎇ lane-2
+  [rollcage] ● BUILD S2.3 · ✓ 12 passed ✕ 1 failed · ⛨ sandbox · ⎇ lane-2
   sonnet·high  $0.42 est · ctx 38% · 5h ▰▰▰▱▱ 41% · 7d ▰▱▱▱▱ 12%
   ```
 - **Composed with a user statusline** (D37, §3.5): the user's line is printed first, verbatim; Rollcage's chips
   follow and drop first when narrow. With `statusline.hide: ["branch"]`:
   ```
   ~/proj  main ✓  12:04                                    ← user's own statusline, untouched
-  ✚ rollcage  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · dev 3f2a · 2m
+  [rollcage] ● BUILD S2.3 · ✓ 12 passed · ⛨ sandbox · dev 3f2a · 2m
   ```
 - **Result chips** (D48): `✓ … done` green `#34D399`, `✕ …` red `#F87171`, warnings amber; message verbs **done**
   green and **failed** red.
@@ -908,15 +915,20 @@ One system across statusline, banner, output style, README and social card.
 - **Messages** (D42): `[rollcage]` tag in the wordmark gradient with dim brackets; verb colours blocked red
   `#F87171`, needs your OK violet `#A78BFA`, warning amber `#FBBF24`, notice dim grey; bold gate id, blue `→`,
   green commands. Same fallback ladder; the model always gets plain text.
-- One-line gradient banner at session start; `rollcage` output style for consistent report blocks; optional
-  spinner verbs via setup, **only when the user has none** (D36).
+- **Session banner (D112):** one line at session start:
+  `[rollcage] v0.1.0 · guided · sandbox on · next S2.3 statusline chips → /continue`.
+- **Branded prompts (D110):** every question Rollcage's skills or hooks ask starts with `[rollcage] ` (the
+  question window can't be coloured; its header chip keeps the topic); every plan file and step report Rollcage
+  writes is headed `# [rollcage] …`. Claude's ordinary chat text is not tagged.
+- `rollcage` output style for consistent report blocks; optional spinner verbs via setup, **only when the user has
+  none** (D36).
 
 ### 12.1 README and demo (D101–D103)
 The README is a short landing page (~150 lines); details live in `docs/`. Sections in order:
 
 | # | Section | Content | Source |
 |---|---|---|---|
-| 1 | Header | hero SVG, one-line tagline, "A plugin for Claude Code · unofficial, not affiliated with Anthropic", badges (CI, release, license); rendered from brand.json | D35, ADR 0015 |
+| 1 | Header | hero SVG (wordmark over a statusline strip, D113), tagline "Build it right, whoever you are.", "A plugin for Claude Code · unofficial, not affiliated with Anthropic", badges (CI, release, license); rendered from brand.json | D35, ADR 0015 |
 | 2 | Why | two goals in ≤ 5 lines: good engineering for any skill level, then a streamlined process | D80 |
 | 3 | Demo | GIF + caption (versions, "real session, sped up, cuts marked"), link to docs/DEMO.md | D103 |
 | 4 | Install in 30 seconds | marketplace add → plugin install → `/rollcage:setup`; requirements: Claude Code ≥ `compat.json` minimum, Node ≥ 20, sandbox recommended; one line + link for managed environments | ADR 0001, D98, ADR 0009 |
@@ -1048,6 +1060,6 @@ Dogfooding from Sprint 2.
 - ~~Config schema v1 (every key, defaults, which keys count as enforcement)~~ settled 2026-12-11 (D91, D93, D94,
   §3.2)
 - ~~Extension manifest v1 + `TestProvider` signatures~~ settled 2026-12-11 (D92, D95, D96, §8.2, ADR 0018)
-- Statusline/banner mockup sign-off, hero SVG and the new glyph (D69)
+- ~~Statusline/banner mockup sign-off, hero SVG and the new glyph (D69)~~ settled 2026-12-11 (D109–D113, §12)
 - ~~README outline + demo recording script~~ settled 2026-12-11 (D101–D103, §12.1, docs/DEMO.md)
 - ~~Postmortem template (D49): exact sections and length~~ settled 2026-12-11 (D108, §4.4)

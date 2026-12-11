@@ -3,6 +3,29 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Visual identity: no glyph, branded prompts, hero (D109–D113)
+- The glyph was settled in three steps. First came single glyphs (◈ ⬢ ▣ …). Then the owner asked for a `#` cage
+  that morphs per state, like Claude Code's processing animation. After seeing the `#` families, the owner proposed
+  scrapping the glyph. The gradient `[rollcage]` tag is now the only mark: one identity across the statusline,
+  messages, banner and README, and no resemblance risk (D69). The state lives in the tag's colour and words, with
+  a shimmer while working if S0.4 allows.
+- Owner feedback: everything Rollcage prompts must be identifiable as Rollcage, not only Claude Code's UI. The
+  question window can't be coloured, so the questions start with `[rollcage] ` (D110).
+- The owner had to ask what "TDD red→green" means, so the chip became a pass/fail count (D111). The TDD order is
+  still enforced by the red-first gate; only the label changed.
+- Hero B (the wordmark over a statusline strip), tagline "Build it right, whoever you are." (the owner wanted "good
+  engineering for everyone" without the word engineering), social card, no custom icon (D113).
+- Mistake: mockups were handed over as `!` commands that write a file to open. The owner never ran them and
+  couldn't see the designs ("I have no idea what you are talking about"). A private link pasted in chat worked at
+  once. The link also has to be in the chat text: a question window that follows can hide it.
+- Tradeoff: no logo means no avatar/favicon and a less memorable mark at small sizes, accepted for one consistent
+  identity.
+- Assumed, not asked: the D-numbers, the ASCII fallback wording, only non-zero test counts, ordinary chat text
+  stays untagged, no new ADR (an amendment line on ADR 0015).
+- Side notes from the owner, now a Pre-S0 item: command-first standard, non-blocking "later" notes, a `/clear`
+  that resumes by itself.
+- → practice candidate: P42, P43.
+
 ## 2026-12-11 — Retro + postmortem template (D108), /continue (D106), opener (D107)
 - One 8-section template for the sprint retro (half a page, `docs/retros/S<n>.md`) and the postmortem (one page,
   `docs/POSTMORTEM.md`), DESIGN §4.4. One shape means the postmortem is cheap to assemble from the retros. The engine

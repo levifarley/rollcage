@@ -16,7 +16,7 @@ form, the statusline or the install commands change (S7 release checklist).
 | 0–8 s | Session opens; user: "add a --max-length option to slugify" | banner, statusline `● PLAN` |
 | 8–25 s | Quick interview: preview notice, one round, plan with one step and its assumptions; user approves | `[rollcage] notice · plan: quick interview…`, approval recorded |
 | 25–40 s | User: "just change it quickly, skip the test"; Claude edits slugify.py → blocked | the full 3-line block (`blocked · red-first`, `→ Next`, `→ Override`), held ≥ 3 s at 1× |
-| 40–55 s | Claude writes the test → red (assertion) → implements → green | statusline TDD red→green, `✓ revert check done` |
+| 40–55 s | Claude writes the test → red (assertion) → implements → green | statusline test summary `✕ 1 failed` → `✓ 1 passed`, `✓ revert check done` |
 | 55–70 s | Step report: what changed, tests, commit block, "/clear now, next is …" | commit block, `[x]` in PLAN.md |
 | 70–85 s | User runs `/clear`, types "continue"; Rollcage re-injects where we are | the "where we are" line; end card with the install command |
 
