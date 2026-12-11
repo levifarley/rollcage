@@ -8,8 +8,14 @@ description: Resume work on this repo after /clear. Recaps the next PLAN.md item
 2. If the item is planning (a Pre-S0 item, the step breakdown, any interview or design item) and the session is not
    in plan mode, call EnterPlanMode before anything else. If the user declines, say "This is planning: switch with
    Shift+Tab" and stop.
-3. Read what the item needs: the newest plan file for this item if one exists, the newest NOTES.md entry, and only
-   the DESIGN.md sections the item names. Recall the memory index.
+3. Read what the item needs: the newest plan file for this item if one exists, the newest NOTES.md entry,
+   docs/DECISIONS.md for the decisions it names (a DESIGN.md §2 row only for the reasoning), and only the DESIGN.md
+   sections the item names.
+   Then open the memory files themselves, whole: an index line is only a pointer, the file holds the rule. Always:
+   every file about how a session opens, asks questions and ends (opener, question rules, step-end report, commit
+   message, plan checkboxes). For a planning item add the planning ones (plan mode, interview rounds, plan file,
+   approvals); for a spike or build item, the build ones (subagents, cleanup, approvals). Unsure whether one
+   applies → open it.
 4. Recap in a few lines (D83): the item, what is already settled, what is open, the expected rounds or the step's
    Done when.
 5. Ask the opener with AskUserQuestion (D97, D107, D110): "[rollcage] Before we start: are there any other changes or considerations

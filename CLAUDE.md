@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository.
 Sprint 0 (spikes + public skeleton). Add commands here as they appear.
 
 ## Commands
-- `npm test`: vitest, every `test/**/*.test.ts` (brand leak, README freshness, decision index, footprint scaffold)
+- `npm test`: vitest, every `test/**/*.test.ts` (brand leak, README freshness, decision index, CLAUDE.md rules, footprint scaffold)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run render`: rewrite README.md from `scripts/readme/template.md` + brand.json (the tests fail when stale)
 - `node scripts/brand-scan.mjs`: list brand-string leaks with file and line
@@ -33,8 +33,51 @@ scripts verify. One bundled TypeScript engine (Node ≥ 20) is the only code.
   Shape: `type: lowercase imperative summary (D-refs)`, a blank line, `- ` bullets wrapped at ~80 columns (the
   last one lists the files updated), a blank line, the Co-Authored-By trailer. If the message holds `"`, a
   backtick, `$` or `!`, write it to `.rollcage/private/commit-msg.txt` and say so instead of pasting it.
+- Our workflow is Rollcage's workflow (D105): when the owner asks for a change to how we work here, mirror it
+  into Rollcage in the same step without asking: a D-number, its DESIGN row and DECISIONS line, a PRACTICES row
+  "promoted directly by the owner". Excluded: the owner's private system setup. Report it under "Mirrored into
+  Rollcage" in the step report. Ask only if the request could mean two different rules.
 - Ask before adding any dependency or going beyond the approved step. Max 3 attempts at the same failure.
 - Public repo: never commit personal data, absolute home paths or anything from the owner's private setup. Private
   notes live in `.rollcage/journal.md` and `.rollcage/private/` (gitignored).
 - The product name lives only in `brand.json` (D35). Don't hard-code it elsewhere.
-- After each step: update PLAN.md (status log + progress log) and NOTES.md; tell the owner when to `/clear`.
+
+## How we work (every session; the D/P refs are in docs/DECISIONS.md and docs/PRACTICES.md)
+Open
+- One session per project, started in its folder; never `/add-dir` into another project, ask the owner to open
+  one there (D40).
+- Resuming: a few-line recap first: the item, what's settled, what's open, its Done when (D83).
+- Every interview and step opens with "[rollcage] Before we start: are there any other changes or considerations
+  to handle before or after this task? Type them in Other, starting with before: or after:." Options: Continue ·
+  Exit. Typed text without a prefix → ask once which (D97, D107).
+
+Ask
+- Every question starts with "[rollcage] "; an option never needs typed text, text goes in Other (D110, D107).
+- Interview rounds: at most 3 design questions, recommended option first and labelled, each option states its
+  tradeoff; the last question is "[rollcage] Feedback or side notes?" with options Nothing to add · Stop the
+  interview, urgent. Read typed answers literally; flag one that conflicts with a recorded decision (D90).
+- Plain words: replace any term the owner would have to ask about with what it means (D111).
+- Visual choices: a mockup as a private artifact link in the chat text; never `!` commands that write files (P42).
+- Approval comes only from ExitPlanMode, a dialog answer or `/approve`; typed "go ahead" approves nothing, so
+  raise a dialog (D119).
+
+Plan
+- A planning item needs plan mode: if it's off, call EnterPlanMode before any other tool; check the live mode,
+  not the setting (D88, D106).
+- All design is settled before building; mid-build ask only when blocked (→ `[!]`), other questions go in the
+  step report (D54).
+- The plan file holds the final text and where it lands; approving the plan is the only approval (D86).
+- Anything decided without asking is written "Assumed, not asked" in the plan, the decision row and NOTES (D85).
+- Not cleanly possible → offer only the plain manual path, no workaround ladders (D116).
+- A mid-step idea gets one line and is settled after the step: small at once, larger as a new item (D87).
+
+Build
+- Independent spikes and steps run as subagents, one each, writing only `spikes/<id>/` (or their lane); human
+  parts go in one `spikes/OWNER-CHECKLIST.md`; only the main session edits the record (D121).
+- PLAN.md: `[~]` at a step's first edit; `[x]` and the progress log before the commit block; push or publish go
+  on `After commit:` and the next opener asks about it (D51, D118).
+
+End
+- Step report, in order: what changed · every plan item done or skipped with a reason, including outside the repo
+  · What we learned working together · Mirrored into Rollcage · the commit block · "Any feedback?" · "/clear now,
+  next is X"; NOTES.md updated first (D84, D46, D105).

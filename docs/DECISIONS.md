@@ -40,7 +40,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D33 · Auto mode is the expected building mode; gates run in every mode; deny beats auto-approval; planning still needs plan mode.
 - D34 · Question-dialog answers count as human input: one of the three approval routes (D10).
 - D35 · The name lives only in `brand.json`, generated elsewhere; a test fails on stray brand strings in product files (design record allowlisted); `docs/RENAME.md`.
-- D36 · Respect user customizations: write only the settings keys needed; never shell rc, prompt, terminal, git or env; merge, diff, back up, restore on uninstall.
+- D36 · Respect user customizations: write only the settings keys needed; never shell rc, prompt, terminal, git or env; merge, diff, back up, restore on `/rollcage:remove` (D125).
 - D37 · An existing statusLine is composed with Rollcage's, never replaced; branch chip on by default, `statusline.hide` hides any chip.
 - D38 · Planning runs in plan mode, reached via `/plan`, `/continue` on a planning item, phase `planning`, the D88 default; outside it, planning writes are gated by profile.
 - D39 · Live dev loop: updates reach a using window only through human-promoted channels (release / stable / dev); the window developing Rollcage runs `stable`.
@@ -109,7 +109,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D102 · The README stats block (decisions, amended or reversed, before code) is generated from the decision log; a test fails when stale.
 - D103 · Demo: one real feature in 60–90 s, asciinema, cuts marked, ≤ 4× speed, captioned with versions; re-recorded when the UI changes.
 - D104 · Build steps are written last: interview → plan approved → spikes → step breakdown with estimates → steps approved → build.
-- D105 · A workflow change the owner asks for becomes Rollcage's default at once (D-number, DESIGN in the same step); observed lessons stay candidates.
+- D105 · An owner-asked workflow change becomes a Rollcage default in the same step, mirrored by Claude without asking (D-number, DESIGN, PRACTICES); private setup excluded.
 - D106 · `/continue` recaps the next item and asks the opener; on a planning item outside plan mode Claude calls EnterPlanMode first; fires on commands, not phrases.
 - D107 · Options never need typed text: free text always goes in Other; the opener is Continue · Exit.
 - D108 · One 8-section template: retro (half a page, `docs/retros/S<n>.md`) and postmortem (one page, `docs/POSTMORTEM.md`); PLAN.md closed out last.
@@ -128,3 +128,8 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D121 · Spikes and steps are subagent briefs; independent spikes run in parallel, each agent owns `spikes/<id>/`; only the main session edits the record.
 - D122 · Planning opens with problem and solution; on a new project the name comes next, before architecture, checked against existing projects.
 - D123 · Rework ratio = earlier steps' source + test lines deleted or rewritten ÷ lines added (spikes, generated, `Removes:` excluded), in every report.
+- D124 · `/rollcage` = setup (once per user) + init (per project); init writes only `.rollcage/` and `.claude/settings.local.json`, then `/plan` or adoption.
+- D125 · Human-only `/rollcage:remove` restores settings byte for byte; `statusLine` points at a stable stub that falls back when the plugin is gone.
+- D126 · Updates only through Claude Code's plugin update; first session on a new version shows CHANGELOG lines once and migrates state after a backup.
+- D127 · Every plan covers install, setup, update and remove; the design can't close while one is open (n/a shown as assumed).
+- D128 · Standards live in an always-loaded committed rules file, one line each with its source; never only in auto memory; one source, capped, linted.

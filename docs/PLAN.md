@@ -43,6 +43,11 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Owner side notes 2 (2026-12-11): D119 (command-driven: `/step`, approvals only by ExitPlanMode, dialog or
   `/approve`; D27 and D89 reversed), D120 (learning by context at the retro), D121 (spikes and steps as subagent
   briefs), D122 (problem, solution, name first), D123 (rework ratio); ADR 0006 and 0017 amended
+- [x] Install and init (2026-12-11): D124–D127 (setup + init footprint, remove + statusline stub, updates via
+  Claude Code, lifecycle in every plan); DESIGN §3.7; D105 amended (Claude mirrors workflow changes without
+  asking, rule in CLAUDE.md); D128 (standards live in always-loaded rules: CLAUDE.md "How we work", tested)
+  After commit: the owner copies the staged `/continue` skill into `.claude/skills/continue/` and deletes the
+  18 moved memory files (the sandbox can't)
 
 ## S0 — Spikes + public skeleton  `[~]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -104,7 +109,8 @@ only `FINDING.md` afterwards.
   without its namespace, and the EnterPlanMode consent prompt when Claude calls it from a skill or after hook
   context (D106); the bare `/rollcage` hub and the other bare core names (D114); whether UserPromptSubmit fires for
   a message queued mid-run, and whether a `/later` slash command can be blocked with no model turn (D115); whether
-  a SessionStart output (`initialUserMessage`) exists and starts a turn after `/clear` (D116)
+  a SessionStart output (`initialUserMessage`) exists and starts a turn after `/clear` (D116). Observed 2026-12-11: Claude's own EnterPlanMode call from auto mode
+  switched with no consent prompt; check the other modes and whether a hook can switch alone (D106)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -291,3 +297,13 @@ Release checklist: re-record the demo if the message form, the statusline or the
   missing or unmarked reversed one), commit-block rule in CLAUDE.md, memory split into one-rule files whose index
   lines state the rule, staged `/continue` opens the item's memory files, P48 (a summary states the rule, not the
   topic) and a D47 note (the profile loads whole).
+- 2026-12-11 — Install and init (owner, before the spike wave): DESIGN §3.7 walks install → `/rollcage` (setup
+  once per user, init per project) → teammate clone → update → remove, with a table of every file written. Init
+  writes only `.rollcage/` and local settings, then goes into `/plan` or adoption (D124); human-only
+  `/rollcage:remove` + a stable statusline stub (D125); updates only through Claude Code (D126); every plan covers
+  the lifecycle (D127). D105 amended: Claude mirrors owner workflow changes without asking (rule in CLAUDE.md).
+  P52, P53.
+- 2026-12-11 — Drift fix (owner): the 16 session rules that lived only in memory moved into CLAUDE.md "How we
+  work" (Open, Ask, Plan, Build, End), one line each with its D/P ref; `test/docs/claude-md.test.ts` checks every
+  ref is recorded and caps CLAUDE.md at 120 lines; moved memory files deleted (one source). Mirrored as D128:
+  Rollcage users' standards go in `.rollcage/rules.md`, always loaded, never only in auto memory. P54.

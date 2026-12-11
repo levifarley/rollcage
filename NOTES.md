@@ -3,6 +3,43 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Drift: standards moved to CLAUDE.md (D128)
+- Owner: "instead of playing whackamole with memory issues for standards we establish… drift is one of the
+  biggest pain points for users with AI coding."
+- Why rules drifted: only CLAUDE.md and the memory index load every session; the rule bodies sat in 19 memory
+  files that load only when something opens them, and can be summarised away after compaction. 16 of the 19 were
+  project standards with public D-numbers, and several were copied in 2–3 places (memory, CLAUDE.md, `/continue`).
+- Proof in this session: the "Feedback or side notes?" options came out as "None · Exit after this round" instead
+  of "Nothing to add · Stop the interview, urgent"; the D105 mirror was missed the same way.
+- Fix: CLAUDE.md "How we work", one line per rule with its ref, grouped by when it applies. New
+  `test/docs/claude-md.test.ts` (seen failing with no section, and on a planted D999). Memory keeps only personal
+  notes; the staged `/continue` points to CLAUDE.md instead of restating the opener.
+- Assumed, not asked: the 120-line cap; writing the test now; `.rollcage/rules.md` as the users' file name.
+- Rule checks on model behaviour (question tag, report order, opener) need hooks: Rollcage's gates, S1+.
+  → practice candidate: P54 (promoted directly by the owner).
+- Owner side note: "you just entered plan mode by yourself! can we do that with rollcage?" Yes, that is D106;
+  recorded as S0.2 evidence (no consent prompt from auto mode).
+
+## 2026-12-11 — Install and init, start to end (D124–D127, D105 amended)
+- Owner at the opener: "we never covered installation and init". Right: pieces sat in D28, D36, D88, D114,
+  ADR 0001 and §6, but nothing said which file each command writes, what a teammate's clone gets, or how to leave.
+- Found: `/plugin uninstall` runs none of our code, so a `statusLine` pointing into the plugin breaks and D36's
+  restore never runs; the plugin path changes on every update too. Fix: a stable stub in `~/.claude/rollcage/`
+  that falls back to the user's own statusline, and a human-only `/rollcage:remove` (D125).
+- Owner chose local-only settings (D124): init never edits the shared `.claude/settings.json`; each teammate
+  installs and runs `/rollcage`. Tradeoff accepted: a clone is unprotected until they do.
+  Assumed, not asked: the one-time SessionStart line on a clone without local settings, and the hub running only
+  the local half of init there.
+- Init is minimal, then goes into `/plan` or adoption; PLAN.md, NOTES.md and ADRs come with the first approved
+  plan. Updates only through Claude Code's plugin update (D126).
+- Lifecycle in every plan (D127): Rollcage's own plan reached S0 without it. → practice candidate: P52 (promoted
+  directly by the owner).
+- Mirroring lapse: the owner's side note "that needs to be handled standard in rollcage as well" got a "what should
+  Rollcage do?" question instead of a mirror, although D105 already said so. Cause: the rule lived only in memory
+  and a DESIGN row. Fix as in S0.1b: the rule is now in CLAUDE.md's working rules, D105 amended (mirror without
+  asking, report under "Mirrored into Rollcage"). → practice candidate: P53 (promoted directly by the owner).
+- §7 items renumbered for the lifecycle item; the §4.4 reference updated (P24).
+
 ## 2026-12-11 — S0.1b: rule drift fixed at the source
 - Cause (recap): only the memory index loads; its lines named topics ("always a commit block") while the rules sat
   deep in one long file, so a session saw the topic and guessed the rule. Same risk for the 123-row decision log:

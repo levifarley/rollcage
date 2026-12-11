@@ -96,7 +96,7 @@ step (a test checks every D-number is there).
 | D33 | **Auto mode** is the expected building mode. Gates run in every mode; deny beats auto-approval; planning still requires plan mode | ✅ |
 | D34 | Answers given in Claude Code's question dialogs count as human input for approvals **Amended 2026-12-11 (D119):** one of the three approval routes. | ✅ |
 | D35 | **Rename-ready**: the name lives only in `brand.json`; generated everywhere else; a test fails on stray brand strings; `legacyNames` migration; `docs/RENAME.md` runbook. *Amended 2026-12-11 (S0.1, owner):* the scan covers product files; the design record (docs/, NOTES.md, CLAUDE.md) is allowlisted (ADR 0008) | ✅ |
-| D36 | **Respect user customizations** (§3.5): Rollcage writes only the Claude Code settings keys it needs, `~/.claude/rollcage/` and `.rollcage/`. It never touches shell rc files, `PS1`/`PROMPT_COMMAND`, terminal config, git config, env exports, `LS_COLORS`, fonts or `theme`. Existing values (statusLine, spinnerVerbs, outputStyle, sandbox) are merged or composed, never overwritten without an opt-in; every write shows a diff and keeps a backup; uninstall restores byte for byte | ✅ |
+| D36 | **Respect user customizations** (§3.5): Rollcage writes only the Claude Code settings keys it needs, `~/.claude/rollcage/` and `.rollcage/`. It never touches shell rc files, `PS1`/`PROMPT_COMMAND`, terminal config, git config, env exports, `LS_COLORS`, fonts or `theme`. Existing values (statusLine, spinnerVerbs, outputStyle, sandbox) are merged or composed, never overwritten without an opt-in; every write shows a diff and keeps a backup; uninstall restores byte for byte **Amended 2026-12-11 (D125):** the restore runs in `/rollcage:remove` | ✅ |
 | D37 | **Statusline composition**: an existing user or managed statusLine is composed with Rollcage's, not replaced (§3.5). Branch chip on by default; `statusline.hide: ["branch"]` (or any chip id) hides it, e.g. when the shell prompt already shows git | ✅ |
 | D38 | **Plan mode for planning, reminded and enforced.** *Remind:* UserPromptSubmit spots planning intent (`/rollcage:plan`, "let's plan / design …", a change to a recorded decision, phase `planning`, or a request to start a PLAN.md item whose work is planning, such as an interview or design item: "start <item>" counts) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work; the plan skill calls EnterPlanMode first. *Enforce* by profile (coach warn / guided ask / strict deny, D9): outside plan mode, writes during `planning`, edits to `docs/DESIGN.md`, `docs/PLAN.md` or `docs/adr/` that aren't part of the approved step, and Bash commands that write those files. The plan file is always writable. **Amended 2026-12-11 (D106):** the reminder is a switch: Claude calls EnterPlanMode (one click) **Amended 2026-12-11 (D119):** no intent detection from wording; plan mode is reached through `/plan`, `/continue` on a planning item, phase `planning` and the D88 default. | ✅ |
 | D39 | **Live dev loop** (§8.4): Rollcage can be developed in one window while another project uses it. Updates reach the using window through **one-step human-promoted channels** (`release` / `stable` / `dev`), never auto-live, because Claude must not change another Claude's guardrails unreviewed. The window developing Rollcage runs last-known-good (`stable`), so a broken dev build can't lock out its own fix | ✅ |
@@ -165,7 +165,7 @@ step (a test checks every D-number is there).
 | D102 | **Proof that planning pays** (§12.1, P33): the README's "Built with itself" section has a generated stats block ("N decisions, M amended or reversed, all before the first line of code") counted from this decision log, plus links to DESIGN, NOTES, PRACTICES and the ADRs. A tier 0 check fails when the README is stale. *Assumed, not asked:* "amended or reversed" = a row containing `amended`, `amends`, `reverses` or `reversed`; the "before code" count is frozen at S0.1 | ✅ |
 | D103 | **Demo** (§12.1, `docs/DEMO.md`): one feature start to end in ~60–90 s, a real session recorded with asciinema, waits cut, sped up ≤ 4×, rendered to a GIF, captioned "real session, sped up, cuts marked" with the Claude Code and Rollcage versions. Re-recorded when the message form, statusline or install commands change. *Assumed, not asked:* a tiny Python fixture project; the block comes from the user asking on screen to skip the test, never a hidden nudge | ✅ |
 | D104 | **Build steps are written last** (owner, 2026-12-11; §7): planning runs design interview → plan approved → spikes run, findings recorded → step breakdown from the full plan (DESIGN, ADRs, findings) in the §3.4 format, with hour estimates and sprint totals, never dates (D53) → steps approved → build. Until then later sprints stay summaries. Same order in `/rollcage:plan`: a plan with spikes gets a second approval for its steps (new content, so D86 holds); a plan with `No spikes:` writes its steps at once (one approval). Why: better input, better output (§1). Replaces the earlier "no estimates on this repo" choice | ✅ |
-| D105 | **Our workflow is Rollcage's workflow** (owner, 2026-12-11; amends D46, §11.1): a workflow change the owner asks for while building Rollcage becomes Rollcage's default behaviour for its users: it gets a D-number and lands in DESIGN in the same step, and its practice row says "promoted directly by the owner". Requests about the owner's private system setup are excluded. Lessons Claude only observes stay candidates for the retro. That's how Rollcage is honestly built with itself (§12.1, D102) | ✅ |
+| D105 | **Our workflow is Rollcage's workflow** (owner, 2026-12-11; amends D46, §11.1): a workflow change the owner asks for while building Rollcage becomes Rollcage's default behaviour for its users: it gets a D-number and lands in DESIGN in the same step, and its practice row says "promoted directly by the owner". Requests about the owner's private system setup are excluded. Lessons Claude only observes stay candidates for the retro. That's how Rollcage is honestly built with itself (§12.1, D102) **Amended 2026-12-11 (owner):** Claude mirrors without asking; the owner's request is the approval. The rule sits in CLAUDE.md's working rules (always loaded), and each step report lists the mirrors under "Mirrored into Rollcage" | ✅ |
 | D106 | **`/rollcage:continue`: switch, don't remind** (owner, 2026-12-11; amends D38, D88; §4, §7): `/rollcage:continue` (typed as `/continue` when no other command has that name; S0.2 checks) resumes after `/clear`: it reads PLAN.md, the item's plan file and NOTES.md, gives the D83 recap and asks the D97 opener. If the item is planning and `permission_mode` ≠ `plan`, Claude calls EnterPlanMode first and the user approves with one click. The text reminder is replaced by the same switch: planning intent outside plan mode → the plan-mode gate tells Claude to call EnterPlanMode before any other tool. Declined → one notice line (Shift+Tab), then the gate enforces as before. The D88 SessionStart live check triggers the switch at the first prompt. **Amended 2026-12-11 (D114, D116):** typed as `/continue` (bare core name); works from any state, rebuilding from disk. **Amended 2026-12-11 (D119):** the switch fires on commands and phase only, never on typed phrases. | ✅ |
 | D107 | **Free text goes in Other** (owner, 2026-12-11; amends D97; §7): the opener has two options, **Continue** (start the task) and **Exit** (stop here, nothing starts). Anything to handle goes in Other, starting with `before:` or `after:`; text without a prefix gets one follow-up asking which. Every question Rollcage asks follows the rule: an option never needs typed text to make sense; text always goes in Other | ✅ |
 | D108 | **Retro and postmortem templates** (owner, 2026-12-11; settles §15, amends D49; §4.4): one 8-section template, filled for one sprint (retro, about half a page, `docs/retros/S<n>.md`) or the whole project (postmortem, about 1 page: generated tables plus at most ~40 lines of text, `docs/POSTMORTEM.md`). Both committed. The postmortem takes its numbers from the retros, but its text must be new analysis across sprints, not a repeat. Final action: after the postmortem is approved, PLAN.md is closed out to hold the final state; the project is `complete` only after that (postmortem floor) | ✅ |
@@ -184,6 +184,11 @@ step (a test checks every D-number is there).
 | D121 | **Spikes and steps run as subagent briefs** (owner, 2026-12-11; §9.2; D105: the workflow we build Rollcage with is Rollcage's workflow): a spike step is the brief for one subagent (Goal, Assumption, Done when, its own folder `spikes/<id>/`, the return contract). Spikes with no dependency path between them run in parallel. Each agent writes only in its folder; only the main session edits PLAN.md, DESIGN, ADRs and NOTES; the agent writes `FINDING.md` and deletes its code (D117). Parts only a human can do become one generated owner checklist. Build steps in the §3.4 format are briefs too, so steps must be complete at planning time. Enforced by scope (agent id → folder), spike-first (D82) and cleanup (D117). Reference run: the S0 spike wave | ✅ |
 | D122 | **Planning opens with problem, solution, name** (owner, 2026-12-11; §7): round 1 starts with "What problem are you trying to solve? What solution do you want to build?". On a new or barebones project the next question settles the **name**, before any architecture, with a check against existing projects (P17); setup offers the single-source name pattern (D35) so a later rename stays cheap. An existing project's name is shown as "assumed: <name>". Why: a name gives software identity, and a rename after code exists is expensive | ✅ |
 | D123 | **Rework ratio: how well planning worked** (owner, 2026-12-11; §4.4, §12.1): lines of source and tests deleted or rewritten during development that an earlier step of the same project wrote, ÷ lines added. Excluded: `spikes/`, generated files, removals a step declares in `Removes:`. Measured from snapshots (like D61), never git. Shown with it: `[!]` replans and dev-time questions (D54). In every step report, retro, the postmortem and the README stats (D102). Low rework = few surprises, which is also what makes steps safe to hand to subagents (D121) | ✅ |
+| D124 | **Install and init footprint** (owner, 2026-12-11; §3.7): one install per user; `/rollcage` runs setup (once per user) then init (per project). Init writes only `.rollcage/` and `.claude/settings.local.json` (sandbox, `defaultMode: "plan"`), never the shared `.claude/settings.json`, so each teammate installs and runs `/rollcage` themselves; a clone without local settings gets one SessionStart line. Init then goes straight into `/plan` (D122) or adoption (§6); PLAN.md, NOTES.md and ADRs come with the first approved plan. *Assumed, not asked:* the teammate SessionStart line and the hub running only the local half of init | ✅ |
+| D125 | **Leaving cleanly** (owner, 2026-12-11; §3.7, amends D36): human-only `/rollcage:remove` (project or `--everywhere`) restores every backed-up key byte for byte, then names `/plugin uninstall`. `statusLine` points at a stable stub in `~/.claude/rollcage/` that runs the plugin's statusline when present and the user's original one (or nothing) when not, so an uninstall without remove never leaves a broken line, and the path survives plugin updates. Project files stay unless asked | ✅ |
+| D126 | **Updates through Claude Code only** (owner, 2026-12-11; §3.7): no version check of our own (hooks never use the network, §3.1). First session on a new version shows the CHANGELOG lines once and migrates state after a backup; an update mid-step applies at the next session | ✅ |
+| D127 | **Lifecycle in every plan** (owner, 2026-12-11; §7, D105): the planning interview always covers how the product is installed, set up, updated and removed; the design can't close while one is open. Where one doesn't apply (a script, a library without setup) it is shown as "assumed: n/a, <why>". Why: Rollcage's own plan reached S0 without it until the owner noticed | ✅ |
+| D128 | **Standards live where every session loads them** (owner, 2026-12-11; §11, §14, D77): a standard the project adopts goes into an always-loaded, committed rules file, one line with its source, never only into Claude Code's auto memory, which holds personal notes only. One source: skills and docs point to the rule, never restate it. The always-loaded file has a size cap, and tier 0 lint checks that every line cites a recorded decision. For users: Rollcage's injected `core.md` (D23) plus the project's own approved rules in `.rollcage/rules.md`, injected with it at SessionStart; D120's approved preferences land there too. Why: rules kept only in memory or copied between files drift between sessions, the biggest pain in AI coding (seen on this repo twice on 2026-12-11). *Assumed, not asked:* the file name `.rollcage/rules.md` | ✅ |
 
 ## 3. Architecture
 
@@ -197,7 +202,7 @@ rollcage/                     (plugin repo = marketplace)
 │                              events/, usage/, ui/
 ├─ skills/                     setup, init, continue, plan, sprint, step, report, postmortem, usage, why, doctor,
 │                              customize,
-│                              promote*, integrate*, override*, approve*, incident*   (* human-only)
+│                              promote*, integrate*, override*, approve*, incident*, remove*   (* human-only)
 ├─ agents/                     explorer, test-runner, reviewer, plan-critic, builder
 ├─ output-styles/rollcage.md
 ├─ rules/                      core.md (always on, ~1.5k tokens) + modules
@@ -370,6 +375,43 @@ grey not started (D56). The file itself stays plain text.
 | Display + state | Active channel and build (ADR 0011) | | — (info) |
 | Display + state | Engine errors since the last `doctor` run (§3.1) | | bug report |
 
+### 3.7 Install, setup, init, update, remove (D124–D127)
+One path, the same for everyone. Each command shows a diff and keeps a backup before any settings write (D36).
+
+1. **Install** (once per user): `/plugin marketplace add <repo>` → `/plugin install rollcage`. The plugin is
+   dormant in every folder until a project is initialized (§3.1). Updates come only through Claude Code's own
+   plugin update (D126).
+2. **`/rollcage`** in a project folder. With no user setup on this machine it runs **setup** first, then **init**.
+   Both stay available as `/rollcage:setup` and `/rollcage:init` for re-runs.
+   - **setup** (once per user): Node ≥ 20 check (missing → the D98-style red line, nothing written), experience
+     and explanation questions (D28), the one-screen tour (D67), and the statusline: the user's existing one is
+     recorded for composing (§3.5) and `statusLine` points at the stable stub (D125).
+   - **init** (per project, refused in a home or root folder): writes `.rollcage/` and the local settings below,
+     then goes straight into `/plan` on a new project (D122) or the adoption audit on existing code (§6). PLAN.md,
+     NOTES.md and `docs/adr/` are written from templates when the first plan is approved, not before.
+3. **A teammate's clone** has the committed `.rollcage/config.json` but no local settings. SessionStart says once
+   `[rollcage] needs your OK · setup: this machine isn't set up for this project, run /rollcage`; the hub runs
+   setup if needed and the local half of init (no new plan: the project's PLAN.md is used). Weakening config values
+   wait for promote on this machine (D91).
+4. **Update**: after Claude Code updates the plugin, the first session on the new version shows its CHANGELOG
+   lines once (D48 channel) and migrates state forward after a backup (§3.3 schema version). An update during a
+   step takes effect at the next session.
+5. **Remove** (human-only `/rollcage:remove`, this project or `--everywhere`): restores every backed-up settings
+   key byte for byte, removes the stub, then names `/plugin uninstall` as the last step. Project files
+   (`.rollcage/`, PLAN.md, NOTES.md, ADRs) stay unless the user asks to delete `.rollcage/`.
+
+| Written | Where | Scope | By | Undone by remove |
+|---|---|---|---|---|
+| plugin files | Claude Code's plugin cache | user | `/plugin install` | `/plugin uninstall` |
+| profile, user config, settings backups | `~/.claude/rollcage/` | user | setup | yes (`--everywhere`) |
+| statusline stub | `~/.claude/rollcage/statusline` | user | setup | yes |
+| `statusLine` | user `~/.claude/settings.json` | user | setup | restored |
+| `sandbox`, `permissions.defaultMode: "plan"` | `.claude/settings.local.json` | this person, this project | init | restored |
+| config (committed), local config, state, its .gitignore | `.rollcage/` | project | init | kept unless asked |
+| PLAN.md, NOTES.md, docs/adr/ | project | project | first approved plan | kept |
+
+Never written: the shared `.claude/settings.json`, CLAUDE.md (D23), shell, git or terminal config (D36).
+
 ## 4. Workflow and gates
 
 Phases: `uninitialized → adopting? → planning → plan-approved → step-active(Sx.y) → step-review →
@@ -488,7 +530,7 @@ both end with "Any feedback?" (D87).
 | # | Section | Retro (one sprint) | Postmortem (whole project) |
 |---|---|---|---|
 | 1 | Summary | 3 lines: what shipped, estimate vs actual, verdict | the same for the project |
-| 2 | Plan vs outcome | against the interview's closing summary (§7 step 11): decisions held or reversed and why, risks caught early, spikes and assumptions that held or failed | the same across the whole plan |
+| 2 | Plan vs outcome | against the interview's closing summary (§7 step 12): decisions held or reversed and why, risks caught early, spikes and assumptions that held or failed | the same across the whole plan |
 | 3 | Estimate vs actual | table per step (D53, generated), plus the rework ratio, `[!]` replans and dev-time questions (D123) | table per sprint with the error and rework trends (generated) |
 | 4 | Went well / went badly | up to 5 each, with evidence | patterns across sprints (below) |
 | 5 | Usage | sprint table, work vs overhead by source (D50, generated) | the full `/rollcage:usage` summary |
@@ -511,7 +553,7 @@ becomes `complete` only after this (postmortem floor).
 ## 5. Human control
 
 ### 5.1 Human-only commands
-`/rollcage:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), and the setup choices that weaken enforcement.
+`/rollcage:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), `:remove` (D125), and the setup choices that weaken enforcement.
 They are skills with model invocation disabled, and the UserPromptSubmit hook confirms they came from the user.
 Every session starts in plan mode (D88), so leaving it always takes a human plan approval.
 
@@ -618,11 +660,14 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    What solution do you want to build?". On a new or barebones project the next question settles the **name**,
    before any architecture: a few options with a check against existing projects, and the single-source name
    pattern (D35) offered so a later rename stays cheap. An existing project's name is shown as "assumed: <name>".
-2. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
+2. **Lifecycle (D127).** Before the design closes, the interview has covered how the product is installed, set
+   up, updated and removed. One not answered is an open question; one that doesn't apply is listed as
+   `assumed: n/a, <why>`. The closing summary lists the four with their answers.
+3. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
    the design": the things that would cause redesigns later. The first round also asks what the user already
    knows they'll want later, so it's planned now (D54). Every open question settled here is one a subagent won't
    hit during development (D121); the rework ratio (D123) shows how well this worked.
-3. **Rounds of at most four questions.** Every option states its tradeoff; the recommended option comes first and is
+4. **Rounds of at most four questions.** Every option states its tradeoff; the recommended option comes first and is
    marked; the user can always answer in their own words. Order by blast radius: architecture first, cosmetics last.
    Each round shows "Round n of ~N". Questions the repo, config or the user's profile (D47) already answer are
    skipped and listed as "assumed: …".
@@ -630,7 +675,7 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    for review at the first retro.
    The last question of every round is the fixed **Feedback or side notes?** question (D90), so a round has at
    most 3 design questions.
-4. **Feedback** (D52, D90): through the round's last question, "Feedback or side notes?"; after the last round it
+5. **Feedback** (D52, D90): through the round's last question, "Feedback or side notes?"; after the last round it
    is asked with the closing summary. **Before the first round** (and before every step, D97) one fixed question:
    "Before we start: are there any other changes or considerations to handle before or after this task?"
    Options **Continue** / **Exit**; anything to handle goes in Other, starting with `before:` (handled first) or
@@ -638,21 +683,21 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    option ever needs typed text: text always goes in Other. `/continue` resumes from any state (D116): it
    rebuilds from disk, gives the recap (D83), asks the opener and switches into plan mode when the item is planning
    (D106). Mid-step it resumes in place; at a step boundary it asks for `/clear` first.
-5. **Answer the user's questions in plain language** inside the plan.
-6. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
+6. **Answer the user's questions in plain language** inside the plan.
+7. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
    conflicts with earlier decisions are surfaced, not silently resolved. Assumptions Claude made are marked
    "Assumed, not asked" (D85).
-7. **Living plan file** updated after every round, with a shrinking open-questions list and the interview status
+8. **Living plan file** updated after every round, with a shrinking open-questions list and the interview status
    for resuming (D83).
-8. **Honest pushback** when an answer creates a risk, with options.
-9. **Risky assumptions → spikes** (D82). The plan lists what it takes on trust; each item becomes a spike at the
+9. **Honest pushback** when an answer creates a risk, with options.
+10. **Risky assumptions → spikes** (D82). The plan lists what it takes on trust; each item becomes a spike at the
    start of the plan, and the build steps that rely on it list it in `Depends:`. None → `No spikes: <why>`.
    Build steps that depend on a spike are not written yet: they come after the findings (D104).
-10. A **plan-critic** pass (strong model, brief, read-only) before approval.
-11. A **closing summary**: decisions made, risks caught early ("X would have caused rework in S3"), assumptions to
+11. A **plan-critic** pass (strong model, brief, read-only) before approval.
+12. A **closing summary**: decisions made, risks caught early ("X would have caused rework in S3"), assumptions to
    watch, and the spikes with their assumptions. Retros and the postmortem compare what happened with it (held / reversed), so the value of planning
    is visible, and D47 learns which questions matter.
-12. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
+13. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
    `NOTES.md`; then a "⟲ clear" prompt. The plan holds the final text, so this is the only approval (D86); then
    "Any feedback?" (D87). With spikes: the approved plan starts with the spikes. After their findings, Rollcage
    writes the steps in the §3.4 format, with estimates, from the full plan, and asks for a second approval of the
@@ -864,7 +909,8 @@ small; fewer failed attempts mean less rework. Design interviews are work the us
 figures come only from the statusline's list-price estimate.
 
 ## 11. Memory and learning
-- Per project: Claude Code's native auto memory, unchanged.
+- Per project: approved standards in `.rollcage/rules.md`, always loaded with core.md (D128); Claude Code's
+  auto memory only for personal notes.
 - Across projects: `~/.claude/rules/rollcage-lessons.md` (native global rules), capped (~60 lines): engineering
   lessons, "what to do". The sprint retro proposes lessons in the same list as profile proposals (§11.2), each
   labelled with its file; the human approves them.
@@ -875,7 +921,8 @@ How the owner and Claude work together on this repo is evidence for Rollcage's s
   default for users, decided in the same step (private system setup excluded). Only observed lessons wait for the
   retro.
 - **Blueprint:** the session is the design too (D46 amended): lessons are surfaced in every step report ("What we
-  learned working together"), not only at retros.
+  learned working together"), not only at retros. Workflow changes the owner asks for are mirrored without
+  asking and listed under "Mirrored into Rollcage" (D105 amended).
 - **Capture:** a lesson that might generalize gets a `→ practice candidate:` line in its NOTES.md entry and a row
   in `docs/PRACTICES.md` (candidate, where it came from, universal or personal).
 - **Review:** every sprint retro goes through the open candidates: promote, keep watching, or drop.
@@ -990,7 +1037,8 @@ files · huge repos · binary files · CRLF, Windows paths, case-insensitive fil
 project · parallel subagents writing state · crash/Ctrl+C mid-step · Claude Code changes its hook JSON (fixture
 contract tests, `doctor`, minimum version, §3.6) · plugin update mid-session · Node missing or too old · plan file edited
 by hand · compaction and `/clear`
-(state on disk, re-injection) · init in a home or root folder (refused) · uninstall restores backed-up settings ·
+(state on disk, re-injection) · init in a home or root folder (refused) · uninstall restores backed-up settings · uninstall without `/rollcage:remove` (the statusline stub falls back, D125) ·
+teammate clone without local settings (D124) · plugin update mid-step (applies next session, D126) ·
 managed environments that block non-managed hooks and statuslines · a renamed install finding legacy state.
 
 User customizations and dev loop (D36–D40): an existing user statusLine (composed) · a slow, failing or multi-line
@@ -1070,12 +1118,14 @@ Test-first with vitest:
 4. `claude plugin eval` scenario evals (manual/weekly, budget-capped)
 5. CI matrix Linux/macOS/Windows × Node 20/22/24; CI also fails if `dist/` is stale or a brand string leaks
 6. **footprint test** (D36): a fixture HOME with a shell rc, git config and a user statusLine → install + setup
-   write only inside the D36 allowlist, and uninstall leaves every file byte-identical
+   write only inside the D36 allowlist, and `/rollcage:remove` leaves every file byte-identical; with the plugin gone the stub prints the user's
+   original statusline (D125)
 7. statusline **compose** unit tests: verbatim output, timeout → cached dimmed, error → dropped, multi-line,
    recursion guard, `hide`
 8. **launcher** tests (D39): channel resolution, checksum failure → fallback `stable` → `release`, rollback
 9. **Self-tests from markdown, no install** (D77): tier 0 markdown lint on every change (free; includes section,
-   D- and P-number references resolving, and the README rendered and current, D101, D102); tier 1
+   D- and P-number references resolving, every always-loaded rule citing a recorded decision under a size cap
+   (D128), and the README rendered and current, D101, D102); tier 1
    plain-English scenarios in `test/scenarios/*.md`, run with `claude -p --plugin-dir .` on a temp fixture copy,
    asserting on hook decisions, N runs each, transcripts kept. Overnight on the local backend (D71); once on Claude
    before each release, started by the human.
