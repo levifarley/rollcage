@@ -15,7 +15,9 @@ description: Resume work on this repo after /clear. Recaps the next PLAN.md item
 5. Ask the opener with AskUserQuestion (D97, D107, D110): "[rollcage] Before we start: are there any other changes or considerations
    to handle before or after this task? Type them in Other, starting with before: or after:." Options: Continue ·
    Exit. Text without a prefix: ask once which it is.
+   If the previous `[x]` step has an `After commit:` line not yet marked done, ask in the same call whether it
+   happened (D118); record the answer on that line, or note it as carried. Never reopen the step.
 6. Then work as CLAUDE.md says: interview rounds end with "Feedback or side notes?"; the plan file holds the final
-   text; mark PLAN.md [~] when work starts and [x] when verified.
+   text; mark PLAN.md [~] when work starts and [x] when verified, before the commit block (D118).
 7. Every question asked starts with "[rollcage] " (D110). A visual mockup goes to a private link pasted in the chat
    text, never a command for the owner to run (P42).

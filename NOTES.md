@@ -3,6 +3,14 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — The checkbox lands in the step's commit (D118)
+- Owner: S0.1's `[x]` needed a second commit because `Done when:` included the public push, which can only come
+  after the commit. D118: `Done when:` ends at the commit, post-commit human actions go on `After commit:`, `[x]`
+  and the logs are written before the commit block, the next opener confirms the follow-ups, and the
+  plan-checkbox gate refuses a commit block while the step is `[~]`. D51 amended, P47 promoted directly (D105).
+- Assumed, not asked: a missed `After commit:` action is carried, not a reopen; no new ADR (ADR 0012 already
+  covers the plan-checkbox floor).
+
 ## 2026-12-11 — S0.1: repo skeleton, brand-leak scan, coming-soon README
 - Built test-first: stubs first so every assertion failed on its own check (not on a missing module), then the
   code. 16 tests green, 2 `todo` for install/uninstall. Done-when checks run by hand: a planted brand string in

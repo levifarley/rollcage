@@ -9,6 +9,8 @@
 > `docs/PRACTICES.md`): promote, keep watching or drop, each promotion approved (D46).
 > Markers change as work happens: `[~]` when a step starts, `[x]` when it is verified (D51). The project ends
 > with a human-approved postmortem after the last sprint (D49).
+> `Done when:` holds only pre-commit checks; push or publish go on `After commit:`. `[x]` and the logs are written
+> before the commit block, so one commit holds the whole step (D118).
 
 ## Pre-S0 — finish the design interview  `[x]`
 Settle the open questions in DESIGN.md §15 in design-interview rounds, then break S0 into final steps.
@@ -43,16 +45,17 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
 ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept out of `src/`).
 
-### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[~]`
+### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[x]`
 - Goal: a clean public repo that already enforces the rename rule (D35)
 - Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist);
   footprint-test scaffold with a fixture HOME (shell rc, git config, user statusLine) for D36
 - Touches: brand.json, package.json, tsconfig, vitest config, README.md (coming-soon cut of §12.1: sections 1,
   2, 7, 10, rendered with the brand; the "before code" decision count frozen here, D102), LICENSE, .gitignore,
   test/brand/**
-- Done when: `npm test` green, brand-leak test seen failing on a planted string; the human pushes the repo public
+- Done when: `npm test` green, brand-leak test seen failing on a planted string
+- After commit: the human pushes the repo public (done 2026-12-11)
 - Status (2026-12-11): built and verified (16 tests green, 2 todo for install/uninstall; typecheck clean; planted
-  brand string and a stale README each seen failing). Waiting on the owner's public push, then `[x]`.
+  brand string and a stale README each seen failing). Pushed public by the owner (2026-12-11).
 
 ### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
@@ -234,3 +237,5 @@ Release checklist: re-record the demo if the message form, the statusline or the
   amended), README rendered from `scripts/readme/template.md` (D101 mechanism) with a freshness test, "before code"
   count frozen at 119 decisions / 23 amended or reversed (`scripts/readme/before-code.json`), footprint scaffold
   with a fixture HOME. Dev deps (owner OK): vitest, typescript, @types/node; Node from Fedora's `nodejs`. P46.
+- 2026-12-11 — D118 (owner): the `[x]` lands in the step's own commit; post-commit human actions (push, publish)
+  move to an `After commit:` line, confirmed by the next opener. S0.1 rewritten to match. P47.
