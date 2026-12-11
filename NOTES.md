@@ -3,6 +3,24 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — S0.1b: rule drift fixed at the source
+- Cause (recap): only the memory index loads; its lines named topics ("always a commit block") while the rules sat
+  deep in one long file, so a session saw the topic and guessed the rule. Same risk for the 123-row decision log:
+  rows are paragraphs with amendments appended, so the current rule is hard to read off.
+- Decision index `docs/DECISIONS.md`: one line per D-number, amendments folded in, reversed ones say "reversed by
+  Dn". `test/docs/decisions.test.ts` checks every log row has a line, in order, and that exactly the reversed rows
+  are marked. Found on the first run: the §6.1 audit checklist reuses `D1`/`D2` as row ids, so the parser reads
+  §2 only (own test case). Seen failing on the stub and on a planted missing D57.
+- CLAUDE.md now holds the commit-block rule (always loaded) and points to the index before DESIGN.
+- Memory: the 12-topic collaboration file became 11 one-rule files; every index line now states its rule. The old
+  file couldn't be deleted from the sandbox (read-only mount for commands); it is a pointer with no rules left,
+  for the owner to delete.
+- Staged `/continue` (`.rollcage/private/continue-SKILL.md`): opens the memory files the item needs, whole, and
+  reads DECISIONS.md instead of the log. Takes effect after the owner copies it in.
+- D47 note in §11.2: the learned profile is loaded whole, never summarised. → practice candidate: P48.
+- Assumed, not asked: index lines capped at 240 characters by the test; the index is a tool for building Rollcage,
+  not yet a feature for users (no D-number; a candidate for the S1 retro via P48).
+
 ## 2026-12-11 — Owner side notes 2: commands, learning, subagent briefs, naming, rework (D119–D123)
 - Command-driven (D119): development is driven like planning, by commands (`/step`). Approval comes only from
   ExitPlanMode, dialog answers or `/approve`; the approval word, the conversational phrase list and

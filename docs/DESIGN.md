@@ -56,6 +56,8 @@ a server later.
 ## 2. Decision log
 
 Decisions marked ✅ were made by the project owner. "Proposed" ones stand unless challenged.
+`docs/DECISIONS.md` holds each decision's current rule in one line; a change here updates that line in the same
+step (a test checks every D-number is there).
 
 | # | Decision | Status |
 |---|---|---|
@@ -902,7 +904,9 @@ enforces. No keyword detection, counters or timers: Claude judges from the recor
 3. **Apply only on approval**, to `~/.claude/rollcage/profile.md` or to project rules, within the D36 write
    footprint. The profile has fixed sections (Explanations, Tone, Message density, Workflow habits), one line per
    preference with its date, at most 50 lines; at the cap the retro asks which line to drop. Project rules win over
-   the profile; the set-aside preference is noted once per session.
+   the profile; the set-aside preference is noted once per session. The profile is loaded **whole**, never
+   summarised or indexed by topic: a summary keeps the topic and drops the rule, so a learned line would drift
+   (P48, found while building Rollcage, S0.1b).
 4. **Forget.** When the record shows a preference being gone against, or at the cap, the retro proposes removal.
    `/rollcage:why` names the preference that shaped a message, `/rollcage:status` lists them, each can be undone.
 5. **Integrity** (D81, ADR 0017). Only the areas above can be learned. A preference about gates, tests, approvals,

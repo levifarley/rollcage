@@ -1,0 +1,130 @@
+# Decision index
+
+One line per decision: the rule as it stands today, amendments folded in. Load this file instead of the decision
+log; open the row in `docs/DESIGN.md` §2 only for the reasoning or history. Every D-number in the log has a line
+here, in order (`test/docs/decisions.test.ts`). When a decision changes, its line changes in the same step.
+`(proposed)` = stands unless challenged.
+
+- D1 · Engine in TypeScript, bundled into one committed zero-dependency JS file; Node ≥ 20; tests with vitest.
+- D2 · Git policy `human-only | read-only | agent`; never depend on Claude running git; lanes use worktree isolation, a human runs `/rollcage:integrate`.
+- D3 · The terminal (statusline, banner) is the main surface; editor/ACP surfaces get the in-chat identity (output style).
+- D4 · Managed environments supported: the admin force-enables the plugin in managed `enabledPlugins` and sets a managed `statusLine`.
+- D5 · Distributed as a Claude Code plugin; this repo is its own marketplace (proposed).
+- D6 · No MCP server in v1 (proposed).
+- D7 · Pro-plan defaults: 1 write lane + read-only helpers, per-step budgets, checkpoint stop at ~85% of the 5-hour window.
+- D8 · Generic `TestProvider` interface (detect / map / generate / discriminate / report, all optional) for test tools to plug in.
+- D9 · Strict by default (coach warn, guided ask, strict deny); every block gives why + exact next step + human override; `/rollcage:why` explains; floors per D41.
+- D10 · Approval comes only from the human, by three routes: ExitPlanMode acceptance, question-dialog answers, `/approve`; recorded with a plan hash; scope changes void it.
+- D11 · MIT licence, SPDX headers on source files.
+- D12 · Native Windows supported: no sandbox there, so the sandbox floor needs the explicit human opt-out; amber "no sandbox" chip; docs recommend WSL2.
+- D13 · Public `NOTES.md` (decisions, lessons, changelog) + optional private, gitignored `.rollcage/journal.md`.
+- D14 · Build pace ~20 h/week on a Pro plan; plan around the weekly cap; dogfood budget features from Sprint 2.
+- D15 · Name `rollcage` (display "Rollcage") with an "unofficial" notice; original artwork, nothing of Anthropic's; no glyph, the `[rollcage]` tag is the mark.
+- D16 · The rules start from the author's public "AI-assisted coding system instructions" (v1.1) and are maintained separately.
+- D17 · Integrations for specific tools live in those tools' repos; Rollcage knows only the generic interfaces.
+- D18 · Markdown-first, one bundled engine file (hooks + statusline); no npm package, MCP, CLI or network; without Node → advisory mode, said in the first message.
+- D19 · Human-only actions are slash commands with model invocation disabled, confirmed by the UserPromptSubmit hook; no terminal CLI.
+- D20 · First-class adapters for Node/TS, Python, PHP; every other stack uses the generic adapter; TDD enforced everywhere unless opted out.
+- D21 · Public GitHub repo from Sprint 0; no package-registry name claim.
+- D22 · Statusline shows model + effort and branch/lane, read from files, never by running git.
+- D23 · Core rules injected at SessionStart in initialized projects; details in skills; `--materialize` copies rules into `.claude/rules/`.
+- D24 · Adoption mode for existing projects (§6).
+- D25 · Overrides apply once by default (`--step` / `--project` optional), need a reason, and appear in the sprint report.
+- D26 · `git: agent` → Claude commits after the human approves the step, never pushes; `human-only` → a ready-to-paste commit block.
+- D27 · reversed by D119: no approval word.
+- D28 · `/rollcage:setup` asks experience level and explanation style; plain-English notes for every test are always on.
+- D29 · Rollcage is built dogfooding itself from Sprint 2.
+- D30 · README written for developers first, impressive to reviewers, honest about limits.
+- D31 · The design interview (§7) is the standard planning flow: `/rollcage:plan`.
+- D32 · Context hygiene: say when to `/clear`; state lives on disk; `/clear` at a step boundary is enforced in every profile; `/continue` resumes mid-step in place.
+- D33 · Auto mode is the expected building mode; gates run in every mode; deny beats auto-approval; planning still needs plan mode.
+- D34 · Question-dialog answers count as human input: one of the three approval routes (D10).
+- D35 · The name lives only in `brand.json`, generated elsewhere; a test fails on stray brand strings in product files (design record allowlisted); `docs/RENAME.md`.
+- D36 · Respect user customizations: write only the settings keys needed; never shell rc, prompt, terminal, git or env; merge, diff, back up, restore on uninstall.
+- D37 · An existing statusLine is composed with Rollcage's, never replaced; branch chip on by default, `statusline.hide` hides any chip.
+- D38 · Planning runs in plan mode, reached via `/plan`, `/continue` on a planning item, phase `planning`, the D88 default; outside it, planning writes are gated by profile.
+- D39 · Live dev loop: updates reach a using window only through human-promoted channels (release / stable / dev); the window developing Rollcage runs `stable`.
+- D40 · One sandboxed session per project, started in its root; `/add-dir` into another project is part of the sandbox floor.
+- D41 · Severity floors deny in every profile: secrets, self-protect, sandbox, budget at 100%, context at step end; test-integrity at least ask; narrow bypasses only.
+- D42 · Every message: `[rollcage]` + one verb (blocked / needs your OK / warning / notice / done / failed); a block is 3 lines (what, Next, Override); Claude gets plain text; no emoji.
+- D43 · The red run for `tdd-red-first` must fail on an assertion or a missing new symbol; syntax, import and setup errors don't count.
+- D44 · File classes (source / test / exempt) come from adapter patterns, overridden by `files.*` globs; unmatched files count as source.
+- D45 · `/rollcage:mod` is named `/rollcage:customize`.
+- D46 · Building Rollcage feeds its standards: lessons become `→ practice candidate:` lines + PRACTICES rows; every step report has "What we learned"; owner-asked changes are defaults at once.
+- D47 · Rollcage adapts to each user through approved profile lines (fixed sections, 50-line cap), proposed from the record (D120); never weakens enforcement (D81).
+- D48 · Background results show in a live chip, else once at the next prompt or tool call, always in `/rollcage:status` and the step report; failures always shown.
+- D49 · Postmortem floor: the project can't be complete, nor a new sprint start, until `/rollcage:postmortem` is written and human-approved (template D108).
+- D50 · The usage ledger tags tokens by source (work vs Rollcage overhead); `/rollcage:usage`, retros and the postmortem show the overhead; local only.
+- D51 · Plan-checkbox floor: `[~]` when a step starts; no done report or next step until it is `[x]` (or `[!]` with reason) and the sprint header agrees.
+- D52 · Interview feedback comes through each round's closing "Feedback or side notes?" question (D90), not a separate stop.
+- D53 · Every step has `Estimate: N h`, never dates; actual active time recorded and shown against it; overrun alerts opt-in (`time.alerts`); time never blocks.
+- D54 · All planning first: no plan approval with open questions; no interview rounds mid-build; non-blocking questions wait for the retro, blocking ones → `[!]`.
+- D55 · Adoption audit: fixed checklist, critical-code risk rubric confirmed by the human, static test map; criticals first; cost estimated and asked first.
+- D56 · Plan status coloured on screen (green `[x]`, yellow `[~]`, red `[!]`, grey `[ ]`); files keep the plain markers.
+- D57 · A customization that weakens a floor is refused; any other weakening must be confirmed by name with a reason; accepted weakenings stay listed.
+- D58 · `static-checks` gate at step end: a clean lint + typecheck run after the last edit; only new problems count against a baseline.
+- D59 · `deps` gate, ask floor: a package not in the step's `Deps:` needs the human's OK (name, version, licence, dev/runtime, reason).
+- D60 · `debug-leftovers` gate on lines added this step; allowed by `debug.allow`, an inline `keep: <reason>`, or a TODO also recorded.
+- D61 · Step size: warn at approval over 4 h or 8 `Touches:`; at step end > 400 changed lines (from snapshots) needs an OK to accept or split.
+- D62 · A fix needs a repro test that fails on the symptom before the fix and passes after; test-integrity protects it.
+- D63 · Review lenses: core always, triggered by what the step touches; a reviewer or self-review per `review.mode`; findings block `[x]` until fixed or accepted.
+- D64 · `breaking` gate, ask floor: an undeclared public-surface break needs an OK; any break needs a CHANGELOG migration note before `[x]`.
+- D65 · `data-safety`: destructive data commands ask (floor); anything aimed at `data.production` denied (floor); migrations need a rollback or a backup note.
+- D66 · `prod-host` floor: on a production host, no planning or building; only human `/rollcage:incident` work, read-only by default, every write asks, all logged.
+- D67 · Interviews are previewed (rounds, time, tokens), sized by the work, offer "recommended for the rest", skip what's known, and end with a summary.
+- D68 · reversed by D87: no idea parking.
+- D69 · Name Rollcage (`rollcage`, `/rollcage:*`, `.rollcage/`, `[rollcage]`), checked against existing plugins; no glyph; not on npm.
+- D70 · Local-model lanes in v0.1: a lane is always a Claude Code session; only `Kind: routine` steps may use a local backend; results wait for `/rollcage:integrate`.
+- D71 · Overnight queue runs approved routine steps and self-tests on a local backend only, inside `overnight.window`, deferring to other jobs and battery.
+- D72 · `blast-radius` gate: editing code used outside `Touches:` warns/asks/denies by profile, and the dependents' tests always run before `[x]`.
+- D73 · DRY only for the same knowledge; shared code needs contract tests, and changing them counts as a breaking change.
+- D74 · Ports and adapters: I/O behind interfaces in declared adapter folders; the core never imports an adapter; `architecture` gate once declared.
+- D75 · `comments` gate on added lines: no restating, AI narration, changelog comments or commented-out code; ask for "why" comments on non-obvious code.
+- D76 · `code-standards` gate: error handling, deterministic tests, config and secrets, hygiene and layout.
+- D77 · Self-tests without installing: tier 0 markdown lint on every change; tier 1 plain-English scenarios run with `claude -p --plugin-dir .`, asserting on hook decisions.
+- D78 · No tests on prod: test commands denied there in every profile; extensions load only with `prodSafe: true`.
+- D79 · While working, run the critical tests plus touched and dependent areas; the full suite runs before `[x]`.
+- D80 · Positioning: good engineering for developers of any level first, a streamlined process second; the README leads with both.
+- D81 · Learning never touches enforcement: only allowlisted areas are learnable; the `learning-integrity` floor rejects any profile line outside it.
+- D82 · Every plan lists its risky assumptions; each becomes a `Kind: spike` step first (`Assumption:`, `Finding:`); a disproved one reopens planning.
+- D83 · The plan file holds the interview status; resuming opens with a "where we were" recap from the plan file, PLAN.md and NOTES.md.
+- D84 · The step report reconciles every plan item, done or skipped with a reason, including actions outside the repo; a skip blocks `[x]` until accepted.
+- D85 · Anything decided without asking is labelled "Assumed, not asked" and listed at the next retro.
+- D86 · For design and docs work the plan file holds the final text; approving the plan is the only approval unless the text changes after.
+- D87 · Ideas are routed, not parked: noted in one line, settled after the step (small → at once, larger → new item); they share `.rollcage/later.md` (D115).
+- D88 · Every session starts in plan mode (`defaultMode: "plan"`); SessionStart checks the live `permission_mode` and switches at the first prompt.
+- D89 · reversed by D119: no conversational phrase matching.
+- D90 · Every interview round ends with "Feedback or side notes?" (Nothing to add · Stop, urgent · Other); at most 3 design questions plus this one.
+- D91 · A weakening value in the committed project config applies only after a human on this machine promotes it (`rollcage.lock` checksum).
+- D92 · Extensions run from a hook only when promoted and checksum-pinned; JSON in/out; they never run tests, they return a `run` for Claude.
+- D93 · Every config key is tagged `enforcement` and, if true, its `weaker` direction; a test fails on an untagged key.
+- D94 · Config schema v1 per the §3.2 key table; `gates.<id>` sets one gate's severity (floors locked); a schema change bumps `version`.
+- D95 · `TestProvider` v1: five optional ops; an op that needs a run returns it, Claude runs it sandboxed, then the op gets `phase: "result"`.
+- D96 · Extension manifest v1 fields; extension gates never floors; fixed timeouts (500 ms / 5 s); enforcing ones fail safe; `exec` needs passing tests.
+- D97 · Every interview and step opens with the fixed "Before we start…" question; options Continue · Exit, text in Other with `before:` / `after:`.
+- D98 · The minimum Claude Code version is the oldest fixture set (`compat.json`); below it Rollcage is inactive and loud.
+- D99 · On a version newer than any fixture set, validate hook inputs live and record it as verified; a mismatch → `failed · version`, fail safe.
+- D100 · `doctor`: four check groups, quick ones at SessionStart, all on `/rollcage:doctor`; quiet when clean; read-only.
+- D101 · README is a ~150-line landing page rendered from `scripts/readme/template.md` with brand fields; details in `docs/`.
+- D102 · The README stats block (decisions, amended or reversed, before code) is generated from the decision log; a test fails when stale.
+- D103 · Demo: one real feature in 60–90 s, asciinema, cuts marked, ≤ 4× speed, captioned with versions; re-recorded when the UI changes.
+- D104 · Build steps are written last: interview → plan approved → spikes → step breakdown with estimates → steps approved → build.
+- D105 · A workflow change the owner asks for becomes Rollcage's default at once (D-number, DESIGN in the same step); observed lessons stay candidates.
+- D106 · `/continue` recaps the next item and asks the opener; on a planning item outside plan mode Claude calls EnterPlanMode first; fires on commands, not phrases.
+- D107 · Options never need typed text: free text always goes in Other; the opener is Continue · Exit.
+- D108 · One 8-section template: retro (half a page, `docs/retros/S<n>.md`) and postmortem (one page, `docs/POSTMORTEM.md`); PLAN.md closed out last.
+- D109 · No glyph: the gradient `[rollcage]` tag is the mark and shows the state (enforcing / advisory / off); shimmer only if S0.4 allows.
+- D110 · Every question Rollcage asks starts with `[rollcage] `; every plan file and step report it writes is headed `# [rollcage] …`.
+- D111 · Statusline signed off; the test chip shows pass/fail counts (`✓ 12 passed`, `✕ 1 failed`).
+- D112 · Session banner: `[rollcage] v<version> · <profile> · sandbox on · next <step> <title> → /continue`.
+- D113 · README hero = wordmark over a statusline strip on a dark panel (SVG from brand.json); tagline "Build it right, whoever you are."; social card.
+- D114 · Commands are the only way in: bare `/rollcage` hub, bare core names (`/continue`, `/status`, `/plan`, `/doctor`, `/later`), `/rollcage:<name>` always.
+- D115 · `/later <text>` (or `later:`) is caught by the hook, never reaches the model, saved to `.rollcage/later.md`, settled at step end; `later N` chip.
+- D116 · `/continue` rebuilds only from disk and works anywhere; at a step boundary it asks for `/clear` first; `/clear` alone resumes only if S0.2 proves it clean.
+- D117 · Clean up before the step report: tidy pass, stray files, processes, spike and mockup leftovers; `cleanup` gate; one `Cleanup:` line.
+- D118 · `Done when:` ends at the commit; push or publish go on `After commit:`; `[x]` and logs are written before the commit block; the next opener confirms.
+- D119 · Command-driven: state changes only through commands and UI events; `/step` starts a step; approval only by ExitPlanMode, dialog answers or `/approve`.
+- D120 · Learning by context: at step reports and retros Claude proposes profile lines from the record, with evidence; nothing applies without approval.
+- D121 · Spikes and steps are subagent briefs; independent spikes run in parallel, each agent owns `spikes/<id>/`; only the main session edits the record.
+- D122 · Planning opens with problem and solution; on a new project the name comes next, before architecture, checked against existing projects.
+- D123 · Rework ratio = earlier steps' source + test lines deleted or rewritten ÷ lines added (spikes, generated, `Removes:` excluded), in every report.

@@ -67,7 +67,7 @@ only `FINDING.md` afterwards.
 - Status (2026-12-11): built and verified (16 tests green, 2 todo for install/uninstall; typecheck clean; planted
   brand string and a stale README each seen failing). Pushed public by the owner (2026-12-11).
 
-### S0.1b — Rule-drift fixes (owner, 2026-12-11)  `[ ]`
+### S0.1b — Rule-drift fixes (owner, 2026-12-11)  `[x]`
 - Goal: rules the owner set stop drifting between sessions. Cause found 2026-12-11: only the memory index loads,
   its line named the topic ("always a commit block") instead of the rule, the rule sat deep in one long memory
   file, and `/continue` recalls only the index
@@ -86,6 +86,11 @@ only `FINDING.md` afterwards.
   commit rule; each index line states a rule; no memory file holds more than one
   topic; the staged skill opens the item's memory files; P48 recorded
 - After commit: the owner copies the staged `/continue` skill into `.claude/skills/continue/`
+- Status (2026-12-11): built and verified. docs/DECISIONS.md holds 123 one-line rules; its test (7 cases, parser
+  limited to DESIGN §2 because the §6.1 audit table reuses `D1`/`D2`) was seen failing on the stub and on a
+  planted missing D57. CLAUDE.md carries the commit rule and points to the index; memory split into 19 one-rule
+  files with rule-stating index lines; staged `/continue` opens the item's memory files whole; P48 + D47 note.
+  23 tests green, typecheck clean, brand scan clean.
 
 ### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
@@ -282,3 +287,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
   with an owner checklist (S0 spike wave is the reference run), problem → solution → name opens every interview,
   rework ratio measures planning. Claude's wishlist: step card + usage left (S2), decision index (S0.1b), brief
   contract (S5). Step breakdown (D104) will be estimated with lanes against the 5-week baseline. P49–P51.
+- 2026-12-11 — S0.1b built: decision index docs/DECISIONS.md (one current rule per D-number, test fails on a
+  missing or unmarked reversed one), commit-block rule in CLAUDE.md, memory split into one-rule files whose index
+  lines state the rule, staged `/continue` opens the item's memory files, P48 (a summary states the rule, not the
+  topic) and a D47 note (the profile loads whole).
