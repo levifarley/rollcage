@@ -31,9 +31,7 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   pinned per machine, extension run boundary, enforcement tags, key table, two-phase providers, manifest), D97
   (feedback before starting); DESIGN §3.2, §8.2, §8.2.1; ADR 0018
 - [x] Minimum Claude Code version + `doctor` checklist (2026-12-11): D98–D100, DESIGN §3.6
-- [ ] README outline + demo script (leads with D80: good engineering for any skill level, then streamlining). Also:
-  the design log's many changes show that planning is cheap and rewrites are expensive (P33), and after `/clear`
-  "continue" is enough because SessionStart re-injects where you are (D32)
+- [x] README outline + demo script (2026-12-11): D101–D103, DESIGN §12.1, docs/DEMO.md; D97 amended
 - [ ] Postmortem template (D49): sections and length
 - [ ] Statusline/banner mockup sign-off, hero SVG and the new glyph (D69; listed in DESIGN §15, missing here, D84)
 
@@ -45,7 +43,9 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 - Goal: a clean public repo that already enforces the rename rule (D35)
 - Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist);
   footprint-test scaffold with a fixture HOME (shell rc, git config, user statusLine) for D36
-- Touches: brand.json, package.json, tsconfig, vitest config, README.md, LICENSE, .gitignore, test/brand/**
+- Touches: brand.json, package.json, tsconfig, vitest config, README.md (coming-soon cut of §12.1: sections 1,
+  2, 7, 10, rendered with the brand; the "before code" decision count frozen here, D102), LICENSE, .gitignore,
+  test/brand/**
 - Done when: `npm test` green, brand-leak test seen failing on a planted string; the human pushes the repo public
 
 ### S0.2 — Hook fixture capture  `[ ]`
@@ -137,8 +137,9 @@ battery, skip + D48 notice), small-model wording pass on skills and messages, ti
 Events, extensions, mod → stage → promote, `rollcage.lock`, an example extension and a test-provider stub.
 
 ## S7 — Launch v0.1.0  `[ ]`
-README (hero SVG, demo GIF, 30-second install), docs (ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING,
-RENAME, CHANGELOG), CI matrix, marketplace release.
+README per §12.1 (hero SVG, generated stats D102, demo GIF recorded per docs/DEMO.md, 30-second install), docs
+(ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING, RENAME, CHANGELOG), CI matrix, marketplace release.
+Release checklist: re-record the demo if the message form, the statusline or the install commands changed (D103).
 
 ## Risks
 - Pro weekly cap slows the pace → human-side tasks move forward; budget features dogfooded early
@@ -194,3 +195,6 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - 2026-12-11 — Minimum Claude Code version + `doctor` checklist (D98–D100, DESIGN §3.6): minimum = oldest
   fixture-tested version, inactive and loud below it; newer versions verified live, then recorded; read-only
   `doctor` with 17 checks in 4 groups, quiet when clean. S0.2 also proves how a hook learns the version. P35.
+- 2026-12-11 — README outline + demo script (D101–D103, §12.1, docs/DEMO.md): short landing page with details in
+  docs/, generated "planning pays" stats, a real trimmed one-feature demo. D97 amended (owner): the opener asks
+  about changes or considerations before or after the task. P36.

@@ -3,6 +3,19 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — README outline + demo script (D101–D103)
+- Settled in two rounds, all on the recommended option. The README is a short landing page with the details in
+  `docs/` (D101, outline in DESIGN §12.1). The owner noted that this itself shows good document organization.
+- Proof that planning pays (P33) is a generated stats block counted from the decision log (D102). Tradeoff: a small
+  render step and a tier 0 freshness check, in exchange for numbers that never go stale.
+- Demo (D103, `docs/DEMO.md`): one feature start to end, a real session trimmed and sped up, cuts marked.
+  Tradeoff: every re-record costs a real session, but the demo can't oversell.
+- Assumed, not asked: a Python demo project; the block comes from an on-screen "skip the test" request; the
+  amended/reversed keyword rule; the README template mechanism (left to S0.1).
+- D97 amended (owner): the opener now asks "are there any other changes or considerations to handle before or
+  after this task?" in plan and build sessions.
+- → practice candidate: P36.
+
 ## 2026-12-11 — Minimum Claude Code version + `doctor` checklist (D98–D100)
 - `doctor` was named in nine places but had no checklist, and there was no version policy. Settled in three
   rounds: every answer on the recommended option except "no report/JSON mode in v0.1".

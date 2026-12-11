@@ -151,10 +151,13 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D94 | **Config schema v1** (§3.2): the key table in §3.2, every key with type, default, allowed layers and weaker direction. New `gates.<id>: off \| warn \| ask \| deny` sets one gate's severity regardless of the profile; floors stay locked, weakening goes through promote and stays listed in `/rollcage:status` and every sprint report. A change after v1 bumps `version` and needs a migration note (D64) | ✅ |
 | D95 | **`TestProvider` v1** (§8.2.1, details D8): five optional ops (detect, map, generate, discriminate, report). An op that needs a test run works in two phases: it returns `run = {argv, cwd, timeoutMs, env?}`, Claude runs it in the sandbox, and the op is called again with `phase: "result"` and the observed output. Files a provider creates go through the normal gates | ✅ |
 | D96 | **Extension manifest v1** (§8.2): fields `name, version, apiVersion, description, exec, events, contributes, tests, prodSafe`. Extension gates use profile severities only, never floors (ADR 0012). Fixed timeouts: 500 ms on tool-path hooks, 5 s at step end, Stop and background events; on timeout or error enforcement gates fail safe, advisory ones fail open, the chip turns amber. An extension with `exec` needs `tests`, run by Claude in the sandbox at promote, and they must pass; a markdown-only extension needs the tier-0 lint (D77). An unknown `apiVersion` disables the extension with a notice | ✅ |
-| D97 | **Feedback before starting** (§7, owner request): every interview and every step opens with one fixed question, "Before we start: anything on your mind?", so tangents come out before the user is committed to a session. Lives in the `plan` and `step` skills | ✅ |
+| D97 | **Changes or considerations before starting** (§7, owner request, amended 2026-12-11): every interview and every step opens with one fixed question, "Before we start: are there any other changes or considerations to handle before or after this task?" (Nothing / Before: handled first / After: noted for the step end), so tangents come out before the user is committed to a session. Lives in the `plan` and `step` skills | ✅ |
 | D98 | **Minimum Claude Code version** (§3.6): the oldest version with recorded hook fixtures (S0.2), shipped in `compat.json`; a unit test fails when it differs from the oldest fixture folder. Raised only with a CHANGELOG entry and a minor bump. Below the minimum Rollcage is **inactive and loud**: gates don't run, every SessionStart prints a red `inactive · version` line and the statusline shows a red chip | ✅ |
 | D99 | **Verifying newer versions** (§3.6, owner note): on a version newer than any fixture set, Rollcage runs normally, validates every hook input against the fixture schema and shows `checking · version: verifying Claude Code X`. Once the core events have validated cleanly, the version is recorded as verified on this machine and the note goes away. A mismatch → `failed · version`, enforcement gates fail safe, advisory ones fail open | ✅ |
 | D100 | **`doctor`** (§3.6): four check groups (runtime, session safety, config integrity, display + state). Quick checks at SessionStart, all checks on `/rollcage:doctor`. **Quiet when clean**: only findings that need action are shown unasked (D48 channel, once). Output: findings first in D42 form, then one "N ok" line per group; `--all` lists every check. Read-only: each finding names the command or human step that fixes it. No report or JSON mode in v0.1 | ✅ |
+| D101 | **README outline** (§12.1): a short landing page of about 150 lines, details in `docs/`; itself an example of the document structure Rollcage asks of projects (owner). Ten sections, developers first, the process story near the end (D30). Rendered from a template that writes the brand in (D35). *Assumed, not asked:* the template (mechanism decided in S0.1); ~150 lines is a target, not a gate | ✅ |
+| D102 | **Proof that planning pays** (§12.1, P33): the README's "Built with itself" section has a generated stats block ("N decisions, M amended or reversed, all before the first line of code") counted from this decision log, plus links to DESIGN, NOTES, PRACTICES and the ADRs. A tier 0 check fails when the README is stale. *Assumed, not asked:* "amended or reversed" = a row containing `amended`, `amends`, `reverses` or `reversed`; the "before code" count is frozen at S0.1 | ✅ |
+| D103 | **Demo** (§12.1, `docs/DEMO.md`): one feature start to end in ~60–90 s, a real session recorded with asciinema, waits cut, sped up ≤ 4×, rendered to a GIF, captioned "real session, sped up, cuts marked" with the Claude Code and Rollcage versions. Re-recorded when the message form, statusline or install commands change. *Assumed, not asked:* a tiny Python fixture project; the block comes from the user asking on screen to skip the test, never a hidden nudge | ✅ |
 
 ## 3. Architecture
 
@@ -577,7 +580,8 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    most 3 design questions.
 3. **Feedback** (D52, D90): through the round's last question, "Feedback or side notes?"; after the last round it
    is asked with the closing summary. **Before the first round** (and before every step, D97) one fixed question:
-   "Before we start: anything on your mind?", so tangents come out before the user is committed to a session.
+   "Before we start: are there any other changes or considerations to handle before or after this task?"
+   (handled first, or noted for the step end), so tangents come out before the user is committed to a session.
 4. **Answer the user's questions in plain language** inside the plan.
 5. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
    conflicts with earlier decisions are surfaced, not silently resolved. Assumptions Claude made are marked
@@ -859,6 +863,31 @@ One system across statusline, banner, output style, README and social card.
 - One-line gradient banner at session start; `rollcage` output style for consistent report blocks; optional
   spinner verbs via setup, **only when the user has none** (D36).
 
+### 12.1 README and demo (D101–D103)
+The README is a short landing page (~150 lines); details live in `docs/`. Sections in order:
+
+| # | Section | Content | Source |
+|---|---|---|---|
+| 1 | Header | hero SVG, one-line tagline, "A plugin for Claude Code · unofficial, not affiliated with Anthropic", badges (CI, release, license); rendered from brand.json | D35, ADR 0015 |
+| 2 | Why | two goals in ≤ 5 lines: good engineering for any skill level, then a streamlined process | D80 |
+| 3 | Demo | GIF + caption (versions, "real session, sped up, cuts marked"), link to docs/DEMO.md | D103 |
+| 4 | Install in 30 seconds | marketplace add → plugin install → `/rollcage:setup`; requirements: Claude Code ≥ `compat.json` minimum, Node ≥ 20, sandbox recommended; one line + link for managed environments | ADR 0001, D98, ADR 0009 |
+| 5 | How a step works | interview → approve → test-first steps → report → `/clear` → "continue" ("after `/clear`, 'continue' is enough: Rollcage re-injects where you are"); human-only commands in one line | §4, D32, D19 |
+| 6 | What it enforces | table of ~8 headline gates (approval, red-first, test-integrity, secrets, sandbox, plan-checkbox, budget, deps) with what each does; profiles coach / guided / strict and floors in one line each; one example block message in D42 form | §4, D9, D41, D42 |
+| 7 | Honest limits | guardrails for a cooperating agent, not a security boundary; token overhead (§10.1, measured from S0.7); depends on Claude Code's hook schema (D98, D99); managed environments need an admin; first-class stacks Node/TS, Python, PHP, others generic | §1, §10.1, D20 |
+| 8 | Built with itself | generated stats block (D102); dogfooding from S2 (D29); "the way we worked together became part of the design" (D46); links to DESIGN, NOTES, PRACTICES, ADRs | P33, D102 |
+| 9 | Customize and extend | `/rollcage:customize`, config, extensions, test providers → docs/CONFIG.md, docs/EXTENDING.md | §8 |
+| 10 | Docs, contributing, license | index of docs/ (ARCHITECTURE, CONFIG, EXTENDING, SECURITY, CONTRIBUTING, RENAME, CHANGELOG), license, non-affiliation repeated | S7 |
+
+S0.1's "coming soon" README uses sections 1, 2, 7 and 10 only.
+
+**Stats block (D102).** The README render counts the §2 decision log ("N decisions, M amended or reversed, all
+before the first line of code"); the "before code" number is frozen at S0.1, later counts are shown as such. A
+tier 0 check fails when the committed README differs from a fresh render.
+
+**Demo (D103).** One feature from start to end, recorded for real and trimmed. Setup, storyboard and cutting rules
+are in `docs/DEMO.md`, the runbook used every time the demo is re-recorded.
+
 ## 13. Edge-case register
 Each item gets a design answer and a test before its sprint closes.
 Non-git projects · git-denied environments · monorepos with several stacks · no test framework yet (init
@@ -942,7 +971,7 @@ Test-first with vitest:
    recursion guard, `hide`
 8. **launcher** tests (D39): channel resolution, checksum failure → fallback `stable` → `release`, rollback
 9. **Self-tests from markdown, no install** (D77): tier 0 markdown lint on every change (free; includes section,
-   D- and P-number references resolving); tier 1
+   D- and P-number references resolving, and the README rendered and current, D101, D102); tier 1
    plain-English scenarios in `test/scenarios/*.md`, run with `claude -p --plugin-dir .` on a temp fixture copy,
    asserting on hook decisions, N runs each, transcripts kept. Overnight on the local backend (D71); once on Claude
    before each release, started by the human.
@@ -972,5 +1001,5 @@ Dogfooding from Sprint 2.
   §3.2)
 - ~~Extension manifest v1 + `TestProvider` signatures~~ settled 2026-12-11 (D92, D95, D96, §8.2, ADR 0018)
 - Statusline/banner mockup sign-off, hero SVG and the new glyph (D69)
-- README outline + demo recording script
+- ~~README outline + demo recording script~~ settled 2026-12-11 (D101–D103, §12.1, docs/DEMO.md)
 - Postmortem template (D49): exact sections and length
