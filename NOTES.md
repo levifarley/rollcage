@@ -3,6 +3,27 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Command-first, later notes, /continue anywhere, cleanup standard (D114–D117)
+- Command-first (D114): bare `/rollcage` is a hub (setup when there's no project, status + menu in one), five core
+  commands have bare names, typed phrases keep working with a one-time hint. Safety detection (planning intent,
+  D89 approvals) still reads free text, so command-first never makes a gate easier to miss.
+- Later notes (D115): `/later` or `later:` is blocked by the UserPromptSubmit hook and saved, so a note never steers
+  a run; D87 ideas share the same list. The idea chip D87 removed comes back as `later N`, because now it shows
+  something saved, not something parked.
+- `/continue` anywhere (D116): the owner asked for `/continue` to clear too. A docs check found no documented way
+  for a plugin, skill or hook to run `/clear`, set the Tab suggestion or prefill the input. A keybinding could run
+  `/continue` in one key, but the owner chose "clean or nothing": `/clear` alone resumes only if S0.2 shows the
+  SessionStart `initialUserMessage` starts a turn; otherwise `/clear` then `/continue`. No keybinding, no feature ask.
+- Cleanup (D117, owner opener note): tidy pass, stray files, processes and resources, spikes and mockups, with a
+  checklist in the step skill and a `cleanup` gate for what a script can see (ADR 0012 amended, no floor).
+- Tradeoff: bare names can collide with other plugins; accepted, `doctor` warns and the namespaced form always works.
+- Mistake: options were offered (keybinding ladder, Tab suggestion) before checking whether each was clean; the
+  owner rejected the half-measures. Checking the platform facts first (a docs agent) made rounds 2–3 concrete.
+- Assumed, not asked: the D-numbers, `later.md`, a one-time hint per project, `cleanup` severities copied from D60,
+  `keep: <reason>`, spikes/mockups deleted only after the finding is recorded, no new ADR, README row 5 → `/continue`.
+- Pre-S0 is complete. Next: S0.1.
+- → practice candidate: P44, P45.
+
 ## 2026-12-11 — Visual identity: no glyph, branded prompts, hero (D109–D113)
 - The glyph was settled in three steps. First came single glyphs (◈ ⬢ ▣ …). Then the owner asked for a `#` cage
   that morphs per state, like Claude Code's processing animation. After seeing the `#` families, the owner proposed

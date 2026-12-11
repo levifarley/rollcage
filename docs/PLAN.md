@@ -10,7 +10,7 @@
 > Markers change as work happens: `[~]` when a step starts, `[x]` when it is verified (D51). The project ends
 > with a human-approved postmortem after the last sprint (D49).
 
-## Pre-S0 — finish the design interview  `[~]`
+## Pre-S0 — finish the design interview  `[x]`
 Settle the open questions in DESIGN.md §15 in design-interview rounds, then break S0 into final steps.
 - [x] Round 1–7 (2026-12-09): D1–D35 decided
 - [x] Follow-up (2026-12-09): D36–D40 decided
@@ -35,9 +35,9 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Postmortem + retro template, /continue, opener (2026-12-11): D106–D108, DESIGN §4.4
 - [x] Statusline/banner sign-off, hero, tagline (2026-12-11): D109–D113 (no glyph, `[rollcage]` tag is the mark;
   branded prompts; test-summary chip; banner; hero B + social card)
-- [ ] Owner side notes (2026-12-11): command-first standard (`/rollcage` entry, slash commands over typed
-  phrases); non-blocking "later" notes during long runs (like `/btw`, saved for the step end); `/clear` that resumes
-  by itself (SessionStart `clear` source runs the `/continue` recap)
+- [x] Owner side notes (2026-12-11): D114–D117 (command-first with a `/rollcage` hub and bare core names; `/later`
+  notes saved for the step end; `/continue` works anywhere, `/clear` alone resumes only if S0.2 proves it clean;
+  clean up before moving on, with a `cleanup` gate)
 
 ## S0 — Spikes + public skeleton  `[ ]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -62,7 +62,9 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   `defaultMode` (D88 live check); how pasted content appears in the UserPromptSubmit `prompt` (D89); how a hook learns the Claude Code
   version (input field, env or other), needed by D98/D99; whether a plugin skill can be typed as `/continue`
   without its namespace, and the EnterPlanMode consent prompt when Claude calls it from a skill or after hook
-  context (D106)
+  context (D106); the bare `/rollcage` hub and the other bare core names (D114); whether UserPromptSubmit fires for
+  a message queued mid-run, and whether a `/later` slash command can be blocked with no model turn (D115); whether
+  a SessionStart output (`initialUserMessage`) exists and starts a turn after `/clear` (D116)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -221,3 +223,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
   tag is the only mark, with the state in its colour and words and a shimmer if S0.4 allows; everything Rollcage
   prompts starts with the tag; test chip shows pass/fail counts; banner; README hero B, tagline "Build it right,
   whoever you are.", social card. Next: the owner's three side notes (new Pre-S0 item). P42–P43.
+- 2026-12-11 — Owner side notes settled (D114–D117): command-first (`/rollcage` hub, bare `/continue` `/status`
+  `/plan` `/doctor` `/later`, typed phrases still work), later notes in one list with D87 ideas, `/continue` from
+  any state (auto-resume after `/clear` only if S0.2 proves it clean), cleanup standard + `cleanup` gate (ADR 0012
+  amended). S0.2 extended. Pre-S0 complete; next: S0.1. P44–P45.

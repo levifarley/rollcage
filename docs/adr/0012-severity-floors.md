@@ -1,6 +1,6 @@
 # ADR 0012: Severity floors for high-cost gates
 
-- Status: Accepted (D41; with D42–D45 from the same walkthrough; amended by D49, D51, D57, D59, D64–D66, D78, D81)
+- Status: Accepted (D41; with D42–D45 from the same walkthrough; amended by D49, D51, D57, D59, D64–D66, D78, D81, D117: the `cleanup` gate at step end, warn / ask / deny, no floor)
 - Date: 2026-12-10
 - Refines: ADR 0007 (strict by default) and D9 (profiles), D12 (Windows opt-out), D32 (context hygiene), D40 (one session per project)
 
