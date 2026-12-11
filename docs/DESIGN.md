@@ -1,13 +1,13 @@
-# ClaudeMod — Design
+# Rollcage — Design
 
 > Status: **approved design, pre-implementation** (planning session 2026-12-09).
 > This file is the source of truth for *intent and architecture*. `docs/PLAN.md` is the source of truth for
 > *execution*. Architecture-level decisions also have an ADR in `docs/adr/`.
 > Open questions still to settle before Sprint 0 are listed at the end.
 
-## 1. What ClaudeMod is
+## 1. What Rollcage is
 
-ClaudeMod is a markdown-first extension for [Claude Code](https://code.claude.com) that **enforces** good
+Rollcage is a markdown-first extension for [Claude Code](https://code.claude.com) that **enforces** good
 engineering practice on any stack, in any language, in any project:
 
 - an approval gate (nothing is built without a human-approved plan)
@@ -21,6 +21,13 @@ engineering practice on any stack, in any language, in any project:
 It is distributed as a Claude Code plugin from this GitHub repo. It is **unofficial and not affiliated with
 Anthropic**.
 
+### Why it exists (D80)
+**Main goal: good engineering for developers of any skill level.** Rollcage makes the tool and the developer work
+together: a more cooperative process, better code integrity, and tests that are worth having because they prove
+something. That is a win for the developer, the people who use the code and the people who maintain it next.
+**Second goal: a streamlined process** from idea to plan to verified step, with less to remember and less rework.
+The README leads with both, in that order.
+
 ### Core principle
 
 **Markdown advises, hooks enforce, scripts verify.**
@@ -31,13 +38,13 @@ Anthropic**.
 | Enforce | hook gates that return allow / ask / deny with a reason and a next step | deterministic; Claude can't talk its way past them |
 | Verify | sandboxed commands Claude runs (tests, revert checks), observed by hooks | "it should work" is not a result |
 
-ClaudeMod is **guardrails for a cooperating agent, not a security boundary.** Real containment comes from
+Rollcage is **guardrails for a cooperating agent, not a security boundary.** Real containment comes from
 Claude Code's sandbox and OS permissions. The README says this plainly.
 
 ### Why hooks and markdown, not an MCP server
 
 An MCP server gives the model new tools and data. It cannot block or force anything, every tool definition costs
-context tokens in every session, and it needs a running server. ClaudeMod's job (gates, state, approvals) is what
+context tokens in every session, and it needs a running server. Rollcage's job (gates, state, approvals) is what
 **hooks** do, and its guidance is what **skills and rules** do. MCP fits companion tools that *provide* capabilities,
 for example a test-generation tool exposing "map this codebase" or "generate tests for X". A plugin can bundle such
 a server later.
@@ -49,62 +56,62 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | # | Decision | Status |
 |---|---|---|
 | D1 | Engine in **TypeScript**, bundled into one committed zero-dependency JS file; Node ≥ 20; tests with vitest | ✅ |
-| D2 | Git policy setting `git: human-only \| read-only \| agent`. ClaudeMod never depends on Claude running git. Parallel lanes use Claude Code's worktree isolation; a human runs `/claudemod:integrate` | ✅ |
+| D2 | Git policy setting `git: human-only \| read-only \| agent`. Rollcage never depends on Claude running git. Parallel lanes use Claude Code's worktree isolation; a human runs `/rollcage:integrate` | ✅ |
 | D3 | Main surface is the **terminal** (statusline, banner). Editor/ACP surfaces get the in-chat identity (output style) | ✅ |
 | D4 | **Managed environments** (where `allowManagedHooksOnly` is set) are supported: the admin force-enables the plugin in managed `enabledPlugins` (exempt from that setting per the docs) and sets a managed `statusLine` | ✅ |
 | D5 | Distribution: Claude Code **plugin**, with this repo as its own **marketplace** | proposed |
 | D6 | **No MCP server** in v1 | proposed |
 | D7 | Defaults are **Pro-plan friendly**: 1 write lane + read-only helpers, per-step budgets, checkpoint stop at ~85% of the 5-hour window | ✅ |
 | D8 | Generic **TestProvider** interface: detect / map / generate / discriminate / report (all optional) so test-generation tools can plug in | ✅ |
-| D9 | **Strict by default** (profiles: `coach` warn, `guided` ask, `strict` deny). Every block = why + exact next step + how a human overrides. `/claudemod:why` explains the last decision. Some gates have a severity floor (D41) | ✅ |
+| D9 | **Strict by default** (profiles: `coach` warn, `guided` ask, `strict` deny). Every block = why + exact next step + how a human overrides. `/rollcage:why` explains the last decision. Some gates have a severity floor (D41) | ✅ |
 | D10 | Approval from the human only: ExitPlanMode acceptance, the approval word, conversational approval (D27) or question-dialog answers (D34). Recorded with a plan hash; scope changes invalidate it | ✅ |
 | D11 | License **MIT**, SPDX headers on source files | ✅ |
 | D12 | Native Windows supported; no sandbox there, so the sandbox floor (D41) needs the explicit human opt-out (available on any platform without a working sandbox, D41); amber "no sandbox" chip; docs recommend WSL2 | ✅ |
-| D13 | Templates: public `NOTES.md` (decisions, lessons, changelog) + optional private, gitignored `.claudemod/journal.md` (talking points, numbers, blog ideas) | ✅ |
+| D13 | Templates: public `NOTES.md` (decisions, lessons, changelog) + optional private, gitignored `.rollcage/journal.md` (talking points, numbers, blog ideas) | ✅ |
 | D14 | Build pace ~20 h/week on a Pro plan; plan around the weekly cap; dogfood budget features from Sprint 2 | ✅ |
-| D15 | Name `claudemod` (display "ClaudeMod"); original asterisk artwork, never Anthropic's; "unofficial" notice; brand guidance checked in Sprint 0 | ✅ |
-| D16 | ClaudeMod's rules start from the author's public "AI-assisted coding system instructions" (v1.1) and are maintained separately from it | ✅ |
-| D17 | Integrations for specific tools live in **those tools' repos** (e.g. `integrations/claudemod`); ClaudeMod only knows the generic interfaces | ✅ |
+| D15 | Name `rollcage` (display "Rollcage"); "unofficial" notice; original artwork, never Anthropic's. *Amended by D69:* no Anthropic mark in the name, and no glyph that resembles one (the asterisk is dropped) | ✅ |
+| D16 | Rollcage's rules start from the author's public "AI-assisted coding system instructions" (v1.1) and are maintained separately from it | ✅ |
+| D17 | Integrations for specific tools live in **those tools' repos** (e.g. `integrations/rollcage`); Rollcage only knows the generic interfaces | ✅ |
 | D18 | **Markdown-first, one engine**: the only code is one bundled engine file (hooks + statusline). No npm package, no MCP, no CLI, no network. Without Node → *advisory mode* (markdown still loads; the first message says enforcement is off and why) | ✅ |
 | D19 | Human-only actions are **slash commands** with model invocation disabled, confirmed by the UserPromptSubmit hook. No terminal CLI | ✅ |
 | D20 | First-class stack adapters: **Node/TS, Python, PHP**. Every other language uses the generic adapter (test-file heuristics + a test command asked once + exit code). TDD enforced everywhere unless opted out | ✅ |
 | D21 | Public GitHub repo early (Sprint 0); no package-registry name claim | ✅ |
 | D22 | Statusline shows model + effort and branch/lane (read from files, never by running git); the wordmark anchors one visual system | ✅ |
-| D23 | Core rules injected at SessionStart (initialized projects only); details in skills; `/claudemod:init --materialize` copies rules into `.claude/rules/` | ✅ |
+| D23 | Core rules injected at SessionStart (initialized projects only); details in skills; `/rollcage:init --materialize` copies rules into `.claude/rules/` | ✅ |
 | D24 | **Adoption mode** for existing projects (§6) | ✅ |
 | D25 | Overrides apply **once** by default; `--step` / `--project` optional; a reason is required; every override appears in the sprint report | ✅ |
 | D26 | `git: agent` → Claude commits after the human approves the step (never pushes). `human-only` → ready-to-paste commit block | ✅ |
 | D27 | Approval word default `APPROVED` (also `GO`, `BUILD`; configurable): counts as the first word or alone on a line, uppercase, never inside pasted content. **Conversational approval** uses two keys (§5.3) | ✅ |
-| D28 | `/claudemod:setup` asks experience level and explanation style. Plain-English notes for every test are always on | ✅ |
-| D29 | ClaudeMod is developed **dogfooding** itself from Sprint 2 (its own gates enforce its own rules on this repo) | ✅ |
+| D28 | `/rollcage:setup` asks experience level and explanation style. Plain-English notes for every test are always on | ✅ |
+| D29 | Rollcage is developed **dogfooding** itself from Sprint 2 (its own gates enforce its own rules on this repo) | ✅ |
 | D30 | README: developers first, reviewers/employers impressed; honest about limits | ✅ |
-| D31 | The **design interview** (§7) is ClaudeMod's standard planning flow: `/claudemod:plan` | ✅ |
-| D32 | **Context hygiene**: ClaudeMod tells the user when to `/clear` (after plan approval, at step/sprint ends, when context > ~60%); state lives on disk, and SessionStart re-injects "where we are". `/clear` at step end is **enforced in every profile**: the next step can't start until it has run (D41) | ✅ |
+| D31 | The **design interview** (§7) is Rollcage's standard planning flow: `/rollcage:plan` | ✅ |
+| D32 | **Context hygiene**: Rollcage tells the user when to `/clear` (after plan approval, at step/sprint ends, when context > ~60%); state lives on disk, and SessionStart re-injects "where we are". `/clear` at step end is **enforced in every profile**: the next step can't start until it has run (D41) | ✅ |
 | D33 | **Auto mode** is the expected building mode. Gates run in every mode; deny beats auto-approval; planning still requires plan mode | ✅ |
 | D34 | Answers given in Claude Code's question dialogs count as human input for approvals | ✅ |
 | D35 | **Rename-ready**: the name lives only in `brand.json`; generated everywhere else; a test fails on stray brand strings; `legacyNames` migration; `docs/RENAME.md` runbook | ✅ |
-| D36 | **Respect user customizations** (§3.5): ClaudeMod writes only the Claude Code settings keys it needs, `~/.claude/claudemod/` and `.claudemod/`. It never touches shell rc files, `PS1`/`PROMPT_COMMAND`, terminal config, git config, env exports, `LS_COLORS`, fonts or `theme`. Existing values (statusLine, spinnerVerbs, outputStyle, sandbox) are merged or composed, never overwritten without an opt-in; every write shows a diff and keeps a backup; uninstall restores byte for byte | ✅ |
-| D37 | **Statusline composition**: an existing user or managed statusLine is composed with ClaudeMod's, not replaced (§3.5). Branch chip on by default; `statusline.hide: ["branch"]` (or any chip id) hides it, e.g. when the shell prompt already shows git | ✅ |
-| D38 | **Plan mode for planning, reminded and enforced.** *Remind:* UserPromptSubmit spots planning intent (`/claudemod:plan`, "let's plan / design …", a change to a recorded decision, phase `planning`, or a request to start a PLAN.md item whose work is planning, such as an interview or design item: "start <item>" counts) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work; the plan skill calls EnterPlanMode first. *Enforce* by profile (coach warn / guided ask / strict deny, D9): outside plan mode, writes during `planning`, edits to `docs/DESIGN.md`, `docs/PLAN.md` or `docs/adr/` that aren't part of the approved step, and Bash commands that write those files. The plan file is always writable | ✅ |
-| D39 | **Live dev loop** (§8.4): ClaudeMod can be developed in one window while another project uses it. Updates reach the using window through **one-step human-promoted channels** (`release` / `stable` / `dev`), never auto-live, because Claude must not change another Claude's guardrails unreviewed. The window developing ClaudeMod runs last-known-good (`stable`), so a broken dev build can't lock out its own fix | ✅ |
-| D40 | **One sandboxed session per project.** ClaudeMod recommends starting Claude in the project's own folder, sandboxed to it, one window per project. At SessionStart the sandbox gate also checks that the working directory is the project root and that extra directories (`/add-dir`, `--add-dir`) don't reach into another project, and says how to open a separate session there instead. Both are part of the sandbox **severity floor** (D41): no step starts in any profile until resolved or overridden once (D25). `/add-dir` to a folder that isn't a project only gets a notice. Pairs with D39: windows share only human-promoted channel builds | ✅ |
-| D41 | **Severity floors** (ADR 0012): some gates deny in every profile, whatever coach/guided/strict says: `secrets`, `self-protect`, `sandbox` (no sandbox, cwd ≠ project root, `/add-dir` into another project), `budget` at 100% and `context` at step end. `test-integrity` is at least *ask*. Floor bypasses are narrow: secrets once per match; self-protect never (only `/claudemod:customize` + promote); budget by a human-approved new budget; no sandbox by an **explicit human opt-out** on any platform (no reason needed, risks shown and confirmed, recorded, amber chip stays, listed in every sprint report) | ✅ |
-| D42 | **Message form**: every ClaudeMod message starts with the brand tag `[claudemod]` (generated from `brand.json`, D35) and one verb: **blocked** / **needs your OK** / **warning** / **notice**, plus **done** / **failed** for background results (D48). A block is three lines: `<verb> · <gate>: <what>`, `→ Next: <exact step>`, `→ Override (human): …` (floor gates: `→ Human route: …`). Styled for the human in the §12 system: gradient tag, dim brackets, verb colour (blocked red, needs your OK violet, warning amber, notice grey), bold gate id, blue arrows, green commands, same fallback ladder. Claude always receives the plain text, never escape codes. `/claudemod:why` gives the long form, adapted to the D28 experience level. No emoji | ✅ |
+| D36 | **Respect user customizations** (§3.5): Rollcage writes only the Claude Code settings keys it needs, `~/.claude/rollcage/` and `.rollcage/`. It never touches shell rc files, `PS1`/`PROMPT_COMMAND`, terminal config, git config, env exports, `LS_COLORS`, fonts or `theme`. Existing values (statusLine, spinnerVerbs, outputStyle, sandbox) are merged or composed, never overwritten without an opt-in; every write shows a diff and keeps a backup; uninstall restores byte for byte | ✅ |
+| D37 | **Statusline composition**: an existing user or managed statusLine is composed with Rollcage's, not replaced (§3.5). Branch chip on by default; `statusline.hide: ["branch"]` (or any chip id) hides it, e.g. when the shell prompt already shows git | ✅ |
+| D38 | **Plan mode for planning, reminded and enforced.** *Remind:* UserPromptSubmit spots planning intent (`/rollcage:plan`, "let's plan / design …", a change to a recorded decision, phase `planning`, or a request to start a PLAN.md item whose work is planning, such as an interview or design item: "start <item>" counts) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work; the plan skill calls EnterPlanMode first. *Enforce* by profile (coach warn / guided ask / strict deny, D9): outside plan mode, writes during `planning`, edits to `docs/DESIGN.md`, `docs/PLAN.md` or `docs/adr/` that aren't part of the approved step, and Bash commands that write those files. The plan file is always writable | ✅ |
+| D39 | **Live dev loop** (§8.4): Rollcage can be developed in one window while another project uses it. Updates reach the using window through **one-step human-promoted channels** (`release` / `stable` / `dev`), never auto-live, because Claude must not change another Claude's guardrails unreviewed. The window developing Rollcage runs last-known-good (`stable`), so a broken dev build can't lock out its own fix | ✅ |
+| D40 | **One sandboxed session per project.** Rollcage recommends starting Claude in the project's own folder, sandboxed to it, one window per project. At SessionStart the sandbox gate also checks that the working directory is the project root and that extra directories (`/add-dir`, `--add-dir`) don't reach into another project, and says how to open a separate session there instead. Both are part of the sandbox **severity floor** (D41): no step starts in any profile until resolved or overridden once (D25). `/add-dir` to a folder that isn't a project only gets a notice. Pairs with D39: windows share only human-promoted channel builds | ✅ |
+| D41 | **Severity floors** (ADR 0012): some gates deny in every profile, whatever coach/guided/strict says: `secrets`, `self-protect`, `sandbox` (no sandbox, cwd ≠ project root, `/add-dir` into another project), `budget` at 100% and `context` at step end. `test-integrity` is at least *ask*. Floor bypasses are narrow: secrets once per match; self-protect never (only `/rollcage:customize` + promote); budget by a human-approved new budget; no sandbox by an **explicit human opt-out** on any platform (no reason needed, risks shown and confirmed, recorded, amber chip stays, listed in every sprint report) | ✅ |
+| D42 | **Message form**: every Rollcage message starts with the brand tag `[rollcage]` (generated from `brand.json`, D35) and one verb: **blocked** / **needs your OK** / **warning** / **notice**, plus **done** / **failed** for background results (D48). A block is three lines: `<verb> · <gate>: <what>`, `→ Next: <exact step>`, `→ Override (human): …` (floor gates: `→ Human route: …`). Styled for the human in the §12 system: gradient tag, dim brackets, verb colour (blocked red, needs your OK violet, warning amber, notice grey), bold gate id, blue arrows, green commands, same fallback ladder. Claude always receives the plain text, never escape codes. `/rollcage:why` gives the long form, adapted to the D28 experience level. No emoji | ✅ |
 | D43 | **Red means the right failure**: the observed failing run for `tdd-red-first` must fail on an assertion, or on a missing new symbol. Syntax errors, import errors of existing modules and setup crashes don't count | ✅ |
 | D44 | **File classes** (source / test / exempt) come from each stack adapter's default patterns, overridden by config globs (`files.source`, `files.test`, `files.exempt`). Files nothing matches count as **source** | ✅ |
-| D45 | `/claudemod:mod` renamed **`/claudemod:customize`** (clearer; "update" would read as updating the plugin version) | ✅ |
-| D46 | **Building ClaudeMod feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone | ✅ |
-| D47 | **ClaudeMod adapts to each user the same way** (§11.2): it notices signals (repeated corrections, the same override again and again, free-text answers that change a recommendation, "I prefer …"), keeps them as candidates with evidence, and proposes them at the retro. Only human-approved candidates take effect, as a personal profile or project rules. Adaptation never weakens enforcement (that stays `/claudemod:customize` + promote, D41) and every learned preference is visible and reversible. Mechanics in §15 | proposed |
-| D48 | **Background results** (§4.1): anything ClaudeMod runs or watches that finishes in the background is shown where the user already looks: a live statusline chip first; without one, a one-shot line at the next prompt or tool call (then cleared); always kept in `/claudemod:status` and the step report. Adds two verbs to D42, **done** (green) and **failed** (red), for background results only. Failures and warnings always show; successes are batched; each result shows once. Failures also reach Claude as plain text | ✅ |
-| D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/claudemod:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/claudemod:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
-| D50 | **Usage by source** (§10, §10.1): the ledger tags tokens by source: `work`, and ClaudeMod's own overhead as `rules`, `hook-context`, `skills`, `gate-rework`, `reports`. `/claudemod:usage`, every retro and the postmortem show the overhead as tokens and % of total, cached vs uncached. Documented fields only, attribution approximate, local only (no telemetry) | ✅ |
+| D45 | `/rollcage:mod` renamed **`/rollcage:customize`** (clearer; "update" would read as updating the plugin version) | ✅ |
+| D46 | **Building Rollcage feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone | ✅ |
+| D47 | **Rollcage adapts to each user the same way** (§11.2): it notices signals (repeated corrections, the same override again and again, free-text answers that change a recommendation, "I prefer …"), keeps them as candidates with evidence, and proposes them at the retro. Only human-approved candidates take effect, as a personal profile or project rules. Adaptation never weakens enforcement (that stays `/rollcage:customize` + promote, D41) and every learned preference is visible and reversible. Mechanics in §15 | proposed |
+| D48 | **Background results** (§4.1): anything Rollcage runs or watches that finishes in the background is shown where the user already looks: a live statusline chip first; without one, a one-shot line at the next prompt or tool call (then cleared); always kept in `/rollcage:status` and the step report. Adds two verbs to D42, **done** (green) and **failed** (red), for background results only. Failures and warnings always show; successes are batched; each result shows once. Failures also reach Claude as plain text | ✅ |
+| D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/rollcage:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/rollcage:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
+| D50 | **Usage by source** (§10, §10.1): the ledger tags tokens by source: `work`, and Rollcage's own overhead as `rules`, `hook-context`, `skills`, `gate-rework`, `reports`. `/rollcage:usage`, every retro and the postmortem show the overhead as tokens and % of total, cached vs uncached. Documented fields only, attribution approximate, local only (no telemetry) | ✅ |
 | D51 | **PLAN.md checkboxes kept live, enforced on every project** (§4): entering a step sets its marker to `[~]`; the step can't be reported done, and the next step can't start, until its marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine checks that PLAN.md and the step state agree (PLAN.md parser, S3). **Floor** (ADR 0012); bypass: one human override with a reason. The NOTES.md part of the `docs` gate keeps the D9 ladder | ✅ |
-| D52 | **Feedback pause between interview rounds** (§7): after each round of questions, `/claudemod:plan` asks in plain text "Any feedback before the next round?" and waits. Feedback is recorded like an answer; conflicts are surfaced | ✅ |
+| D52 | **Feedback pause between interview rounds** (§7): after each round of questions, `/rollcage:plan` asks in plain text "Any feedback before the next round?" and waits. Feedback is recorded like an answer; conflicts are surfaced | ✅ |
 | D53 | **Time estimates on every plan, never dates** (§3.4, §10): every step has `Estimate: N h`; every sprint header shows the sum. Actual active time is always recorded (session timestamps, idle gaps > 15 min removed) and shown against the estimate in step reports, retros and the postmortem. **Overrun alerts are opt-in** (`time.alerts: true`, default off): notice at 100%, ask at 150% (re-estimate, split or carry on). Time never blocks on its own | ✅ |
 | D54 | **Planning first** (§7): all planning happens before development. A plan can't be approved while open questions remain. No interview rounds during development: a non-blocking question is parked in the step report and settled at the sprint retro; a blocking one marks the step `[!]` and stops. The first interview round asks what the user already knows they'll want later | ✅ |
 | D55 | **Adoption audit checklist** (§6.1–6.2): fixed checklist; risk rubric for critical untested code, confirmed by the human; static test map + existing coverage; critical first, then checklist order; audit cost estimated, then asked; adopt-as-is keeps criticals visible; closed items re-checked at the Sprint 0 retro | ✅ |
-| D56 | **Plan status colours** (§3.4, §12): PLAN.md keeps the text markers `[ ] [~] [x] [!]`. Wherever ClaudeMod shows plan status (statusline, `/claudemod:status`, step and sprint reports), it colours them: **green** `[x]` done · **yellow** `[~]` in progress, or needs attention (waiting on a human OK; over its estimate only when `time.alerts` is on) · **red** `[!]` blocked, or critical (e.g. open adoption criticals) · **grey** `[ ]` not started. Uses the §12 fallback ladder: with no colour, the plain marker | ✅ |
-| D57 | **Standards-impact check on customization** (§8.3, ADR 0014): every staged `/claudemod:customize` change is compared with the core standards (gate severities, exemptions, file classes, enforcement config keys, extensions that change gate decisions, removed core rules). A change that weakens a **floor is refused**. Any other weakening is listed and must be **confirmed by name with a reason** (`/claudemod:promote --accept <gate> "reason"` or the question dialog); the plain promote doesn't cover it. **Bulk accept** (one umbrella reason for many weakenings) exists but isn't recommended. Accepted weakenings show in `/claudemod:status` and every sprint report until reverted | ✅ |
+| D56 | **Plan status colours** (§3.4, §12): PLAN.md keeps the text markers `[ ] [~] [x] [!]`. Wherever Rollcage shows plan status (statusline, `/rollcage:status`, step and sprint reports), it colours them: **green** `[x]` done · **yellow** `[~]` in progress, or needs attention (waiting on a human OK; over its estimate only when `time.alerts` is on) · **red** `[!]` blocked, or critical (e.g. open adoption criticals) · **grey** `[ ]` not started. Uses the §12 fallback ladder: with no colour, the plain marker | ✅ |
+| D57 | **Standards-impact check on customization** (§8.3, ADR 0014): every staged `/rollcage:customize` change is compared with the core standards (gate severities, exemptions, file classes, enforcement config keys, extensions that change gate decisions, removed core rules). A change that weakens a **floor is refused**. Any other weakening is listed and must be **confirmed by name with a reason** (`/rollcage:promote --accept <gate> "reason"` or the question dialog); the plain promote doesn't cover it. **Bulk accept** (one umbrella reason for many weakenings) exists but isn't recommended. Accepted weakenings show in `/rollcage:status` and every sprint report until reverted | ✅ |
 | D58 | **Static checks** (§4): `static-checks` gate at step end. Needs a clean lint + typecheck run (adapter commands, run by Claude in the sandbox, ADR 0004) seen after the last edit. Only new problems count, against a recorded baseline. No tools found → notice suggesting a step to add them. Ladder | ✅ |
 | D59 | **New dependencies** (§4): `deps` gate, **ask floor**. A package not listed in the step's `Deps:` field needs the human's OK, shown with name, version, licence (from the lockfile), dev or runtime, and Claude's one-line reason | ✅ |
 | D60 | **Debug leftovers** (§4): `debug-leftovers` gate at step end, on lines added in this step only, using adapter patterns (console.log, print, debugger, var_dump, dd, breakpoint(), TODO/FIXME…). Allowed: `debug.allow` globs or patterns, an inline `keep: <reason>` comment, or a TODO also recorded in NOTES.md or the plan. Ladder | ✅ |
@@ -113,14 +120,26 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D63 | **Review lenses** (§4.2): core lenses always, triggered lenses by what the step touches; each step's `Lenses:` line says how each is covered. The read-only reviewer checks the diff at step end; on Pro it runs only when a lens is triggered or the diff is over half the step-size limit, otherwise Claude self-reviews against a checklist (`review.mode: auto \| always \| self`). Findings block `[x]` until fixed or accepted with a reason. Ladder | ✅ |
 | D64 | **Breaking changes** (§4): `breaking` gate, **ask floor**. The adapter compares the public surface of changed files with the snapshot (exports, signatures, CLI flags, routes, config keys, file formats; plus the `files.public` glob, the generic adapter's only source). A break not declared in `Breaking:` needs an OK; any break needs a CHANGELOG entry with a migration note before `[x]` | ✅ |
 | D65 | **Data safety** (§4): `data-safety` gate. Destructive data commands (DROP/TRUNCATE, DELETE without WHERE, rm of data dirs, db reset/drop scripts) are an **ask floor**. A command or test config aimed at a host or URL in `data.production` is a **deny floor** (one-time override per command). A migration needs a down/rollback, or an "irreversible because …" note plus a backup step in the plan. Tests use fixtures or a throwaway database | ✅ |
-| D66 | **Production hosts: incident mode only** (§4.3, ADR 0013): `prod-host` **floor**. Prod is detected from local signals only (D18): certain = `production.hosts` hostname match, admin marker file, managed-settings flag; uncertain = `*_ENV=production` → asked once per machine, answer remembered. On a prod host there's no planning or building; only the human-only `/claudemod:incident "reason"` starts work: read-only by default, every state-changing write or command asks (even in auto mode), everything logged to `.claudemod/incidents/<date>.md`. Fixes go back as `fix` steps on a dev machine. Red `PROD` chip all session | ✅ |
-| D67 | **The interview is expected and worth it** (§7): setup gives a one-screen tour of the workflow and why planning comes first; every `/claudemod:plan` opens with a preview (rounds, questions, minutes, tokens, what it will ask about) and shows "Round n of ~N". Depth is suggested from the work's size (quick / standard / thorough) and can be changed. Every round offers "use the recommended answers for the rest" (recorded as defaults, reviewed at the first retro). Questions the repo, config or profile already answers are skipped and shown as "assumed: …". The interview ends with a summary: decisions, risks caught early, assumptions to watch; retros and the postmortem compare outcomes with it. A full interview runs only for a new project, a multi-step feature, a change to a recorded decision or adoption; a small change gets a one-step plan with stated assumptions and approval; ClaudeMod says which case it chose and why | ✅ |
-| D68 | **Idea parking** (§7): `/claudemod:park "idea"` at any time, and ClaudeMod offers to park a message that's off-topic for the active step. One-line confirmation, the step carries on. Ideas go to `.claudemod/ideas.md` with a count chip in the statusline; every retro reviews them: plan, keep or drop. Nothing is lost and nothing derails a step | ✅ |
+| D66 | **Production hosts: incident mode only** (§4.3, ADR 0013): `prod-host` **floor**. Prod is detected from local signals only (D18): certain = `production.hosts` hostname match, admin marker file, managed-settings flag; uncertain = `*_ENV=production` → asked once per machine, answer remembered. On a prod host there's no planning or building; only the human-only `/rollcage:incident "reason"` starts work: read-only by default, every state-changing write or command asks (even in auto mode), everything logged to `.rollcage/incidents/<date>.md`. Fixes go back as `fix` steps on a dev machine. Red `PROD` chip all session | ✅ |
+| D67 | **The interview is expected and worth it** (§7): setup gives a one-screen tour of the workflow and why planning comes first; every `/rollcage:plan` opens with a preview (rounds, questions, minutes, tokens, what it will ask about) and shows "Round n of ~N". Depth is suggested from the work's size (quick / standard / thorough) and can be changed. Every round offers "use the recommended answers for the rest" (recorded as defaults, reviewed at the first retro). Questions the repo, config or profile already answers are skipped and shown as "assumed: …". The interview ends with a summary: decisions, risks caught early, assumptions to watch; retros and the postmortem compare outcomes with it. A full interview runs only for a new project, a multi-step feature, a change to a recorded decision or adoption; a small change gets a one-step plan with stated assumptions and approval; Rollcage says which case it chose and why | ✅ |
+| D68 | **Idea parking** (§7): `/rollcage:park "idea"` at any time, and Rollcage offers to park a message that's off-topic for the active step. One-line confirmation, the step carries on. Ideas go to `.rollcage/ideas.md` with a count chip in the statusline; every retro reviews them: plan, keep or drop. Nothing is lost and nothing derails a step | ✅ |
+| D69 | **Name: Rollcage** (ADR 0015): `rollcage`, `/rollcage:*`, `.rollcage/`, `[rollcage]`. The earlier name used Anthropic's mark, which their trademark guidelines and Agent SDK branding rules don't allow. Checked against existing Claude Code plugins before choosing (P17). Not published on npm. Glyph chosen with the hero SVG (§12) | ✅ |
+| D70 | **Local-model lanes in v0.1** (§9.1, ADR 0016): a lane is always a Claude Code session (`claude -p` in a worktree) with a configurable model endpoint, `lanes.backends`: `claude` (default) or `local` (an Anthropic-compatible endpoint). Every hook and gate still applies; a model running outside Claude Code is never used. Only steps tagged `Kind: routine` may go to a local backend; results wait for the human `/rollcage:integrate` (D2). Skills and messages work for small models; nothing assumes a Claude model; the ledger records the backend (local = no tokens billed, time only) | ✅ |
+| D71 | **Overnight queue** (§9.1): runs approved `routine` steps and self-test scenarios on a local backend only, never a Claude one. Never conflicts with the machine's other nightly jobs: an `overnight.window`; defer, then skip, while a listed lock file or process is present (`overnight.deferWhile`, checked only, never runs a command) or on battery. A skipped or failed run shows once at the next session (D48). Scheduling is the user's own (a timer they install); setup prints an example | ✅ |
+| D72 | **Blast radius** (§4): `blast-radius` gate. Editing code that is used from outside the step's `Touches:` → warn / ask / deny by profile, naming the dependents. Whatever the profile, the dependents' tests run before the step can be `[x]`. Dependents come from the stack adapter's import graph, a regex import scan in the generic adapter, and the full suite as the last resort | ✅ |
+| D73 | **Reuse without knock-on effects** (§4): DRY applies to the same knowledge only; code that looks alike but changes for different reasons stays separate (rules + review lens). Shared code (used from two or more areas) needs contract tests; a change that alters them counts as a breaking change (D64) | ✅ |
+| D74 | **Ports and adapters** (§4): I/O (database, network, files, clock, third-party APIs) sits behind interfaces in declared adapter folders (`architecture.adapters`); the core never imports an adapter. `architecture` gate checks imports once the folders are declared (setup and the adoption audit propose them from the stack); advice only until then. Severity by profile | ✅ |
+| D75 | **Comments: why, not what** (§4, §4.2): `comments` gate on lines added in the step flags restating the code, AI narration ("Here we…", "Now updated to…"), changelog comments and commented-out code (adapter patterns, profile severity, `keep: <reason>` exempts). The `readability` core lens asks for missing "why" comments on non-obvious code. Expected: public API docs, non-obvious decisions, workarounds with a link, units and invariants | ✅ |
+| D76 | **Code standards** (§4): `code-standards` gate on new code, profile severity, adapter patterns plus the review lens: **error handling** (no swallowed errors, validate input and fail loudly at boundaries) · **deterministic tests** (no sleeps, no real network, fake clock, seeded randomness) · **config and secrets** (config from env or files, no secrets or personal data in logs, no unexplained magic numbers) · **hygiene and layout** (no dead code, the stack's one formatter, files placed per the layout declared in ARCHITECTURE.md → notice otherwise) | ✅ |
+| D77 | **Testing Rollcage without installing it** (§14): tier 0, free markdown lint on every change (frontmatter, links, brand leak, every rule in core.md maps to a gate or test); tier 1, plain-English scenario files `test/scenarios/*.md` (given / when / then) run with `claude -p --plugin-dir .` on a temp copy of a fixture project, asserting on hook decisions (not the model's prose), N runs each, transcripts kept for spot-checks. Full set overnight on the local backend (D71); once on Claude before each release, started by the human | ✅ |
+| D78 | **No tests on prod** (§4.3, ADR 0012/0013 amended): on a production host, test commands are denied in every profile, incident mode included. Extensions load there only if their manifest says `prodSafe: true` (default false), so test tools such as jackstand never run on prod | ✅ |
+| D79 | **Test tiers during a step** (§4): while working, Claude runs the critical tests (`tests.critical`) plus the tests of the touched and dependent areas (adapter maps area → tests); the full suite runs before a step can be `[x]` | ✅ |
+| D80 | **Positioning** (§1): main goal, good engineering for developers of any skill level (cooperative tool and process, code integrity, tests worth having); second goal, a streamlined process. README leads with both | ✅ |
 
 ## 3. Architecture
 
 ```
-claudemod/                     (plugin repo = marketplace)
+rollcage/                     (plugin repo = marketplace)
 ├─ brand.json                  the only place the name, glyph and colours live (D35)
 ├─ .claude-plugin/             plugin.json, marketplace.json (generated from brand.json)
 ├─ hooks/hooks.json            every hook event → a tiny stable launcher → the channel's engine.js (§8.4)
@@ -130,7 +149,7 @@ claudemod/                     (plugin repo = marketplace)
 ├─ skills/                     setup, init, plan, sprint, step, report, postmortem, usage, why, doctor, customize,
 │                              park, promote*, integrate*, override*, approve*, incident*   (* human-only)
 ├─ agents/                     explorer, test-runner, reviewer, plan-critic, builder
-├─ output-styles/claudemod.md
+├─ output-styles/rollcage.md
 ├─ rules/                      core.md (always on, ~1.5k tokens) + modules
 ├─ adapters/                   stack adapter definitions (JSON + markdown)
 ├─ templates/                  PLAN.md, NOTES.md, journal.md, ARCHITECTURE.md, ADR, CHANGELOG
@@ -139,27 +158,29 @@ claudemod/                     (plugin repo = marketplace)
 
 ### 3.1 Engine and hook dispatcher
 - One entry point for every hook event: parse stdin JSON → load layered config → **stay dormant unless the
-  project is initialized** (a `.claudemod/` folder exists), so sessions in other folders are untouched → run the
+  project is initialized** (a `.rollcage/` folder exists), so sessions in other folders are untouched → run the
   gates subscribed to the event → merge decisions (deny > ask > allow) → write hook JSON.
-- **Fail-safe, never silent.** Every error is caught. Enforcement gates deny with "ClaudeMod error — run
-  /claudemod:doctor"; advisory gates fail open. The statusline turns amber ("degraded").
+- **Fail-safe, never silent.** Every error is caught. Enforcement gates deny with "Rollcage error — run
+  /rollcage:doctor"; advisory gates fail open. The statusline turns amber ("degraded").
 - **Latency budget:** < 80 ms p95 per hook. No network, work proportional to changed files only.
 - **Hooks never run project code.** Hooks run outside the sandbox, so every test or build run goes through
   Claude's sandboxed Bash tool (or the test-runner subagent). Hooks only observe results.
-- `${CLAUDE_PLUGIN_ROOT}` changes on plugin updates; persistent data lives in the project's `.claudemod/` and
+- `${CLAUDE_PLUGIN_ROOT}` changes on plugin updates; persistent data lives in the project's `.rollcage/` and
   in `${CLAUDE_PLUGIN_DATA}`.
 
 ### 3.2 Configuration
 JSON files with a published JSON Schema (editor autocompletion), layered lowest to highest:
-plugin defaults → user (`~/.claude/claudemod/config.json`) → project (`.claudemod/config.json`, committed) →
-local (`.claudemod/config.local.json`, gitignored).
+plugin defaults → user (`~/.claude/rollcage/config.json`) → project (`.rollcage/config.json`, committed) →
+local (`.rollcage/config.local.json`, gitignored).
 Keys that weaken enforcement can only change through the human promote flow (§8.3), which runs the standards-impact
 check (D57). Engineering-standard keys (D58–D66), all enforcement keys: `checks.lint`, `checks.typecheck`,
 `debug.allow`, `stepSize.{maxHours,maxTouches,maxLines}` (4, 8, 400), `review.mode`, `files.public`,
-`data.production`, `production.{hosts,markerFile}`.
+`data.production`, `production.{hosts,markerFile}`. D70–D79 add `lanes.backends` (`claude` or `local` with an
+endpoint), `overnight.{window,deferWhile,skipOnBattery}`, `architecture.adapters`, `tests.critical`, and the
+extension manifest's `prodSafe`. Enforcement keys among them: `architecture.adapters`, `tests.critical`.
 
 ### 3.3 State
-`.claudemod/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
+`.rollcage/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
 append-only `events.jsonl` and `usage.jsonl`, and `snapshots/` (pre-edit copies of changed files, used for diffs
 and revert checks without git). Atomic writes (temp file + rename), a lockfile with stale-lock recovery, and
 state keyed per worktree for parallel lanes. State files carry a schema version (§8.4: builds of different ages
@@ -191,21 +212,21 @@ On screen the markers are coloured: green done, yellow in progress or needs atte
 grey not started (D56). The file itself stays plain text.
 
 ### 3.5 Coexisting with user customizations (D36, D37)
-- **Write footprint.** ClaudeMod writes only the Claude Code settings keys it needs (with the rules below),
-  `~/.claude/claudemod/` and the project's `.claudemod/`. It never writes shell rc files, `PS1`/`PROMPT_COMMAND`,
+- **Write footprint.** Rollcage writes only the Claude Code settings keys it needs (with the rules below),
+  `~/.claude/rollcage/` and the project's `.rollcage/`. It never writes shell rc files, `PS1`/`PROMPT_COMMAND`,
   terminal or font config, git config, environment exports, `LS_COLORS` or `theme`. Every settings write shows a
   diff and keeps a backup, and uninstall undoes it byte for byte.
 - **Statusline composition.** If a statusLine already exists, setup doesn't replace it. It records it, and
-  ClaudeMod's statusline *composes* it:
+  Rollcage's statusline *composes* it:
   - only a **user or managed** statusLine is composed, never a project-scoped one: a project command is project
-    code, which ClaudeMod never runs (ADR 0004). A project-scoped statusLine is left alone and `doctor` reports it;
+    code, which Rollcage never runs (ADR 0004). A project-scoped statusLine is left alone and `doctor` reports it;
   - Claude Code's statusline stdin JSON is passed through unchanged; the user's output is printed **verbatim**
-    (colours, line count) and ClaudeMod's chips follow it; when the line is too narrow, ClaudeMod's chips drop
+    (colours, line count) and Rollcage's chips follow it; when the line is too narrow, Rollcage's chips drop
     first;
   - the user command gets a timeout (~300 ms): on timeout its last cached output is shown dimmed; on error its
     line is dropped and `doctor` warns;
-  - a recursion guard (an environment marker) stops a user statusline that itself calls ClaudeMod from looping;
-  - in managed environments the administrator sets the composed command (D4); ClaudeMod never edits managed
+  - a recursion guard (an environment marker) stops a user statusline that itself calls Rollcage from looping;
+  - in managed environments the administrator sets the composed command (D4); Rollcage never edits managed
     settings;
   - uninstall puts the original statusLine back.
 - **Other settings** (spinnerVerbs, outputStyle) are set only when empty; otherwise setup shows what it would add
@@ -220,19 +241,19 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 
 | Gate | When | Severity | Behaviour |
 |---|---|---|---|
-| plan-mode | user prompt with planning intent; Edit/Write/Bash while `planning` or on design docs | warn / ask / deny | *remind:* planning intent (`/claudemod:plan`, "let's plan / design …", changing a recorded decision, phase `planning`, starting a PLAN.md planning item) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work. *Enforce* outside plan mode: writes during `planning`, edits to DESIGN.md / PLAN.md / `docs/adr/` that aren't part of the approved step, and Bash commands that write them. The plan file is always writable (D38) |
+| plan-mode | user prompt with planning intent; Edit/Write/Bash while `planning` or on design docs | warn / ask / deny | *remind:* planning intent (`/rollcage:plan`, "let's plan / design …", changing a recorded decision, phase `planning`, starting a PLAN.md planning item) while `permission_mode` ≠ `plan` → "this is planning: switch to plan mode (Shift+Tab)" before any work. *Enforce* outside plan mode: writes during `planning`, edits to DESIGN.md / PLAN.md / `docs/adr/` that aren't part of the approved step, and Bash commands that write them. The plan file is always writable (D38) |
 | approval | user prompt, question answers, ExitPlanMode | records only | records human approval with the plan hash and covered steps (§5.3) |
 | scope | Edit/Write | warn / ask / deny | file outside the active step's `Touches:`. Next step: Claude proposes a one-line `Touches:` amendment with a reason and the human approves it (any §5.3 route) → plan hash updated. A one-time override also works |
 | tdd-red-first | Edit/Write on source | warn / ask / deny | needs a new/changed test in this step **and** an observed failing run before production edits. Red = assertion failure or missing new symbol (D43). File classes from adapter defaults + config globs, unknown = source (D44). Exempt: refactor steps (green before and after), docs/config/generated files, `spike` steps, characterization steps (§6), human override |
 | test-integrity | Edit on tests | **ask** / ask / deny | removing assertions, adding skip/only/xfail, deleting tests, loosening snapshots → needs the human (coach asks too, D41) |
 | discrimination | step completion | warn / ask / deny | basic provider: **revert check** (new tests run against the pre-change source in a sandboxed scratch copy and must fail) + test-smell lint. **Per-test verdict:** each new test that passes on the old code is named; the step can't be `[x]` until each is fixed or accepted by the human with a reason. Pluggable providers: mutation tools per stack, external test tools |
 | anti-loop | after tool runs | warn / ask / deny | same failure 3× → stop, mark `[!]`, report what was tried. "Same" = same test id or command + normalized error signature (paths, line numbers, timings stripped); a different error resets the count |
-| sandbox | session start, entering a step | **floor** | no enabled sandbox → refuse to start building; `/claudemod:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Bypass: explicit human opt-out, any platform (D41). Also (D40): working directory isn't the project root (the folder holding `.claudemod/`), or `/add-dir` / `--add-dir` reaches into another project (a folder with its own `.claudemod/`, `.git` or `CLAUDE.md`) → no step starts until resolved or overridden once, with how to open a separate session there. `/add-dir` to a non-project folder → notice |
-| secrets | Write/Edit | **floor** | high-confidence secret patterns → deny. Bypass: `/claudemod:override secrets "reason"` covers one match in one file, once (no `--step` / `--project`); fixture allowlists go through `/claudemod:customize` + promote |
+| sandbox | session start, entering a step | **floor** | no enabled sandbox → refuse to start building; `/rollcage:init` offers settings (merge only, diff shown, never overwrites an existing sandbox config). Bypass: explicit human opt-out, any platform (D41). Also (D40): working directory isn't the project root (the folder holding `.rollcage/`), or `/add-dir` / `--add-dir` reaches into another project (a folder with its own `.rollcage/`, `.git` or `CLAUDE.md`) → no step starts until resolved or overridden once, with how to open a separate session there. `/add-dir` to a non-project folder → notice |
+| secrets | Write/Edit | **floor** | high-confidence secret patterns → deny. Bypass: `/rollcage:override secrets "reason"` covers one match in one file, once (no `--step` / `--project`); fixture allowlists go through `/rollcage:customize` + promote |
 | budget | spawning agents, Stop | warn 80% · **floor** 100% | step/sprint token budget: warning at 80%, hard stop at 100% in every profile; continuing needs a human-approved new budget (same flow as a scope amendment). Every profile: at ~85% of the 5-hour window Claude checkpoints (state, status log) and stops cleanly (D7). Fan-out cap |
 | plan-checkbox | step start, step end | **floor** | D51: entering a step sets its PLAN.md marker to `[~]`; the step can't be reported done and the next step can't start until the marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine compares PLAN.md with the step state. Bypass: one human override with a reason |
 | docs | step end | warn / ask / deny | PLAN.md status/progress log + NOTES.md entry before `[x]` |
-| postmortem | project complete, new sprint after the last one | **floor** | D49: after the last sprint's retro, the project can't be marked complete and no sprint can start until `/claudemod:postmortem` has written the postmortem and the human has approved it. No bypass |
+| postmortem | project complete, new sprint after the last one | **floor** | D49: after the last sprint's retro, the project can't be marked complete and no sprint can start until `/rollcage:postmortem` has written the postmortem and the human has approved it. No bypass |
 | report | step end | warn / ask / deny | report shape: built / tests + plain-English notes / how to try it / files / decisions / commit block. Missing parts → the Stop hook sends Claude back once to finish it; blocks `[x]` |
 | context | step end, high context | **floor** at step end | the next step can't start until `/clear` (D32). Mid-step "high context" prompt stays advisory |
 | time | step active, step end | **off by default** | D53, opt-in with `time.alerts: true`: notice when active time passes the estimate; at 150% needs your OK to re-estimate, split or carry on. Actual vs estimate always appears in the step report |
@@ -244,23 +265,27 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | review | step end | warn / ask / deny | D63, §4.2: reviewer or self-review against the step's lenses; findings fixed or accepted with a reason before `[x]` |
 | breaking | step end | **ask** / ask / deny | D64: public-surface change not declared in `Breaking:` → needs your OK; any break needs a CHANGELOG entry with a migration note |
 | data-safety | Bash, Edit/Write on migrations and test config | **ask** / ask / deny · **floor** for prod | D65: destructive data commands ask in every profile; a target in `data.production` is denied (one-time override per command); migrations need a rollback or an "irreversible because" note + backup step |
-| prod-host | session start | **floor** | D66, §4.3: on a production host no step starts; only `/claudemod:incident "reason"` (human-only). No other bypass |
-| self-protect | Edit/Write/Bash | **floor** | live ClaudeMod config/extensions/plugin files → deny. No override; human route: stage with `/claudemod:customize`, then `/claudemod:promote` |
+| prod-host | session start, Bash, extension load | **floor** | D66, §4.3: on a production host no step starts; only `/rollcage:incident "reason"` (human-only). No other bypass. D78: test commands denied there even in incident mode; extensions without `prodSafe: true` don't load |
+| blast-radius | Edit/Write on source, step end | warn / ask / deny | D72: code used from outside the step's `Touches:` → names the dependents; their tests always run before `[x]` |
+| architecture | Edit/Write on source | warn / ask / deny | D74: once `architecture.adapters` is declared, an I/O or third-party import outside the adapter folders, or the core importing an adapter → flagged. Undeclared → advice only |
+| comments | step end | warn / ask / deny | D75: on lines added this step: restating code, AI narration, changelog comments, commented-out code. `keep: <reason>` exempts |
+| code-standards | step end | warn / ask / deny | D76: swallowed errors, nondeterministic tests (sleeps, real network, real clock, unseeded random), hard-coded config or secrets in logs, dead code, unformatted files, files outside the declared layout (notice) |
+| self-protect | Edit/Write/Bash | **floor** | live Rollcage config/extensions/plugin files → deny. No override; human route: stage with `/rollcage:customize`, then `/rollcage:promote` |
 
 **Severities** (D9, D41): `warn / ask / deny` = coach / guided / strict. A **floor** denies in every profile; its
 bypass is narrower than a normal override (see each row). Floors exist where a mistake is costly or the gate guards
 the guardrails themselves (ADR 0012). An **ask floor** asks in every profile (coach asks too) and denies in strict:
 `test-integrity`, `deps`, `breaking`, destructive `data-safety`.
 
-**Messages** (D42): every message starts with `[claudemod]` and one verb. A block, as the human sees it (styled per
+**Messages** (D42): every message starts with `[rollcage]` and one verb. A block, as the human sees it (styled per
 §12; Claude gets the same text plain):
 ```
-[claudemod] blocked · scope: src/x.ts is outside S2.3 Touches
+[rollcage] blocked · scope: src/x.ts is outside S2.3 Touches
   → Next: Claude proposes a Touches amendment for you to approve
-  → Override (human): /claudemod:override scope "reason"
-[claudemod] needs your OK · test-integrity: removes 2 assertions in parse.test.ts
-[claudemod] warning · tdd-red-first: no failing test seen yet for S2.3
-[claudemod] notice · /add-dir docs/shared is not a project, allowed
+  → Override (human): /rollcage:override scope "reason"
+[rollcage] needs your OK · test-integrity: removes 2 assertions in parse.test.ts
+[rollcage] warning · tdd-red-first: no failing test seen yet for S2.3
+[rollcage] notice · /add-dir docs/shared is not a project, allowed
 ```
 Whether each hook output channel shows ANSI colour is checked in S0.2/S0.4; a channel that strips it shows the
 plain form.
@@ -268,28 +293,33 @@ plain form.
 ### 4.1 Background results (D48)
 Covers background test runs and revert checks, parallel lanes and subagents finishing, budget thresholds, a
 channel build switch or fallback, `doctor` findings and an approval window expiring. Each result is appended to
-`.claudemod/state/notices.jsonl` with a `shown` flag. Delivery, first that works:
+`.rollcage/state/notices.jsonl` with a `shown` flag. Delivery, first that works:
 1. **Statusline chip**, live: `✓ lane-2 done` (green), `✕ revert check: 2 tests` (red), amber for warnings. It
    stays until the user has had one prompt to see it, then clears.
-2. **One-shot line** at the next prompt or tool call, when there is no ClaudeMod statusline (managed environment
+2. **One-shot line** at the next prompt or tool call, when there is no Rollcage statusline (managed environment
    without one, editor surfaces, chip hidden); marked shown and never repeated:
    ```
-   [claudemod] failed · revert check: parse_empty, parse_crlf pass on the old code
-     → Next: /claudemod:why discrimination
-   [claudemod] done · lane-2 finished S2.4 (3 files, tests green)
+   [rollcage] failed · revert check: parse_empty, parse_crlf pass on the old code
+     → Next: /rollcage:why discrimination
+   [rollcage] done · lane-2 finished S2.4 (3 files, tests green)
    ```
-3. **Never lost:** `/claudemod:status` and the step report list every result, shown or not.
+3. **Never lost:** `/rollcage:status` and the step report list every result, shown or not.
 
 Quiet by default: failures and warnings always show; several successes collapse to
-`[claudemod] done · 3 background results → /claudemod:status`. Failures also go to Claude as plain text so it
+`[rollcage] done · 3 background results → /rollcage:status`. Failures also go to Claude as plain text so it
 reacts instead of carrying on; successes only when they matter to the current step. Whether the statusline can
 refresh on a background event, or only on the next message, is spike S0.4.
 
 Every gate has an id, events, a severity per profile, a *why* and a *what to do next* message, tests and docs.
 
+**Test tiers** (D79): during a step Claude runs `tests.critical` plus the tests of the touched and dependent areas
+(D72); the full suite runs before `[x]`, so a faster loop never means a missed regression at the end.
+
 ### 4.2 Review lenses (D63)
 - **Core**, always: correctness and edge cases · security (input, authz, secrets, injection) · error handling · test
-  quality (discriminating, plain-English notes) · simplicity (no dead code, no speculative abstraction).
+  quality (discriminating, plain-English notes) · simplicity (no dead code, no speculative abstraction) ·
+  readability (D75: names, layout, "why" comments where the code isn't obvious) · reuse (D73: shared only for the
+  same knowledge; dependents covered).
 - **Triggered** by `Touches:` and diff signals: performance (I/O or queries in loops, hot paths) · concurrency (async,
   locks, shared state) · data (migrations, schemas, deletes → D65) · API compatibility (public surface → D64) ·
   accessibility (UI files) · i18n (user-facing strings).
@@ -301,21 +331,23 @@ Every gate has an id, events, a severity per profile, a *why* and a *what to do 
 ### 4.3 Production hosts: incident mode (D66, ADR 0013)
 - **Detection**, local only (no network, D18). Certain: hostname in `production.hosts`, the admin marker file
   (`production.markerFile`), a managed-settings flag. Uncertain: `NODE_ENV`/`APP_ENV`/`RAILS_ENV`/`ENV` =
-  `production` → ClaudeMod asks once whether this machine is production and remembers the answer per machine.
-- **On a prod host** no planning or building step can start (floor). `/claudemod:incident "reason"` (human-only)
+  `production` → Rollcage asks once whether this machine is production and remembers the answer per machine.
+- **On a prod host** no planning or building step can start (floor). `/rollcage:incident "reason"` (human-only)
   opens an incident session: read-only by default; every write or command that changes state asks, even in auto
   mode; red `PROD` chip all session.
-- **Incident note** `.claudemod/incidents/<date>.md`: reason, timeline, commands run, what changed, follow-up
+- **Incident note** `.rollcage/incidents/<date>.md`: reason, timeline, commands run, what changed, follow-up
   `fix` steps. A fix found there goes back into the normal workflow on a dev machine with a regression test (D62).
+- **No tests on prod** (D78): test commands are denied on a prod host in every profile, incident mode included.
+  Extensions load there only with `prodSafe: true` in their manifest (default false).
 
 ## 5. Human control
 
 ### 5.1 Human-only commands
-`/claudemod:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), and the setup choices that weaken enforcement.
+`/rollcage:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), and the setup choices that weaken enforcement.
 They are skills with model invocation disabled, and the UserPromptSubmit hook confirms they came from the user.
 
 ### 5.2 Overrides
-`/claudemod:override <gate> "<reason>"` covers the next blocked action. `--step` covers the current step,
+`/rollcage:override <gate> "<reason>"` covers the next blocked action. `--step` covers the current step,
 `--project` changes config (through promote). Every override is logged and listed in the sprint report.
 
 ### 5.3 Approvals (D10, D27, D34)
@@ -331,7 +363,7 @@ Approval can only come from things the model cannot produce:
 An approval stores the plan hash and the covered steps. Changing a step's `Touches:` or scope needs a new approval.
 
 ## 6. Adoption mode (existing projects)
-Running `/claudemod:init` in a project that already has code:
+Running `/rollcage:init` in a project that already has code:
 1. **Stops feature work**: phase `adopting`, only plan/report files are writable.
 2. **Estimates, then asks** (D55): files are counted first (Glob only, no explorer cost); the human sees a token
    estimate and the cap (default 150k, `adoption.auditBudget`) and approves. Repos larger than the cap allows are
@@ -358,8 +390,8 @@ secrets and sandbox floors apply regardless.
 | A1 | Sandbox enabled, session at project root | same check as the sandbox gate | no sandbox |
 | A2 | Secrets in the working tree | secrets-gate patterns | any match |
 | A3 | Secrets in git history | Claude can't run git (D2): ADOPTION.md gives the human a scanner command; the result is recorded, "not checked" until then | any finding |
-| A4 | `.gitignore` covers env files, build output, `.claudemod/state/` | read | — |
-| A5 | Existing Claude setup: CLAUDE.md, `.claude/rules`, settings, hooks, statusLine that conflict or overlap with ClaudeMod | read; reported, never changed without opt-in (D36) | — |
+| A4 | `.gitignore` covers env files, build output, `.rollcage/state/` | read | — |
+| A5 | Existing Claude setup: CLAUDE.md, `.claude/rules`, settings, hooks, statusLine that conflict or overlap with Rollcage | read; reported, never changed without opt-in (D36) | — |
 | A6 | Running on a production host | prod-host detection (§4.3) | yes |
 | **Tests** | | | |
 | B1 | Stack and test command | stack adapter, else asked once | — |
@@ -387,16 +419,16 @@ uploads, CLI args, deserialization) · public entry points (routes, CLI commands
 Each candidate lists its path, category and evidence (name, import or path pattern). Only candidates the human
 confirms count as critical. Heuristics miss oddly named code; ADOPTION.md says so.
 
-## 7. The design interview (`/claudemod:plan`)
-The standard way ClaudeMod plans anything non-trivial. It runs in plan mode.
+## 7. The design interview (`/rollcage:plan`)
+The standard way Rollcage plans anything non-trivial. It runs in plan mode.
 
-**No surprises, visible value (D67).** `/claudemod:setup` shows a one-screen tour of the workflow (interview →
+**No surprises, visible value (D67).** `/rollcage:setup` shows a one-screen tour of the workflow (interview →
 approve → small tested steps → retro) and why planning comes first. A full interview runs only for a new project,
 a feature of more than one step, a change to a recorded decision, or adoption; a small change gets a one-step plan
-with stated assumptions and approval. ClaudeMod says which case it chose and why, and the user can switch. Every
+with stated assumptions and approval. Rollcage says which case it chose and why, and the user can switch. Every
 interview opens with a preview; the depth (quick: 1 round · standard · thorough) is suggested from the work's size:
 ```
-[claudemod] notice · plan: standard interview, ~3 rounds, ~10 questions, ~15 min, ~40k tokens
+[rollcage] notice · plan: standard interview, ~3 rounds, ~10 questions, ~15 min, ~40k tokens
   → It asks about choices that would cause redesigns later. Change depth: quick · thorough
 ```
 1. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
@@ -420,17 +452,17 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    is visible, and D47 learns which questions matter.
 10. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
    `NOTES.md`; then a "⟲ clear" prompt.
-`/claudemod:plan --quick` (the quick depth) does one round without ADRs for small features.
+`/rollcage:plan --quick` (the quick depth) does one round without ADRs for small features.
 During development there are no interview rounds (D54): non-blocking questions are parked in the step report for
 the retro.
 
-**Idea parking (D68).** A new idea shouldn't derail a step or get lost. `/claudemod:park "idea"` works any time, and
-when a message is off-topic for the active step ClaudeMod offers to park it. One line confirms it and the step
+**Idea parking (D68).** A new idea shouldn't derail a step or get lost. `/rollcage:park "idea"` works any time, and
+when a message is off-topic for the active step Rollcage offers to park it. One line confirms it and the step
 carries on:
 ```
-[claudemod] notice · parked: "support monorepos" → reviewed at the retro
+[rollcage] notice · parked: "support monorepos" → reviewed at the retro
 ```
-Ideas go to `.claudemod/ideas.md` (date, text, step it came up in), with a count chip in the statusline (`💡 3`,
+Ideas go to `.rollcage/ideas.md` (date, text, step it came up in), with a count chip in the statusline (`💡 3`,
 hidden at zero). Every retro goes through them: plan, keep or drop.
 
 ## 8. Hackability
@@ -440,41 +472,41 @@ hidden at zero). Every retro goes through them: plan, keep or drop.
 `budget.warn`, `step.done`, `sprint.done`, `promote.*`, `usage.recorded`.
 
 ### 8.2 Extensions
-Folders in `~/.claude/claudemod/extensions/` (user) or `.claudemod/extensions/` (project), each with an
+Folders in `~/.claude/rollcage/extensions/` (user) or `.rollcage/extensions/` (project), each with an
 `extension.json` (name, version, apiVersion, subscribed events, contributed gates / adapters / test providers /
 skills / statusline chips), an executable in any language (JSON on stdin → JSON on stdout, same shape as Claude
 Code hooks) and **its own tests** (required). Interfaces frozen in v1: `Gate`, `StackAdapter`, `TestProvider`,
 `StatusChip`.
 
 ### 8.3 Self-modding
-`/claudemod:customize "…"` (D45) → Claude writes the extension or config change into the stage
-(`~/.claude/claudemod/stage/`) with tests → the human runs `/claudemod:promote` → diff + extension tests → live.
-`claudemod.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
+`/rollcage:customize "…"` (D45) → Claude writes the extension or config change into the stage
+(`~/.claude/rollcage/stage/`) with tests → the human runs `/rollcage:promote` → diff + extension tests → live.
+`rollcage.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
 Text in a repo can never change gates; only human-promoted config can.
 **Standards-impact check** (D57, ADR 0014): at stage and at promote, each change is compared with the core
 standards. Weakening a floor is refused; any other weakening is confirmed one by one, with a reason:
 ```
-[claudemod] needs your OK · promote: 2 standards weakened
+[rollcage] needs your OK · promote: 2 standards weakened
   ⚠ tdd-red-first: src/legacy/** becomes exempt
   ⚠ step-size: maxLines 400 → 1200
   ✕ secrets: refused, floors can't be weakened (ADR 0012)
-  → Accept each: /claudemod:promote --accept tdd-red-first "reason"
+  → Accept each: /rollcage:promote --accept tdd-red-first "reason"
 ```
 `--accept-all "reason"` exists for many changes with one umbrella reason; it isn't recommended and says so.
-Accepted weakenings stay listed in `/claudemod:status` and every sprint report until reverted. Changes that only
+Accepted weakenings stay listed in `/rollcage:status` and every sprint report until reverted. Changes that only
 strengthen standards promote as before.
 
-### 8.4 Developing ClaudeMod while using it (D39, ADR 0011)
-Two windows: a **product window** (another project, built with ClaudeMod enforcing) and the **ClaudeMod window**
-(this repo). Changes made in the ClaudeMod window should reach the product window in near real time, but only after
+### 8.4 Developing Rollcage while using it (D39, ADR 0011)
+Two windows: a **product window** (another project, built with Rollcage enforcing) and the **Rollcage window**
+(this repo). Changes made in the Rollcage window should reach the product window in near real time, but only after
 a human promotes them.
 - **Channels:** `release` (the installed plugin), `stable` (last-known-good promoted build), `dev` (newest promoted
-  build). Each project picks one with `channel` in `.claudemod/config.local.json`. The product window uses `dev`;
-  the ClaudeMod repo uses `stable`, so a broken dev build can't lock out its own fix.
-- **Flow:** the ClaudeMod window builds `dist/engine.js` + markdown and runs the tests → the human runs
-  `/claudemod:promote dev` (human-only, D19) → the build is copied to a channel folder Claude can't write
-  (`~/.claude/claudemod/channels/dev/<build-id>/`, with a manifest + checksums) and a `current` pointer flips
-  atomically. A dev build that has proven itself is promoted to `stable`; `/claudemod:promote rollback` flips the
+  build). Each project picks one with `channel` in `.rollcage/config.local.json`. The product window uses `dev`;
+  the Rollcage repo uses `stable`, so a broken dev build can't lock out its own fix.
+- **Flow:** the Rollcage window builds `dist/engine.js` + markdown and runs the tests → the human runs
+  `/rollcage:promote dev` (human-only, D19) → the build is copied to a channel folder Claude can't write
+  (`~/.claude/rollcage/channels/dev/<build-id>/`, with a manifest + checksums) and a `current` pointer flips
+  atomically. A dev build that has proven itself is promoted to `stable`; `/rollcage:promote rollback` flips the
   pointer back.
 - **What goes live when:** the engine (gates, statusline, config) runs as a fresh process per hook, so a new build
   applies at the **next tool call or statusline refresh**, with no restart. Rules injected at SessionStart apply
@@ -487,10 +519,10 @@ a human promotes them.
   goes amber. (Spike first, S0.3b: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; if they do, the
   product window can use `claude --plugin-dir <channel>` instead.)
 - **Visibility:** a channel chip (`dev 3f2a · 2m`) in the product window's statusline. After a switch, a one-line
-  notice at the next prompt: "ClaudeMod dev build 3f2a is live: <changelog line>".
+  notice at the next prompt: "Rollcage dev build 3f2a is live: <changelog line>".
 - **State safety:** state files carry a schema version; a dev build never migrates state in place without a
   backup, and an older build reading newer state goes advisory instead of crashing.
-- **Kill switch:** `/claudemod:promote rollback` or `channel: stable`; `claude --no-plugins` as a last resort.
+- **Kill switch:** `/rollcage:promote rollback` or `channel: stable`; `claude --no-plugins` as a last resort.
 - Each window stays in its own sandboxed session (D40); the channel folder is the only thing they share.
 
 ## 9. Parallel work with subagents
@@ -506,21 +538,38 @@ same usage limits (agent teams roughly 7× tokens).
 | plan-critic | strongest, briefly | read-only | missing edge cases, contradictions, untestable criteria |
 | builder | standard | write, worktree isolation | one step lane |
 
-**Lane planner** (`/claudemod:sprint parallel`): steps with no dependency path between them and non-overlapping
+**Lane planner** (`/rollcage:sprint parallel`): steps with no dependency path between them and non-overlapping
 `Touches:` become lanes → the user sees the lanes and a cost estimate → approval → each lane runs in its own
-worktree with every gate applied (hooks see the agent id) → green lanes → the human runs `/claudemod:integrate`
+worktree with every gate applied (hooks see the agent id) → green lanes → the human runs `/rollcage:integrate`
 (prints merge commands for `git: human-only`, merges for `git: agent`) → the full suite runs on the result.
 Default cap: 1 write lane on Pro, more on higher plans.
+
+### 9.1 Local-model lanes and the overnight queue (D70, D71, ADR 0016)
+- **Backends.** A lane is always a Claude Code session (`claude -p` in its own worktree), so every hook and gate
+  applies whatever model answers. `lanes.backends` names the endpoints: `claude` (default) and `local` (any
+  Anthropic-compatible endpoint, e.g. a local server or proxy). A model run outside Claude Code is never used: it
+  would bypass enforcement.
+- **What goes local.** Only steps marked `Kind: routine` at planning (repetitive, well specified, low risk); the
+  plan shows the backend per lane with its estimate. Gates verify the output the same way for every backend.
+- **Small-model ready from day one.** Skills and gate messages are short and one step at a time; no rule depends
+  on a particular Claude model; the ledger records the backend per lane (local: time, no billed tokens).
+- **Overnight queue.** Approved `routine` steps and the self-test scenarios (D77) run in `overnight.window` on a
+  local backend only. Before starting and between items, the runner checks `overnight.deferWhile` (lock files or
+  process names, checked, never executed) and battery; busy → wait, window over → skip. Results wait for
+  `/rollcage:integrate`; skipped or failed runs show once at the next session (D48). The user installs the
+  schedule (setup prints an example timer); Rollcage never installs system jobs.
+- Unverified until spike S0.8: that hooks fire unchanged with a local endpoint, and how well a small model handles
+  one routine step.
 
 ## 10. Usage and token tracking
 - Statusline: cost (list-price estimate, labelled as such), context %, cache state, 5-hour and 7-day plan limits.
 - Ledger: Stop/SubagentStop hooks append totals per session/step/agent to `usage.jsonl` using documented fields
-  only. `/claudemod:usage` shows per-step/sprint/agent tables and the most expensive steps.
+  only. `/rollcage:usage` shows per-step/sprint/agent tables and the most expensive steps.
 - Budget-aware autonomy: estimate before fan-out, model per agent, budget gate, stop at a clean checkpoint when
   the 5-hour window passes ~85%.
 - Everything stays local. **No telemetry.**
-- By source (D50): every ledger entry is tagged `work` or one of ClaudeMod's overhead sources (`rules`,
-  `hook-context`, `skills`, `gate-rework`, `reports`). `/claudemod:usage`, each retro and the postmortem (D49)
+- By source (D50): every ledger entry is tagged `work` or one of Rollcage's overhead sources (`rules`,
+  `hook-context`, `skills`, `gate-rework`, `reports`). `/rollcage:usage`, each retro and the postmortem (D49)
   show the overhead as tokens and % of total, cached vs uncached. Attribution is approximate.
 - Time (D53): active time per step from session timestamps (idle gaps > 15 min removed), shown against
   `Estimate:` in the step report, retro and postmortem. Local only.
@@ -542,11 +591,11 @@ figures come only from the statusline's list-price estimate.
 
 ## 11. Memory and learning
 - Per project: Claude Code's native auto memory, unchanged.
-- Across projects: `~/.claude/rules/claudemod-lessons.md` (native global rules), capped (~60 lines). The sprint
+- Across projects: `~/.claude/rules/rollcage-lessons.md` (native global rules), capped (~60 lines). The sprint
   retro proposes lessons; the human approves them.
 
-### 11.1 Learning from building ClaudeMod (D46)
-How the owner and Claude work together on this repo is evidence for ClaudeMod's standards.
+### 11.1 Learning from building Rollcage (D46)
+How the owner and Claude work together on this repo is evidence for Rollcage's standards.
 - **Capture:** a lesson that might generalize gets a `→ practice candidate:` line in its NOTES.md entry and a row
   in `docs/PRACTICES.md` (candidate, where it came from, universal or personal).
 - **Review:** every sprint retro goes through the open candidates: promote, keep watching, or drop.
@@ -554,38 +603,39 @@ How the owner and Claude work together on this repo is evidence for ClaudeMod's 
   or a gate, with a test when a gate can check it. Personal taste goes to config or setup questions instead.
 
 ### 11.2 Adapting to each user (D47, proposed)
-ClaudeMod runs the same loop for its users:
+Rollcage runs the same loop for its users:
 1. **Notice:** signals from the user's own messages and actions: the same correction twice, the same gate
    overridden repeatedly, question answers typed as free text that change the recommended option, explicit
    statements ("I prefer…", "don't…").
-2. **Keep as candidates** with evidence (quote, date, count) in `.claudemod/state/candidates.jsonl`; nothing
+2. **Keep as candidates** with evidence (quote, date, count) in `.rollcage/state/candidates.jsonl`; nothing
    changes yet.
 3. **Propose** at the retro (or when the same signal reaches a threshold): "You've changed X three times; make it
    your default?" with the evidence.
-4. **Apply only on approval**, to the user's profile (`~/.claude/claudemod/profile.md`: explanation style, tone,
+4. **Apply only on approval**, to the user's profile (`~/.claude/rollcage/profile.md`: explanation style, tone,
    message density, workflow habits) or to project rules. Within the D36 write footprint.
-5. **Limits:** adaptation can tune how ClaudeMod talks and works, never what it enforces (gate changes stay
-   `/claudemod:customize` + promote). Every learned preference is listed, `/claudemod:why` names the preference
+5. **Limits:** adaptation can tune how Rollcage talks and works, never what it enforces (gate changes stay
+   `/rollcage:customize` + promote). Every learned preference is listed, `/rollcage:why` names the preference
    that shaped a message, and each can be undone.
 
 ## 12. Visual identity
 One system across statusline, banner, output style, README and social card.
-- **Mark:** an original asterisk glyph plus a plus sign, `✳✚`. The plus is **green while enforcing**, amber when
-  degraded/advisory, grey when dormant: the logo is the "alive" indicator.
+- **Mark:** *to redesign with the hero SVG (D69)*: no asterisk or anything that resembles Claude's or Anthropic's
+  marks. Working placeholder `✚`: **green while enforcing**, amber when degraded/advisory, grey when dormant: the
+  logo is the "alive" indicator.
 - **Wordmark:** per-letter 24-bit gradient violet `#A78BFA` → blue `#60A5FA` → green `#34D399`. Fallbacks: 256
-  colours → 16 colours → `NO_COLOR` → ASCII (`*+ claudemod`).
+  colours → 16 colours → `NO_COLOR` → ASCII (`+ rollcage`).
 - **Chips:** phase violet, TDD semantic red/green, sandbox green/amber, budget green→amber→red at 60/85%, neutral
   dim grey. Contrast checked on dark and light themes.
 - **Statusline** (two lines when wide, one when narrow; chips drop by priority):
   ```
-  ✳✚ claudemod  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · ⎇ lane-2
+  ✚ rollcage  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · ⎇ lane-2
   sonnet·high  $0.42 est · ctx 38% · 5h ▰▰▰▱▱ 41% · 7d ▰▱▱▱▱ 12%
   ```
-- **Composed with a user statusline** (D37, §3.5): the user's line is printed first, verbatim; ClaudeMod's chips
+- **Composed with a user statusline** (D37, §3.5): the user's line is printed first, verbatim; Rollcage's chips
   follow and drop first when narrow. With `statusline.hide: ["branch"]`:
   ```
   ~/proj  main ✓  12:04                                    ← user's own statusline, untouched
-  ✳✚ claudemod  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · dev 3f2a · 2m
+  ✚ rollcage  ● BUILD S2.3 · TDD red→green · ⛨ sandbox · dev 3f2a · 2m
   ```
 - **Result chips** (D48): `✓ … done` green `#34D399`, `✕ …` red `#F87171`, warnings amber; message verbs **done**
   green and **failed** red.
@@ -593,10 +643,10 @@ One system across statusline, banner, output style, README and social card.
   amber when the launcher fell back.
 - *Proposed, not decided:* `palette: theme` option that maps chip colours onto the user's terminal palette
   (16-colour) instead of 24-bit brand colours.
-- **Messages** (D42): `[claudemod]` tag in the wordmark gradient with dim brackets; verb colours blocked red
+- **Messages** (D42): `[rollcage]` tag in the wordmark gradient with dim brackets; verb colours blocked red
   `#F87171`, needs your OK violet `#A78BFA`, warning amber `#FBBF24`, notice dim grey; bold gate id, blue `→`,
   green commands. Same fallback ladder; the model always gets plain text.
-- One-line gradient banner at session start; `claudemod` output style for consistent report blocks; optional
+- One-line gradient banner at session start; `rollcage` output style for consistent report blocks; optional
   spinner verbs via setup, **only when the user has none** (D36).
 
 ## 13. Edge-case register
@@ -642,7 +692,15 @@ signal → propose `quick` as their default) · an interview that runs past its 
 the summary shows the actual) · an off-topic message that is really a blocking question (not parked: `[!]`, D54)
 · a parked idea that changes a recorded decision (planned at the retro, through plan mode).
 
-## 14. Testing ClaudeMod
+Standards, lanes and prod tests (D70–D79): a local endpoint that's down or too slow (the lane fails, shown once,
+never retried on Claude without the human) · a small model that loops (anti-loop applies per lane) · the overnight
+window ending mid-step (the step stays `[~]` with a checkpoint, resumed next window) · a lock file left behind by a
+crashed nightly (deferred until the window ends, then skipped and reported) · no adapter folders declared
+(architecture is advice only) · the regex import scan missing a dynamic import (the full suite still runs before
+`[x]`, D79) · a deliberate "why" comment matching a slop pattern (`keep: <reason>`) · a machine first detected as
+prod mid-session (test commands denied from then on; asked once if uncertain, D66).
+
+## 14. Testing Rollcage
 Test-first with vitest:
 1. unit: gates, parser, config, state, UI rendering
 2. hook contract tests: recorded real hook inputs per Claude Code version
@@ -654,6 +712,10 @@ Test-first with vitest:
 7. statusline **compose** unit tests: verbatim output, timeout → cached dimmed, error → dropped, multi-line,
    recursion guard, `hide`
 8. **launcher** tests (D39): channel resolution, checksum failure → fallback `stable` → `release`, rollback
+9. **Self-tests from markdown, no install** (D77): tier 0 markdown lint on every change (free); tier 1
+   plain-English scenarios in `test/scenarios/*.md`, run with `claude -p --plugin-dir .` on a temp fixture copy,
+   asserting on hook decisions, N runs each, transcripts kept. Overnight on the local backend (D71); once on Claude
+   before each release, started by the human.
 Dogfooding from Sprint 2.
 
 ## 15. Open questions (settle before Sprint 0 starts)
@@ -668,6 +730,6 @@ Dogfooding from Sprint 2.
 - Minimum Claude Code version policy + full `doctor` checklist
 - Config schema v1 (every key, defaults, which keys count as enforcement)
 - Extension manifest v1 + `TestProvider` signatures
-- Statusline/banner mockup sign-off and hero SVG
+- Statusline/banner mockup sign-off, hero SVG and the new glyph (D69)
 - README outline + demo recording script
 - Postmortem template (D49): exact sections and length

@@ -1,7 +1,7 @@
-# ClaudeMod — Plan
+# Rollcage — Plan
 
 > Source of truth for execution. Intent and architecture: `docs/DESIGN.md`.
-> Pace: ~20 h/week on a Pro plan → half-week sprints, v0.1 public in about 4.5 weeks.
+> Pace: ~20 h/week on a Pro plan → half-week sprints, v0.1 public in about 5 weeks (local lanes added, D70).
 > Rules: one step per focused session; `/clear` between steps; tests first and seen failing; a step is `[x]` only
 > when verified in the current session; max 3 attempts at the same failure, then `[!]` and report.
 > Markers: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked.
@@ -19,11 +19,13 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Adoption audit checklist (2026-12-10): D52–D55, §6 rewritten
 - [x] Engineering standards (2026-12-10): D57–D66, §4.2–4.3, ADR 0012 amended, ADR 0013–0014
 - [x] Interview expectations + idea parking (2026-12-10): D67–D68, §7
+- [x] Rename + standards round 2 (2026-12-10): D69–D80 (Rollcage, local lanes + overnight queue, blast radius,
+  reuse, adapters, comments, code standards, self-tests, no tests on prod, test tiers, positioning); ADR 0015–0016
 - [~] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
-- [ ] README outline + demo script
+- [ ] README outline + demo script (leads with D80: good engineering for any skill level, then streamlining)
 - [ ] Postmortem template (D49): sections and length
 
 ## S0 — Spikes + public skeleton  `[ ]`
@@ -71,38 +73,55 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 - Goal: worktree-isolated subagents in a git-denied environment; what the human must run to integrate
 - Done when: finding + the integrate flow sketched
 
-### S0.7 — Latency, advisory mode, evals, name check  `[ ]`
-- Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow;
-  brand/trademark guidance for the name; ClaudeMod's token overhead per source (D50) on a scripted step
-- Done when: five findings recorded; the §10.1 cost estimate replaced with measured numbers; any rename decided before S1 (D35 makes it cheap anyway)
+### S0.7 — Latency, advisory mode, evals  `[ ]`
+- Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow
+  and a first `claude -p --plugin-dir .` scenario run (D77); Rollcage's token overhead per source (D50) on a
+  scripted step. (Name check done early: D69, ADR 0015.)
+- Done when: four findings recorded; the §10.1 cost estimate replaced with measured numbers
+
+### S0.8 — Local backend spike (D70)  `[ ]`
+- Goal: a Claude Code session pointed at a local Anthropic-compatible endpoint: do hooks fire unchanged (same
+  inputs as the S0.2 fixtures)? How does a small local model do on one scripted `routine` step (time, retries,
+  gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)?
+- Done when: findings recorded and ADR 0016 confirmed or revised; if hooks don't fire, local lanes are re-planned
+  before S1
 
 ## S1 — Core runtime  `[ ]`
 Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
 writes, locks, per-worktree keys), Gate interface + decision merging, fail-safe wrapper, dormant mode, `doctor`.
-Hook contract tests against the S0.2 fixtures.
+Hook contract tests against the S0.2 fixtures. Tier 0 self-test lint (D77): frontmatter, links, brand leak,
+core.md rule → gate/test map.
 
 ## S2 — Identity + visibility (dogfooding starts)  `[ ]`
 Step 1 is a mockup sign-off (terminal screenshot + HTML mockup). Then: statusline (gradient, chips, fallbacks,
-"⟲ clear" chip), session banner, output style, usage ledger with source tagging (D50), `/claudemod:usage`. ClaudeMod goes live on its own
+"⟲ clear" chip), session banner, output style, usage ledger with source tagging (D50), `/rollcage:usage`. Rollcage goes live on its own
 repo.
-- Step: **dev channel live** (D39): launcher + channels + `/claudemod:promote dev|stable|rollback`; a product
-  project runs `dev`, the ClaudeMod repo runs `stable`; channel chip and "build is live" notice.
+- Step: **dev channel live** (D39): launcher + channels + `/rollcage:promote dev|stable|rollback`; a product
+  project runs `dev`, the Rollcage repo runs `stable`; channel chip and "build is live" notice.
 
 ## S3 — Workflow  `[ ]`
-Rules modules, `/claudemod:setup` (profile interview), `/claudemod:init` (stack detection, templates, sandbox
+Rules modules, `/rollcage:setup` (profile interview), `/rollcage:init` (stack detection, templates, sandbox
 check, adoption mode), PLAN.md parser, phase machine, approval (all four routes) + plan-mode gates, report skill,
-`/claudemod:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
-`/claudemod:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks.
+`/rollcage:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
+`/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks.
 
 ## S4 — TDD + test quality  `[ ]`
 Stack adapters (Node/TS, Python, PHP first-class + generic), red-first, test-integrity, anti-loop, test smells,
-revert check, `TestProvider` interface + mutation-tool providers.
+revert check, `TestProvider` interface + mutation-tool providers. Test tiers (D79), `blast-radius` (D72) with
+import graphs per adapter, contract tests for shared code (D73), `architecture` (D74), `comments` (D75),
+`code-standards` (D76), no tests on prod + `prodSafe` (D78).
 
 ## S5 — Parallel + budget  `[ ]`
-Agent roster, lane planner, worktree lanes, `/claudemod:integrate`, budget gates.
+Agent roster, lane planner, worktree lanes, `/rollcage:integrate`, budget gates.
+
+## S5b — Local lanes + overnight queue (D70, D71)  `[ ]`
+`lanes.backends` (claude / local), `Kind: routine`, ledger by backend, overnight runner (window, deferWhile,
+battery, skip + D48 notice), small-model wording pass on skills and messages, tier 1 scenario runner
+(`test/scenarios/*.md`, D77) runnable overnight. Owner's machine: timer registered with watcher plus a watcher test
+(private setup, staged for promote).
 
 ## S6 — Hackability  `[ ]`
-Events, extensions, mod → stage → promote, `claudemod.lock`, an example extension and a test-provider stub.
+Events, extensions, mod → stage → promote, `rollcage.lock`, an example extension and a test-provider stub.
 
 ## S7 — Launch v0.1.0  `[ ]`
 README (hero SVG, demo GIF, 30-second install), docs (ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING,
@@ -111,22 +130,22 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 ## Risks
 - Pro weekly cap slows the pace → human-side tasks move forward; budget features dogfooded early
 - Claude Code hook schema changes → fixture contract tests per version, `doctor`
-- Name/brand guidance → rename-ready design (D35), checked in S0.7
+- Local endpoint doesn't run hooks the same way → S0.8 decides before S1; lanes stay Claude-only meanwhile
 - Revert check too slow on large repos → S0.5 decides the approach; mutation providers as an alternative
-- ClaudeMod overhead higher than the §10.1 estimate → trim core.md, move rules to on-demand modules
+- Rollcage overhead higher than the §10.1 estimate → trim core.md, move rules to on-demand modules
 
 ## Progress log
 - 2026-12-09 — Design interview rounds 1–7; D1–D35 decided; DESIGN.md, PLAN.md and ADRs written.
 - 2026-12-09 — D36–D40 decided (respect user customizations, statusline composition, plan mode reminded +
   enforced, live dev channels, one sandboxed session per project); ADR 0010–0011; S0.3b spike added.
-- 2026-12-10 — Gates walkthrough: D41–D45 (severity floors, `[claudemod]` message form + colours, red = assertion
+- 2026-12-10 — Gates walkthrough: D41–D45 (severity floors, `[rollcage]` message form + colours, red = assertion
   failure, file classes, `:mod` → `:customize`); DESIGN.md §4 rewritten with a severity column; ADR 0012.
-- 2026-12-10 — D46 (lessons from building ClaudeMod feed its standards via the retro; docs/PRACTICES.md with five
-  first candidates) and D47 proposed (ClaudeMod adapts to each user through the same approved loop).
+- 2026-12-10 — D46 (lessons from building Rollcage feed its standards via the retro; docs/PRACTICES.md with five
+  first candidates) and D47 proposed (Rollcage adapts to each user through the same approved loop).
 - 2026-12-10 — D48: background results shown live in the statusline, else once at the next prompt, always in
-  `/claudemod:status`; `done` / `failed` verbs added to D42; S0.2/S0.4 spikes extended.
+  `/rollcage:status`; `done` / `failed` verbs added to D42; S0.2/S0.4 spikes extended.
 - 2026-12-10 — D49–D51: project postmortem after the last sprint and live PLAN.md checkboxes, both severity
-  floors (ADR 0012 amended); usage tagged by source with a `/claudemod:usage` overhead view; §10.1 cost estimate
+  floors (ADR 0012 amended); usage tagged by source with a `/rollcage:usage` overhead view; §10.1 cost estimate
   (~5% low, ~10–15% typical, ~25–30% heavy), to be measured in S0.7.
 - 2026-12-10 — D52–D55: feedback pause between interview rounds, time estimates on every plan (overrun alerts
   opt-in), planning first, adoption audit checklist + critical-code rubric (DESIGN §6).
@@ -135,6 +154,9 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
   D58–D65 (static checks, deps, debug leftovers, step size, regression tests, review lenses, breaking changes,
   data safety), D66 (production hosts: incident mode only); §4.2–4.3; ADR 0012 amended; ADR 0013–0014.
 - 2026-12-10 — D67 (interview: setup tour, preview, depth, "recommended for the rest", closing summary, only when
-  it pays) and D68 (idea parking: `/claudemod:park`, ideas.md, retro review).
+  it pays) and D68 (idea parking: `/rollcage:park`, ideas.md, retro review).
 - 2026-12-10 — D38 amended (owner request): starting a PLAN.md planning item counts as planning intent; plan-mode
   reminder fires even on a short "start <item>". Adaptive learning (D47) interview started, round 1 not yet run.
+- 2026-12-10 — Renamed to **Rollcage** (D69, ADR 0015) after a trademark check; D70–D80: local-model lanes and an
+  overnight queue in v0.1 (ADR 0016, S0.8 spike, S5b), blast radius, reuse, adapters, comments, code standards,
+  self-tests from markdown, no tests on prod, test tiers, positioning. D47 paused, resumes next.

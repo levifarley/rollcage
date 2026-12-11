@@ -11,3 +11,6 @@ brand.json is the only place the name, glyph, colours, state-dir and config file
 
 ## Consequences
 Slightly more build machinery; a rename becomes a one-file change plus a release.
+
+Update 2026-12-10: the brand check concluded before any code existed, and the project was renamed to Rollcage
+(D69, ADR 0015) by editing the docs directly. The rule above still holds from S0.1 on.

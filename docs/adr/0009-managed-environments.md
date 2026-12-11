@@ -7,7 +7,7 @@
 With allowManagedHooksOnly set, Claude Code ignores user, project and plugin hooks and limits statusLine to managed settings. Per the docs, plugins force-enabled in managed enabledPlugins are exempt.
 
 ## Decision
-Document a managed install: the administrator force-enables ClaudeMod in managed enabledPlugins and sets a managed statusLine. Sprint 0 proves this with a hello-world plugin before anything depends on it.
+Document a managed install: the administrator force-enables Rollcage in managed enabledPlugins and sets a managed statusLine. Sprint 0 proves this with a hello-world plugin before anything depends on it.
 
 ## Consequences
-Locked-down and team setups can use ClaudeMod without loosening their hook policy. Doctor must detect and explain the case where hooks are silently ignored.
+Locked-down and team setups can use Rollcage without loosening their hook policy. Doctor must detect and explain the case where hooks are silently ignored.
