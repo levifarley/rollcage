@@ -27,10 +27,15 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Session lessons (2026-12-10): D83–D88, D46 amended, D68 reversed
 - [x] Conversational approval (2026-12-10): D89 (phrase list, negation rules, docs/APPROVAL-CASES.md), D90 (one
   end-of-round feedback and side-notes question), D88 amended (live plan-mode check)
-- [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
+- [x] Config schema v1, extension manifest v1, `TestProvider` signatures (2026-12-11): D91–D96 (project config
+  pinned per machine, extension run boundary, enforcement tags, key table, two-phase providers, manifest), D97
+  (feedback before starting); DESIGN §3.2, §8.2, §8.2.1; ADR 0018
 - [ ] Minimum Claude Code version + `doctor` checklist
-- [ ] README outline + demo script (leads with D80: good engineering for any skill level, then streamlining)
+- [ ] README outline + demo script (leads with D80: good engineering for any skill level, then streamlining). Also:
+  the design log's many changes show that planning is cheap and rewrites are expensive (P33), and after `/clear`
+  "continue" is enough because SessionStart re-injects where you are (D32)
 - [ ] Postmortem template (D49): sections and length
+- [ ] Statusline/banner mockup sign-off, hero SVG and the new glyph (D69; listed in DESIGN §15, missing here, D84)
 
 ## S0 — Spikes + public skeleton  `[ ]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -180,3 +185,8 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
   unsure / none, echo checked at Stop, nothing pending → no window; 31 test cases in docs/APPROVAL-CASES.md. D90:
   one end-of-round "Feedback or side notes?" question replaces the separate feedback question (owner request).
   D88 amended: SessionStart checks the live permission mode. P28–P32.
+- 2026-12-11 — Config schema v1, extension manifest v1, `TestProvider` signatures settled in three rounds (D91–D96,
+  ADR 0018): committed project config pinned per machine, extensions run only when promoted and pinned (never run
+  tests), every key tagged with its weaker direction, `gates.<id>` severities, two-phase provider runs, fixed
+  extension timeouts. D97 (owner): one "anything on your mind?" question before every interview and step. Pre-S0
+  item added for the statusline mockup (was only in §15). P33–P34.

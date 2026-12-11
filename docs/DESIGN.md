@@ -145,6 +145,13 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D88 | **Every session starts in plan mode** (§5, amends D38): `/rollcage:init` sets `permissions.defaultMode: "plan"` in the project's local settings (D36: an existing value is shown and asked about, never overwritten). Leaving plan mode needs a plan approval, so nothing is built and no unscheduled change is made without an approved plan. Turning it off goes through `/rollcage:customize` and counts as weakening (D57). `doctor` checks it. Spike S0.2: whether `/clear` keeps the mode and whether a hook can switch into plan mode mid-session (if so, D38's reminder switches automatically). **Live check** (2026-12-10): the setting alone isn't enough: a session came back in auto mode after `/restart` with `defaultMode: "plan"` set. SessionStart reads the real `permission_mode`; when it isn't `plan`, the reminder shows at once, before any prompt. S0.2 checks whether resume keeps the old mode | ✅ |
 | D89 | **Conversational approval spec** (§5.3, amends D27): key 1 matches a fixed English phrase list in the user's own text only (pastes, `>` quotes, code and text in quotation marks ignored), and only while an approval is pending. Three outcomes: *approve* (window opens, Claude echoes, the Stop hook records it), *unsure* (no approval; Claude asks one question, and that answer is the approval) and *none*. Strong phrases count anywhere; weak words only in a short reply. Negators act within their clause. Scope ("1 and 3", "all but 2") is mapped by Claude in the echo; the hook checks that the quote is in the prompt and every named step exists. `approval.phrases.add` counts as weakening (D57); `.remove` is free. Test set: `docs/APPROVAL-CASES.md` | ✅ |
 | D90 | **Feedback and side notes, one question per round** (§7, amends D87 and D52): every round's last question is the fixed "Feedback or side notes?" question (from round 2 on, with a one-line summary of the previous round's answers): *Nothing to add* · *Stop the interview, urgent* · Other = anything. Claude sorts what's typed and says which in one line: feedback on the interview is applied in the next round; anything else is a side note, kept in the plan file's "Side notes" list (survives `/clear`) and settled in plan mode right after the plan is approved, before building (D87 routing). *Urgent* (or Esc on the dialog): the interview status is saved, the concern is handled in plan mode, then the interview resumes with the D83 recap. A round holds at most 3 design questions plus this one | ✅ |
+| D91 | **Project config pinned per machine** (§3.2, §8.3): a weakening value in the committed `.rollcage/config.json` applies only after a human on this machine promotes it (checksum in the local, gitignored `rollcage.lock`). Until then the stricter value applies and one line shows: `[rollcage] needs your OK · config: N weakened keys not promoted here` → `/rollcage:promote`. Strengthening values apply at once. A cloned repo can't turn gates down | ✅ |
+| D92 | **Extension run boundary** (§8.2, ADR 0018, sharpens ADR 0004): an extension executable runs from a hook only when it has been promoted on this machine and its `rollcage.lock` checksum matches. JSON on stdin, JSON on stdout. It never runs tests or builds: a run it needs is returned as a `run` command that Claude executes with sandboxed Bash. Promoted code counts as human-approved, not as project code | ✅ |
+| D93 | **Enforcement annotations** (§3.2): every config schema key is tagged `enforcement: true \| false` and, when true, `weaker: up \| down \| add \| remove \| off \| order:[…] \| any`. The standards-impact check (D57) and the D91 pin read only these tags; a unit test fails on an untagged key | ✅ |
+| D94 | **Config schema v1** (§3.2): the key table in §3.2, every key with type, default, allowed layers and weaker direction. New `gates.<id>: off \| warn \| ask \| deny` sets one gate's severity regardless of the profile; floors stay locked, weakening goes through promote and stays listed in `/rollcage:status` and every sprint report. A change after v1 bumps `version` and needs a migration note (D64) | ✅ |
+| D95 | **`TestProvider` v1** (§8.2.1, details D8): five optional ops (detect, map, generate, discriminate, report). An op that needs a test run works in two phases: it returns `run = {argv, cwd, timeoutMs, env?}`, Claude runs it in the sandbox, and the op is called again with `phase: "result"` and the observed output. Files a provider creates go through the normal gates | ✅ |
+| D96 | **Extension manifest v1** (§8.2): fields `name, version, apiVersion, description, exec, events, contributes, tests, prodSafe`. Extension gates use profile severities only, never floors (ADR 0012). Fixed timeouts: 500 ms on tool-path hooks, 5 s at step end, Stop and background events; on timeout or error enforcement gates fail safe, advisory ones fail open, the chip turns amber. An extension with `exec` needs `tests`, run by Claude in the sandbox at promote, and they must pass; a markdown-only extension needs the tier-0 lint (D77). An unknown `apiVersion` disables the extension with a notice | ✅ |
+| D97 | **Feedback before starting** (§7, owner request): every interview and every step opens with one fixed question, "Before we start: anything on your mind?", so tangents come out before the user is committed to a session. Lives in the `plan` and `step` skills | ✅ |
 
 ## 3. Architecture
 
@@ -183,14 +190,51 @@ JSON files with a published JSON Schema (editor autocompletion), layered lowest 
 plugin defaults → user (`~/.claude/rollcage/config.json`) → project (`.rollcage/config.json`, committed) →
 local (`.rollcage/config.local.json`, gitignored).
 Keys that weaken enforcement can only change through the human promote flow (§8.3), which runs the standards-impact
-check (D57). Engineering-standard keys (D58–D66), all enforcement keys: `checks.lint`, `checks.typecheck`,
-`debug.allow`, `stepSize.{maxHours,maxTouches,maxLines}` (4, 8, 400), `review.mode`, `files.public`,
-`data.production`, `production.{hosts,markerFile}`. D70–D79 add `lanes.backends` (`claude` or `local` with an
-endpoint), `overnight.{window,deferWhile,skipOnBattery}`, `architecture.adapters`, `tests.critical`, and the
-extension manifest's `prodSafe`. Enforcement keys among them: `architecture.adapters`, `tests.critical`.
-D82 adds `files.spikes` (default `spikes/**`; an exempt file class, D44; not an enforcement key).
-D47 adds `learning.enabled` (default true; off = no candidates collected, approved preferences still load). Not an
-enforcement key; learning thresholds and decay are fixed, not config.
+check (D57). **Schema v1** (D94): every key is tagged `enforcement: true | false` and, if true, with the direction
+that weakens it (D93: `up`, `down`, `add`, `remove`, `off`, `order`, or `any` = every change counts). D57 and the
+pin below read only these tags; a unit test fails on an untagged key. **Project pin** (D91): a weakening value in
+the committed project layer applies only once a human on this machine has promoted it (checksum in the local
+`rollcage.lock`); until then the stricter value applies and one `needs your OK · config` line names the keys.
+Strengthening values apply at once.
+
+Layers: U = user, P = project, L = local, all = U P L. A key set in a layer it isn't allowed in is ignored with a
+notice.
+
+| Key | Type | Default | Layers | Weaker (D93) |
+|---|---|---|---|---|
+| `$schema`, `version` | string, number | —, 1 | all | — |
+| `profile` | `coach` · `guided` · `strict` | `strict` (D9) | all | order strict → guided → coach |
+| `gates.<id>` | `off` · `warn` · `ask` · `deny` | from profile | all | order; floors locked (D41) |
+| `git` | `human-only` · `read-only` · `agent` (D2) | `human-only` | all | order human-only → read-only → agent |
+| `stack` | adapter id | detected | P L | any |
+| `tests.command` | string | adapter, else asked once (D20) | P L | any (a wrong command could fake green) |
+| `tests.critical` | globs (D79) | [] | all | remove |
+| `tdd.enabled` | bool (D20) | true | P L | off |
+| `files.source` · `.test` · `.exempt` | globs (D44) | adapter | P L | source: remove · test, exempt: add |
+| `files.spikes` | globs (D82) | `spikes/**` | P L | — (exempt class, D82) |
+| `files.public` | globs (D65) | adapter | P L | remove |
+| `checks.lint` · `checks.typecheck` | command or false (D58) | adapter | P L | off, any |
+| `debug.allow` | globs or patterns (D60) | [] | P L | add |
+| `stepSize.maxHours` · `.maxTouches` · `.maxLines` | number (D61) | 4 · 8 · 400 | all | up |
+| `review.mode` | `auto` · `always` · `self` (D63) | `auto` | all | order always → auto → self |
+| `architecture.adapters` | globs (D74) | [] (advice only) | P L | any |
+| `data.production` | strings (D65) | [] | all | remove |
+| `production.hosts` · `.markerFile` | strings · path (D66) | [] · none | U, managed | remove |
+| `budget.stepTokens` · `.sprintTokens` | number (D7) | 150k · 600k | all | up |
+| `budget.warnAt` · `.windowCheckpoint` | fraction | 0.8 · 0.85 | all | up (the 100% floor is fixed) |
+| `approval.phrases.add` · `.remove` · `approval.shortReply` | strings · strings · number (D89) | [] · [] · 6 | U | add · — · up |
+| `lanes.write` | number (D7) | 1 | all | — |
+| `lanes.backends` | `claude` or `local` + endpoint (D70) | `claude` | U L | — |
+| `overnight.window` · `.deferWhile` · `.skipOnBattery` | string · strings · bool (D71) | `01:00–05:00` · [] · true | U L | — |
+| `adoption.auditBudget` | number (§6) | 150k | all | — |
+| `time.alerts` | bool (D53) | false | all | — |
+| `learning.enabled` | bool (D47) | true (off = no candidates; approved preferences still load) | U L | — |
+| `statusline.hide` | chip ids (D37) | [] | U L | — (safety chips such as no-sandbox and degraded can't be hidden) |
+| `channel` | `release` · `stable` · `dev` (D39) | `release` | L | — |
+| `setup.experience` · `.explanations` | enums (D28) | asked at setup | U | — |
+
+Not config, by design: the sandbox opt-out (a human-only command, recorded in local state, D41), overrides (§5.2),
+learning thresholds and decay (D47), and the extension manifest's `prodSafe` (§8.2).
 
 ### 3.3 State
 `.rollcage/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
@@ -487,7 +531,8 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    The last question of every round is the fixed **Feedback or side notes?** question (D90), so a round has at
    most 3 design questions.
 3. **Feedback** (D52, D90): through the round's last question, "Feedback or side notes?"; after the last round it
-   is asked with the closing summary.
+   is asked with the closing summary. **Before the first round** (and before every step, D97) one fixed question:
+   "Before we start: anything on your mind?", so tangents come out before the user is committed to a session.
 4. **Answer the user's questions in plain language** inside the plan.
 5. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
    conflicts with earlier decisions are surfaced, not silently resolved. Assumptions Claude made are marked
@@ -526,16 +571,56 @@ interview, ideas come through the Feedback or side notes question (D90).
 
 ### 8.2 Extensions
 Folders in `~/.claude/rollcage/extensions/` (user) or `.rollcage/extensions/` (project), each with an
-`extension.json` (name, version, apiVersion, subscribed events, contributed gates / adapters / test providers /
-skills / statusline chips), an executable in any language (JSON on stdin → JSON on stdout, same shape as Claude
-Code hooks) and **its own tests** (required). Interfaces frozen in v1: `Gate`, `StackAdapter`, `TestProvider`,
-`StatusChip`.
+`extension.json`, an optional executable in any language (JSON on stdin → JSON on stdout, same shape as Claude
+Code hooks) and **its own tests**. Interfaces frozen in v1: `Gate`, `StackAdapter`, `TestProvider`, `StatusChip`.
+
+**Manifest v1** (D96):
+```json
+{ "name": "jest-mutation", "version": "1.0.0", "apiVersion": 1,
+  "description": "Mutation-based discrimination for Jest",
+  "exec": ["node", "main.js"],
+  "events": ["step.done"],
+  "contributes": { "gates": [], "adapters": [], "testProviders": [{ "id": "stryker", "ops": ["discriminate"] }],
+                   "skills": [], "chips": [] },
+  "tests": { "argv": ["node", "--test"] },
+  "prodSafe": false }
+```
+`exec` is an argv relative to the extension folder (absent = markdown-only). `events` are §8.1 events;
+`contributes` lists what the extension adds. `prodSafe` (default false) lets it load on a production host (D78).
+- **Run boundary** (D92, ADR 0018): the executable runs from a hook only when it has been promoted on this machine
+  and its `rollcage.lock` checksum matches. It never runs tests or builds; a run it needs is returned as a `run`
+  command (§8.2.1) for Claude's sandboxed Bash. Promoted code counts as human-approved, not as project code.
+- **Timeouts** (fixed, not config): 500 ms on tool-path hooks (PreToolUse, PostToolUse), 5 s at step end, Stop and
+  background events. On a timeout or error, enforcement gates fail safe (deny), advisory ones fail open, and the
+  statusline chip turns amber.
+- **Severities:** extension gates follow the profile and `gates.<id>`; they can never be floors (ADR 0012).
+- **Tests:** an extension with `exec` needs `tests`. Claude runs them in the sandbox at promote, and they must
+  pass. A markdown-only extension needs the tier-0 lint (D77) instead.
+- **Versioning:** `apiVersion: 1` is frozen; additive optional fields only. An unknown `apiVersion` disables the
+  extension with a notice.
+
+### 8.2.1 `TestProvider` (D8, D95)
+Transport, same as every extension: `{apiVersion, op, phase, project: {root, stack}, input}` on stdin →
+`{ok: true, output}` or `{ok: false, error}` on stdout. Every op is optional.
+
+| Op | Input → output |
+|---|---|
+| `detect` | `{files}` → `{applies, confidence, stack?}` (read-only, runs in the hook) |
+| `map` | `{changed}` → `{tests: [{file, id?}]}`: area → tests for D72 and D79 |
+| `generate` | `{step, targets}` → `{run}`; then `phase: "result"` → `{created: [files], notes}` |
+| `discriminate` | `{newTests, baseline}` → `{run}`; then `phase: "result"` → `{verdicts: [{test, discriminates, why}]}` |
+| `report` | `{stdout, exitCode}` → `{passed, failed, skipped, failures: [{id, message}], notes: [{id, plainEnglish}]}` |
+
+`run = {argv, cwd, timeoutMs, env?}`. Two phases (D95): the op returns `run`, Claude executes it with sandboxed
+Bash, the hook observes the output and calls the op again with `phase: "result"` (ADR 0004). Files a provider
+creates go through the normal gates (red-first, test-integrity, scope). Built-in adapters use the same shape.
 
 ### 8.3 Self-modding
 `/rollcage:customize "…"` (D45) → Claude writes the extension or config change into the stage
 (`~/.claude/rollcage/stage/`) with tests → the human runs `/rollcage:promote` → diff + extension tests → live.
 `rollcage.lock` pins extension checksums; a changed checksum disables the extension until it is promoted again.
-Text in a repo can never change gates; only human-promoted config can.
+Text in a repo can never change gates; only human-promoted config can. The committed project config is no
+exception: its weakening values are pinned per machine through the same promote flow and lock (D91).
 **Standards-impact check** (D57, ADR 0014): at stage and at promote, each change is compared with the core
 standards. Weakening a floor is refused; any other weakening is confirmed one by one, with a reason:
 ```
@@ -821,6 +906,10 @@ Test-first with vitest:
    ignored and reported; decay timings with a fake clock.
 11. **spike-first** tests (D82): the gate blocks a dependent step until the spike is `[x]` with a `Finding:`; the
    `Finding:` parser; an import from `spikes/` is flagged.
+12. **config + extension** tests (D91–D96): every schema key has an enforcement tag; a weakening project value is
+   ignored until promoted and a strengthening one applies at once; an unpinned or changed extension never runs;
+   timeouts fail safe or open by gate kind; an extension gate can't become a floor; the `TestProvider` two-phase
+   round trip on a fixture provider.
 Dogfooding from Sprint 2.
 
 ## 15. Open questions (settle before Sprint 0 starts)
@@ -834,8 +923,9 @@ Dogfooding from Sprint 2.
 - ~~Conversational-approval phrase list + negation rules, with test cases from real messages~~ settled 2026-12-10
   (D89, §5.3.1, docs/APPROVAL-CASES.md)
 - Minimum Claude Code version policy + full `doctor` checklist
-- Config schema v1 (every key, defaults, which keys count as enforcement)
-- Extension manifest v1 + `TestProvider` signatures
+- ~~Config schema v1 (every key, defaults, which keys count as enforcement)~~ settled 2026-12-11 (D91, D93, D94,
+  §3.2)
+- ~~Extension manifest v1 + `TestProvider` signatures~~ settled 2026-12-11 (D92, D95, D96, §8.2, ADR 0018)
 - Statusline/banner mockup sign-off, hero SVG and the new glyph (D69)
 - README outline + demo recording script
 - Postmortem template (D49): exact sections and length

@@ -3,6 +3,29 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Config schema v1, extension manifest, TestProvider (D91–D97, ADR 0018)
+- Four gaps came out of reading the design. A committed project config could weaken gates in a cloned repo. Project
+  extensions would run from unsandboxed hooks. Providers that need test runs had no shape. And "enforcement key"
+  was only prose. All four settled in three rounds, each on the recommended option.
+- Project config is pinned per machine (D91): weakening values wait for a human promote there, strengthening ones
+  apply at once. Tradeoff: a team's agreed exemption needs one promote per machine, in exchange for "cloning a repo
+  never turns gates down".
+- Extensions run from hooks only when promoted and checksum-pinned, and never run tests (D92, ADR 0018). Slow or
+  test work goes through a two-phase `run` that Claude executes in the sandbox (D95). Tradeoff: one extra tool
+  round-trip per provider run.
+- Every config key is tagged with the direction that weakens it (D93), so the D57 check is one generic function
+  and a new untagged key fails a test. `tests.command` counts as enforcement with any change, because a wrong
+  command could fake a green run.
+- `gates.<id>` (D94) lets a user soften one noisy gate without dropping the whole profile; floors stay locked.
+- Extension gates are never floors, and timeouts are fixed at 500 ms on the tool path and 5 s at step end (D96).
+- Assumed, not asked (shown in the draft table, not objected to): defaults `git: human-only`,
+  `budget.sprintTokens` 600k, `overnight.window` 01:00–05:00. An unknown extension `apiVersion` disables it.
+- Side notes from the owner: frequent design changes prove that planning is cheap and rewrites are expensive (goes
+  in the README brief); ask "anything on your mind?" before starting a step or interview (D97); after `/clear`,
+  "continue plan" is enough (README line). D84 check found the statusline mockup item in §15 but not in PLAN.md;
+  added.
+- → practice candidate: P33; P34 promoted directly by the owner (D97).
+
 ## 2026-12-10 — Conversational approval, side notes, live plan-mode check (D89, D90, D88 amended)
 - Approval spec (D89) in two rounds, all on the recommended option. The list is fixed and English only. A phrasing
   it misses falls to *none*, and the user approves by dialog or approval word: fail-safe on purpose. Tradeoff:
