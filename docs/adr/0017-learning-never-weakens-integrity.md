@@ -25,3 +25,10 @@ Two lines of defence: the profile only shapes what Claude reads, never what the 
 keeps enforcement-shaped text out of that context. The keyword match errs toward rejecting, so a harmless line
 ("don't stop to explain test output") can be refused and must be reworded. A new learnable area needs a design
 change, not a config key. The floor gets its own tests (DESIGN §14).
+
+## Amendment (2026-12-11, D120): learning by context
+Signals are no longer detected by keywords, counted or timed out. At step reports and retros Claude reads the
+record (overrides, dialog answers, recommended-for-the-rest picks, later notes, report feedback) and proposes
+profile lines with evidence; nothing applies without approval. The allowlist and the `learning-integrity` floor
+are unchanged: they check the lines that get written, whoever proposed them. This keeps the cross-project profile
+(which Claude Code's per-project auto memory doesn't provide) while dropping the candidate store and its timers.

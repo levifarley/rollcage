@@ -40,10 +40,20 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Owner side notes (2026-12-11): D114–D117 (command-first with a `/rollcage` hub and bare core names; `/later`
   notes saved for the step end; `/continue` works anywhere, `/clear` alone resumes only if S0.2 proves it clean;
   clean up before moving on, with a `cleanup` gate)
+- [x] Owner side notes 2 (2026-12-11): D119 (command-driven: `/step`, approvals only by ExitPlanMode, dialog or
+  `/approve`; D27 and D89 reversed), D120 (learning by context at the retro), D121 (spikes and steps as subagent
+  briefs), D122 (problem, solution, name first), D123 (rework ratio); ADR 0006 and 0017 amended
 
 ## S0 — Spikes + public skeleton  `[~]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
 ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept out of `src/`).
+**Spike wave (D121, the reference run):** after S0.1b, one session launches subagents in parallel, one per spike
+brief, each writing only `spikes/<id>/` and returning its finding; the main session alone edits this file, DESIGN,
+ADRs and NOTES. Agent-only: S0.5, S0.6, S0.7 (latency, advisory mode), plus a docs-research agent for the
+documentation half of S0.2, S0.3, S0.3b and S0.8. A kit agent builds the S0.2 capture plugin and the S0.3, S0.3b,
+S0.4 and S0.8 kits and writes one `spikes/OWNER-CHECKLIST.md`; the owner runs it in one sitting (live sessions,
+root, terminals, local model); a last agent turns the captures into fixtures and findings. Each spike folder holds
+only `FINDING.md` afterwards.
 
 ### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[x]`
 - Goal: a clean public repo that already enforces the rename rule (D35)
@@ -57,6 +67,26 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 - Status (2026-12-11): built and verified (16 tests green, 2 todo for install/uninstall; typecheck clean; planted
   brand string and a stale README each seen failing). Pushed public by the owner (2026-12-11).
 
+### S0.1b — Rule-drift fixes (owner, 2026-12-11)  `[ ]`
+- Goal: rules the owner set stop drifting between sessions. Cause found 2026-12-11: only the memory index loads,
+  its line named the topic ("always a commit block") instead of the rule, the rule sat deep in one long memory
+  file, and `/continue` recalls only the index
+- Tasks: (0) a decision index: one line per D-number with the current rule only, so a session loads the index
+  instead of the paragraph-long table rows (Claude's wishlist, 2026-12-11); (1) the commit-block rule goes into CLAUDE.md's working rules (always loaded): the suggested commit
+  message is the message only, no git commands, the owner stages with `git add -A`, in the established shape
+  (`type: lowercase summary (D-refs)`, `- ` bullets wrapped at ~80 columns, Co-Authored-By trailer; drift caught
+  again 2026-12-11, a subject-only message); (2) every memory index line
+  states its rule, and `collaboration-style.md` is split into small one-rule files; (3) the `/continue` skill
+  opens the memory files the current item needs, not just the index (staged in `.rollcage/private/`, the owner
+  copies it in); (4) P48 "a summary states the rule, not the topic" as a practice candidate, and a D47 check:
+  learned profile lines are loaded whole, never summarised
+- Touches: CLAUDE.md, docs/DECISIONS.md, test/docs/**, docs/PRACTICES.md, docs/DESIGN.md (D47 note), NOTES.md, .rollcage/private/continue-SKILL.md,
+  memory files (outside the repo)
+- Done when: the decision index exists and a test fails when a D-number is missing from it; CLAUDE.md has the
+  commit rule; each index line states a rule; no memory file holds more than one
+  topic; the staged skill opens the item's memory files; P48 recorded
+- After commit: the owner copies the staged `/continue` skill into `.claude/skills/continue/`
+
 ### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
@@ -64,7 +94,7 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   the human and what the model receives (D42); which output at UserPromptSubmit / PreToolUse is shown to the human
   once, for the one-shot background-result line (D48); whether `/clear` keeps plan mode and whether a hook can switch
   into plan mode mid-session (D88); whether `/restart` or resume keeps the previous permission mode over
-  `defaultMode` (D88 live check); how pasted content appears in the UserPromptSubmit `prompt` (D89); how a hook learns the Claude Code
+  `defaultMode` (D88 live check); how a hook learns the Claude Code
   version (input field, env or other), needed by D98/D99; whether a plugin skill can be typed as `/continue`
   without its namespace, and the EnterPlanMode consent prompt when Claude calls it from a skill or after hook
   context (D106); the bare `/rollcage` hub and the other bare core names (D114); whether UserPromptSubmit fires for
@@ -114,7 +144,8 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
 Depends, Lenses, Budget, Estimate, Done when) from the full plan: DESIGN, ADRs and the S0 findings. Hour estimates
-and sprint totals, never dates (D53). Several sessions, one or two sprints each; approved per sprint.
+and sprint totals, never dates (D53). Several sessions, one or two sprints each; approved per sprint. Estimate with
+subagent lanes (D121) and compare the total against the 5-week baseline above; the difference is retro evidence.
 
 ## S1 — Core runtime  `[ ]`
 Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
@@ -123,18 +154,20 @@ Hook contract tests against the S0.2 fixtures. Tier 0 self-test lint (D77): fron
 core.md rule → gate/test map.
 
 ## S2 — Identity + visibility (dogfooding starts)  `[ ]`
-Step 1 checks the real render against the signed-off mockups (D109–D113; terminal screenshot). Then: statusline (gradient, chips, fallbacks,
+Step 1 checks the real render against the signed-off mockups (D109–D113; terminal screenshot). Then: step card at
+SessionStart, `/continue` and `/step` (Goal, Touches, Done when, last test result, files changed since step start,
+5-hour and weekly usage left, so Claude sizes fan-out itself; D119, D121), statusline (gradient, chips, fallbacks,
 "⟲ clear" chip), session banner, output style, usage ledger with source tagging (D50), `/rollcage:usage`. Rollcage goes live on its own
 repo.
 - Step: **dev channel live** (D39): launcher + channels + `/rollcage:promote dev|stable|rollback`; a product
   project runs `dev`, the Rollcage repo runs `stable`; channel chip and "build is live" notice.
 
 ## S3 — Workflow  `[ ]`
-Rules modules, `/rollcage:setup` (profile interview), `/rollcage:init` (stack detection, templates, sandbox
+Rules modules, `/step` (D119), `/rollcage:setup` (profile interview), `/rollcage:init` (stack detection, templates, sandbox
 check, adoption mode), PLAN.md parser, phase machine, approval (all four routes) + plan-mode gates, report skill,
 `/rollcage:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
-`/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks. Approval matcher
-tested against `docs/APPROVAL-CASES.md` (D89); Feedback or side notes question in the plan skill (D90). `/rollcage:continue` (D106), retro + postmortem templates
+`/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks. Approval routes:
+ExitPlanMode, dialog, `/approve` (D119). Interview opens with problem, solution, name (D122). Feedback or side notes question in the plan skill (D90). `/rollcage:continue` (D106), retro + postmortem templates
 and PLAN.md close-out (D108).
 
 ## S4 — TDD + test quality  `[ ]`
@@ -144,7 +177,9 @@ import graphs per adapter, contract tests for shared code (D73), `architecture` 
 `code-standards` (D76), no tests on prod + `prodSafe` (D78).
 
 ## S5 — Parallel + budget  `[ ]`
-Agent roster, lane planner, worktree lanes, `/rollcage:integrate`, budget gates.
+Agent roster, subagent brief + return contract (D121, §9.2), spike fan-out and owner checklist, lane planner,
+worktree lanes, `/rollcage:integrate`, budget gates. Rework ratio from snapshots in reports, retros and README
+stats (D123).
 
 ## S5b — Local lanes + overnight queue (D70, D71)  `[ ]`
 `lanes.backends` (claude / local), `Kind: routine`, ledger by backend, overnight runner (window, deferWhile,
@@ -239,3 +274,11 @@ Release checklist: re-record the demo if the message form, the statusline or the
   with a fixture HOME. Dev deps (owner OK): vitest, typescript, @types/node; Node from Fedora's `nodejs`. P46.
 - 2026-12-11 — D118 (owner): the `[x]` lands in the step's own commit; post-commit human actions (push, publish)
   move to an `After commit:` line, confirmed by the next opener. S0.1 rewritten to match. P47.
+- 2026-12-11 — Rule drift found (owner): a commit-format rule was missed because only the memory index loads and
+  its line named the topic, not the rule. S0.1b added before S0.2 to fix it.
+- 2026-12-11 — Owner side notes 2 (D119–D123): command-driven like planning (`/step`; approvals only by ExitPlanMode,
+  dialog answers or `/approve`; the approval word, phrase list and APPROVAL-CASES.md removed), learning judged from
+  the record at the retro (counters and timers dropped, integrity floor kept), spikes and steps as subagent briefs
+  with an owner checklist (S0 spike wave is the reference run), problem → solution → name opens every interview,
+  rework ratio measures planning. Claude's wishlist: step card + usage left (S2), decision index (S0.1b), brief
+  contract (S5). Step breakdown (D104) will be estimated with lanes against the 5-week baseline. P49–P51.

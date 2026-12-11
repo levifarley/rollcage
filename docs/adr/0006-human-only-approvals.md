@@ -1,6 +1,6 @@
 # ADR 0006: Approvals come only from things the model cannot produce
 
-- Status: Accepted (D10, D19, D27, D34)
+- Status: Accepted (D10, D19, D34); D27 and D89 reversed by D119
 - Date: 2026-12-09
 
 ## Context
@@ -19,3 +19,11 @@ unsure (Claude asks one question, whose answer is the approval) and none. With n
 The Stop hook records the approval only after checking Claude's echo: the quote must be in the prompt and every
 named step must exist. Adding phrases through config counts as weakening (D57); removing them is free. The test
 set is `docs/APPROVAL-CASES.md`.
+
+## Amendment (2026-12-11, D119): commands only
+The approval word (D27) and the conversational route (D89, including §5.3.1 and `docs/APPROVAL-CASES.md`) are
+removed. Approval has three routes, none of which reads the user's wording: ExitPlanMode acceptance, answers in
+question dialogs, and the human-only `/approve` command (optionally with step ids). Every pending approval is
+raised as a dialog, so the user never needs to know the command. Why: matching free text needed a phrase list,
+negation rules and a large test set, and could still misread a message; UI events and commands can't be misread.
+The engine and its tests shrink accordingly.

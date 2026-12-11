@@ -3,6 +3,31 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Owner side notes 2: commands, learning, subagent briefs, naming, rework (D119–D123)
+- Command-driven (D119): development is driven like planning, by commands (`/step`). Approval comes only from
+  ExitPlanMode, dialog answers or `/approve`; the approval word, the conversational phrase list and
+  APPROVAL-CASES.md are gone (D27, D89 reversed, ADR 0006 amended). Tradeoff: "go ahead" in chat no longer approves,
+  so Claude raises a dialog every time; in exchange nothing can be misread and S3 loses the matcher and its 31 cases.
+  → practice candidate: P51.
+- Learning (D120, ADR 0017 amended): kept, but judged from the record at step reports and retros instead of
+  keyword signals, counters and decay timers. Kept over removing because Claude Code's auto memory is per project
+  and has no integrity floor; the cross-project profile and the floor stay.
+- Subagent briefs (D121): a complete step is a subagent brief; spikes fan out in parallel, each agent owns its
+  folder, only the main session edits the record, human-only parts become one owner checklist. The S0 spike wave
+  is the reference run. Owner feedback: "the workflow we are building together is how Rollcage handles it."
+  → practice candidate: P49.
+- Problem, solution, name first (D122): every interview opens with the problem and the solution; on a new project
+  the name comes next, before architecture. §7 items renumbered (§4.4 and P37 references updated).
+- Rework ratio (D123): source + test lines deleted or rewritten that an earlier step wrote ÷ lines added, spikes,
+  generated files and `Removes:` excluded, from snapshots. → practice candidate: P50.
+- Install scope (owner question, no decision needed): installed once per user from the marketplace, dormant
+  everywhere until `/rollcage` initializes a project; profile global, config and state per project.
+- Claude's wishlist (owner asked): commands over phrases (D119), a step card with usage left (S2), a decision index
+  (S0.1b), a brief + return contract (S5), test results as counts + first failure. None weakens a gate.
+- P32 (matcher tests from real messages) dropped: no text matching left.
+- Assumed, not asked: nested `claude -p` fails inside the sandbox (sign-in tokens hidden); the first spike agent
+  checks it. `/approve` takes optional step ids. No new ADR for D121 (§9.2 holds it).
+
 ## 2026-12-11 — The checkbox lands in the step's commit (D118)
 - Owner: S0.1's `[x]` needed a second commit because `Done when:` included the public push, which can only come
   after the commit. D118: `Done when:` ends at the commit, post-commit human actions go on `After commit:`, `[x]`
