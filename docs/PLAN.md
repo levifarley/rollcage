@@ -244,7 +244,7 @@ Events, extensions, mod → stage → promote, `rollcage.lock`, an example exten
 
 ## S7 — Launch v0.1.0  `[ ]`
 README per §12.1 (hero SVG, generated stats D102, demo GIF recorded per docs/DEMO.md, 30-second install), docs
-(ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING, RENAME, CHANGELOG), CI matrix, marketplace release.
+(ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING per D134, RENAME, CHANGELOG), CI matrix, marketplace release.
 Release checklist: re-record the demo if the message form, the statusline or the install commands changed (D103).
 
 ## Risks
@@ -358,3 +358,5 @@ Release checklist: re-record the demo if the message form, the statusline or the
   marked local), D132 (all build work in the background); production-grade review item added.
 - 2026-12-11 — Capability map first (owner): S0.0 added; the live spikes wait on it (`[!]`). Mirrored as D133
   (amends D104), P58.
+- 2026-12-11 — No-PRs maintainer stance (owner): README line + CONTRIBUTING.md; owner sets GitHub PRs to
+  Collaborators only. Mirrored as D134, P59.

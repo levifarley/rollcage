@@ -138,3 +138,4 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D131 · Local-backend lanes show token usage exactly like Claude lanes (chip, usage, reports), marked `local · free` instead of a cost; the ledger tags the backend.
 - D132 · Every approved step or spike runs as background subagents, even one; the main session talks, settles side notes, merges and reports; interviews stay structured.
 - D133 · Every plan starts by mapping what its platforms, tools and APIs expose (sourced, with plan impact); spikes test only what the map couldn't settle.
+- D134 · Public projects get a maintainer stance at init (personal); default: issues welcome, no PRs, fork freely → README line, CONTRIBUTING.md, owner sets GitHub PRs to Collaborators only.

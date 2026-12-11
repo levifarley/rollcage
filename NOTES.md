@@ -3,6 +3,10 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — No-PRs maintainer stance (D134)
+- Owner maintains public projects for their own use: constructive issues welcome, no PRs, fork freely. GitHub's
+  "Collaborators only" PR setting (Feb 2026) enforces it; it's human-only. README line + CONTRIBUTING.md.
+
 ## 2026-12-11 — S0 spike wave, session 1 (D121; D130–D132)
 - Five background agents: docs research, S0.5, S0.6 (launch refused), S0.7, kits + owner checklist. Findings in
   `spikes/*/FINDING.md`; the kits stay for the owner's sitting (keep: owner runs them; session 2 deletes them).

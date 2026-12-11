@@ -32,6 +32,6 @@ plan before code, tests that prove something, honest reports and safe defaults, 
 - [Practices](docs/PRACTICES.md): working practices harvested from building it
 - [Architecture decision records](docs/adr/)
 
-Contributions open once the first release ships. License: [MIT](LICENSE).
+Maintained for the owner's own use. Issues with constructive feedback are welcome; pull requests aren't accepted ([CONTRIBUTING](CONTRIBUTING.md)). Fork freely under the [MIT](LICENSE) license.
 
 {{description}} · {{nonAffiliation}}.
