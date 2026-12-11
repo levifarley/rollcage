@@ -30,7 +30,7 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Config schema v1, extension manifest v1, `TestProvider` signatures (2026-12-11): D91–D96 (project config
   pinned per machine, extension run boundary, enforcement tags, key table, two-phase providers, manifest), D97
   (feedback before starting); DESIGN §3.2, §8.2, §8.2.1; ADR 0018
-- [ ] Minimum Claude Code version + `doctor` checklist
+- [x] Minimum Claude Code version + `doctor` checklist (2026-12-11): D98–D100, DESIGN §3.6
 - [ ] README outline + demo script (leads with D80: good engineering for any skill level, then streamlining). Also:
   the design log's many changes show that planning is cheap and rewrites are expensive (P33), and after `/clear`
   "continue" is enough because SessionStart re-injects where you are (D32)
@@ -55,7 +55,8 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   the human and what the model receives (D42); which output at UserPromptSubmit / PreToolUse is shown to the human
   once, for the one-shot background-result line (D48); whether `/clear` keeps plan mode and whether a hook can switch
   into plan mode mid-session (D88); whether `/restart` or resume keeps the previous permission mode over
-  `defaultMode` (D88 live check); how pasted content appears in the UserPromptSubmit `prompt` (D89)
+  `defaultMode` (D88 live check); how pasted content appears in the UserPromptSubmit `prompt` (D89); how a hook learns the Claude Code
+  version (input field, env or other), needed by D98/D99
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -190,3 +191,6 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
   tests), every key tagged with its weaker direction, `gates.<id>` severities, two-phase provider runs, fixed
   extension timeouts. D97 (owner): one "anything on your mind?" question before every interview and step. Pre-S0
   item added for the statusline mockup (was only in §15). P33–P34.
+- 2026-12-11 — Minimum Claude Code version + `doctor` checklist (D98–D100, DESIGN §3.6): minimum = oldest
+  fixture-tested version, inactive and loud below it; newer versions verified live, then recorded; read-only
+  `doctor` with 17 checks in 4 groups, quiet when clean. S0.2 also proves how a hook learns the version. P35.

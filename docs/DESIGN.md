@@ -152,6 +152,9 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D95 | **`TestProvider` v1** (§8.2.1, details D8): five optional ops (detect, map, generate, discriminate, report). An op that needs a test run works in two phases: it returns `run = {argv, cwd, timeoutMs, env?}`, Claude runs it in the sandbox, and the op is called again with `phase: "result"` and the observed output. Files a provider creates go through the normal gates | ✅ |
 | D96 | **Extension manifest v1** (§8.2): fields `name, version, apiVersion, description, exec, events, contributes, tests, prodSafe`. Extension gates use profile severities only, never floors (ADR 0012). Fixed timeouts: 500 ms on tool-path hooks, 5 s at step end, Stop and background events; on timeout or error enforcement gates fail safe, advisory ones fail open, the chip turns amber. An extension with `exec` needs `tests`, run by Claude in the sandbox at promote, and they must pass; a markdown-only extension needs the tier-0 lint (D77). An unknown `apiVersion` disables the extension with a notice | ✅ |
 | D97 | **Feedback before starting** (§7, owner request): every interview and every step opens with one fixed question, "Before we start: anything on your mind?", so tangents come out before the user is committed to a session. Lives in the `plan` and `step` skills | ✅ |
+| D98 | **Minimum Claude Code version** (§3.6): the oldest version with recorded hook fixtures (S0.2), shipped in `compat.json`; a unit test fails when it differs from the oldest fixture folder. Raised only with a CHANGELOG entry and a minor bump. Below the minimum Rollcage is **inactive and loud**: gates don't run, every SessionStart prints a red `inactive · version` line and the statusline shows a red chip | ✅ |
+| D99 | **Verifying newer versions** (§3.6, owner note): on a version newer than any fixture set, Rollcage runs normally, validates every hook input against the fixture schema and shows `checking · version: verifying Claude Code X`. Once the core events have validated cleanly, the version is recorded as verified on this machine and the note goes away. A mismatch → `failed · version`, enforcement gates fail safe, advisory ones fail open | ✅ |
+| D100 | **`doctor`** (§3.6): four check groups (runtime, session safety, config integrity, display + state). Quick checks at SessionStart, all checks on `/rollcage:doctor`. **Quiet when clean**: only findings that need action are shown unasked (D48 channel, once). Output: findings first in D42 form, then one "N ok" line per group; `--all` lists every check. Read-only: each finding names the command or human step that fixes it. No report or JSON mode in v0.1 | ✅ |
 
 ## 3. Architecture
 
@@ -292,6 +295,48 @@ grey not started (D56). The file itself stays plain text.
   and asks for an opt-in. Sandbox settings are merged, never overwritten (§4).
 - **Hiding chips:** `statusline.hide: ["branch", …]` hides any chip by id (e.g. the branch chip when the shell
   prompt already shows git).
+
+### 3.6 Version support and `doctor` (D98–D100)
+- **Minimum version (D98).** The minimum Claude Code version is the oldest one we have recorded hook fixtures for
+  (S0.2). It ships in `compat.json` at the plugin root, and a unit test fails when it differs from the oldest
+  folder under `test/fixtures/hooks/`. It is raised only with a CHANGELOG entry and a minor version bump. Below the
+  minimum Rollcage is **inactive and loud**: gates don't run, because their inputs can't be trusted; every
+  SessionStart prints `[rollcage] inactive · version: Claude Code X is older than Y, update Claude Code` (red) and
+  the statusline shows a red chip. It never stays silent and never pretends to protect.
+- **Newer versions are verified (D99).** On a version newer than any fixture set, Rollcage runs normally and
+  validates every hook input against the fixture schema. A statusline chip and one SessionStart line say
+  `[rollcage] checking · version: verifying Claude Code X (newer than tested)`. Once the core events (SessionStart,
+  UserPromptSubmit, PreToolUse, PostToolUse, Stop) have all validated with no mismatch, the version is recorded as
+  verified on this machine (`${CLAUDE_PLUGIN_DATA}`) and the note goes away; rarer events are still validated the
+  first time they appear. A mismatch → `[rollcage] failed · version: Claude Code X changed <field>`: enforcement
+  gates fail safe, advisory ones fail open (§3.1), details in `doctor`. *Assumed, not asked:* the core-event set
+  as the "verified" bar. How a hook learns the Claude Code version is proven in S0.2.
+- **`doctor` (D100).** Quick checks (Q below) run at SessionStart; `/rollcage:doctor` runs all of them.
+  **Quiet when clean:** at startup and in the background only findings that need action are shown, through the
+  D48 channel, once; passing and info results appear only in `doctor` and `/rollcage:status`. Output lists
+  findings first, in D42 form with Next and the human route, then one "N ok" line per group; `--all` lists every
+  check. `doctor` is **read-only**: it never changes state, and each finding names the command or human step that
+  fixes it. No report or JSON mode in v0.1.
+
+| Group | Check | Q | Fix pointed to |
+|---|---|---|---|
+| Runtime | Claude Code version: below min / verifying / verified / mismatch (D98, D99) | Q | update Claude Code |
+| Runtime | Node ≥ 20 | Q | install Node |
+| Runtime | `${CLAUDE_PLUGIN_DATA}` and `.rollcage/` writable | Q | permissions |
+| Runtime | Hooks firing: SessionStart heartbeat written this session | | managed-environment guide (ADR 0009) |
+| Runtime | Managed policy blocks plugin hooks or statusline (`allowManagedHooksOnly`) | | administrator, ADR 0009 |
+| Session safety | Live permission mode is `plan` at start, `defaultMode` set (D88) | Q | Shift+Tab, `/rollcage:init` |
+| Session safety | Sandbox on, or the opt-out shown (D41) | Q | `/rollcage:customize` |
+| Session safety | Session cwd = project root, no `/add-dir` into another project (D40) | Q | a new session there |
+| Session safety | Production-host signal and which one fired (ADR 0013) | | — (info) |
+| Config integrity | Config files parse against schema v1, `version` known (D94) | Q | edit the file / migration note |
+| Config integrity | Weakened keys not promoted on this machine (D91) | Q | `/rollcage:promote` |
+| Config integrity | `rollcage.lock` checksums match for config and extensions (D92) | Q | `/rollcage:promote` |
+| Config integrity | Extensions: `apiVersion` known, tests passed at promote (D96) | | `/rollcage:promote` |
+| Display + state | User statusline composed: timeouts and errors today, a project-scoped one left alone (§3.5) | | fix the script, `/rollcage:customize` |
+| Display + state | State files' schema version known (§8.4) | | upgrade Rollcage |
+| Display + state | Active channel and build (ADR 0011) | | — (info) |
+| Display + state | Engine errors since the last `doctor` run (§3.1) | | bug report |
 
 ## 4. Workflow and gates
 
@@ -821,7 +866,7 @@ bootstraps one) · test commands that need services or network (sandbox domains)
 a step, full run at the end) · flaky tests (re-run once, flag, never "fixed" by retrying) · generated/vendored
 files · huge repos · binary files · CRLF, Windows paths, case-insensitive file systems · two sessions in one
 project · parallel subagents writing state · crash/Ctrl+C mid-step · Claude Code changes its hook JSON (fixture
-contract tests, `doctor`, minimum version) · plugin update mid-session · Node missing or too old · plan file edited
+contract tests, `doctor`, minimum version, §3.6) · plugin update mid-session · Node missing or too old · plan file edited
 by hand · approval words inside pasted text · negated approvals ("don't go ahead yet") · compaction and `/clear`
 (state on disk, re-injection) · init in a home or root folder (refused) · uninstall restores backed-up settings ·
 managed environments that block non-managed hooks and statuslines · a renamed install finding legacy state.
@@ -922,7 +967,7 @@ Dogfooding from Sprint 2.
   personal and project preferences combine~~ settled 2026-12-10 (D47, D81, §11.2)
 - ~~Conversational-approval phrase list + negation rules, with test cases from real messages~~ settled 2026-12-10
   (D89, §5.3.1, docs/APPROVAL-CASES.md)
-- Minimum Claude Code version policy + full `doctor` checklist
+- ~~Minimum Claude Code version policy + full `doctor` checklist~~ settled 2026-12-11 (D98–D100, §3.6)
 - ~~Config schema v1 (every key, defaults, which keys count as enforcement)~~ settled 2026-12-11 (D91, D93, D94,
   §3.2)
 - ~~Extension manifest v1 + `TestProvider` signatures~~ settled 2026-12-11 (D92, D95, D96, §8.2, ADR 0018)

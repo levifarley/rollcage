@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Minimum Claude Code version + `doctor` checklist (D98–D100)
+- `doctor` was named in nine places but had no checklist, and there was no version policy. Settled in three
+  rounds: every answer on the recommended option except "no report/JSON mode in v0.1".
+- Minimum = the oldest version with recorded fixtures (D98), so it is measured, not guessed. Below the minimum
+  Rollcage is inactive and loud. Tradeoff: the user loses protection on an old Claude Code, but Rollcage never
+  pretends to protect when it can't trust its inputs.
+- Newer versions are verified (D99, owner's wording): validated live, recorded as verified after a clean session
+  with the core events. Assumed, not asked: the core-event set (SessionStart, UserPromptSubmit, PreToolUse,
+  PostToolUse, Stop) as the "verified" bar. S0.2 gets a new question: how a hook learns the Claude Code version.
+- `doctor` is read-only (D100): no second path around the gates; each finding points to promote, customize or a
+  human step.
+- Owner note: checks must not be spammy unless something needs attention → quiet when clean.
+- → practice candidate: P35.
+
 ## 2026-12-11 — Config schema v1, extension manifest, TestProvider (D91–D97, ADR 0018)
 - Four gaps came out of reading the design. A committed project config could weaken gates in a cloned repo. Project
   extensions would run from unsandboxed hooks. Providers that need test runs had no shape. And "enforcement key"
