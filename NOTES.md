@@ -3,6 +3,28 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Session lessons become standards (D83–D88, D46 amended, D68 reversed)
+- The owner asked for a review of how we worked this session. Found: resuming a paused interview meant digging
+  through old plan files (D83); the rename step's memory copy silently never happened (D84); an assumption went in
+  without being asked (D85); plan and drafts were approved separately, twice (D86).
+- Idea parking (D68) reversed by the owner: parked ideas waited until the retro. Now an idea is routed after the
+  step (decided at once in plan mode, or added to the sprint plan), and "Any feedback?" lines at each step report,
+  retro, postmortem and plan approval give more chances to speak up without more questions (D87).
+- Every session starts in plan mode (D88): the owner forgets to switch during interviews. Tradeoff: one more
+  approval per session, accepted because it enforces approval before building and before unscheduled changes.
+  Open: whether `/clear` keeps the mode and whether a hook can switch modes (S0.2).
+- D46 amended at plan review: the way the owner and Claude work together is part of the blueprint. Lessons now
+  surface in every step report, not only when asked.
+- → practice candidate: P21–P23, P25–P27 (promoted directly by the owner), P24; P14 reversed.
+
+## 2026-12-10 — Spikes standard in planning (D82)
+- The owner liked Rollcage's own S0 spikes and wants every Rollcage plan to work that way. Every plan, even a
+  quick or one-step one, lists its risky assumptions and proves each with a spike before building on it.
+- Tradeoff: every plan must address risk, even small ones; `No spikes: <why>` keeps that to one line.
+- Dependent build steps wait through `Depends:` (`spike-first`, warn/ask/deny), not a floor: coach users get
+  advice. A failed spike reopens planning in plan mode for the affected part only.
+- → practice candidate: P20 (promoted directly by the owner, D82).
+
 ## 2026-12-10 — Adaptive learning mechanics (D47, D81, D52 amended)
 - D47 settled in three interview rounds. All four signals count; implicit ones need 3 occurrences over 2+ sessions.
   Explicit statements are offered at once, everything else waits for the retro (D54).

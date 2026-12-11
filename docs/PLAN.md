@@ -23,6 +23,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   reuse, adapters, comments, code standards, self-tests, no tests on prod, test tiers, positioning); ADR 0015–0016
 - [x] Adaptive learning mechanics (2026-12-10): D47 ✅, D81 (learning never weakens integrity), D52 amended;
   ADR 0017
+- [x] Spikes standard in planning (2026-12-10): D82
+- [x] Session lessons (2026-12-10): D83–D88, D46 amended, D68 reversed
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
@@ -45,7 +47,8 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
   the human and what the model receives (D42); which output at UserPromptSubmit / PreToolUse is shown to the human
-  once, for the one-shot background-result line (D48)
+  once, for the one-shot background-result line (D48); whether `/clear` keeps plan mode and whether a hook can switch
+  into plan mode mid-session (D88)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -165,3 +168,8 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
   once and the rest at the retro, a 50-line profile, everything decays, project rules win. D81 + ADR 0017: a
   `learning-integrity` floor keeps learning away from enforcement. D52 amended: feedback is the first question of
   the next round (P19).
+- 2026-12-10 — D82 (owner request): every plan lists its risky assumptions and proves them with spikes first;
+  `spike-first` gate, `Assumption:` / `Finding:` fields, `spikes/` folder; a failed spike reopens planning. P20.
+- 2026-12-10 — Session lessons: D83 interview resume, D84 plan reconciliation, D85 assumptions labelled, D86 one
+  approval, D87 route ideas (D68 reversed), D88 sessions start in plan mode, D46 amended (the session is the
+  blueprint; lessons in every step report). P21–P27; P14 reversed.
