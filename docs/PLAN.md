@@ -32,7 +32,7 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   (feedback before starting); DESIGN §3.2, §8.2, §8.2.1; ADR 0018
 - [x] Minimum Claude Code version + `doctor` checklist (2026-12-11): D98–D100, DESIGN §3.6
 - [x] README outline + demo script (2026-12-11): D101–D103, DESIGN §12.1, docs/DEMO.md; D97 amended
-- [ ] Postmortem template (D49): sections and length
+- [x] Postmortem + retro template, /continue, opener (2026-12-11): D106–D108, DESIGN §4.4
 - [ ] Statusline/banner mockup sign-off, hero SVG and the new glyph (D69; listed in DESIGN §15, missing here, D84)
 
 ## S0 — Spikes + public skeleton  `[ ]`
@@ -56,7 +56,9 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
   once, for the one-shot background-result line (D48); whether `/clear` keeps plan mode and whether a hook can switch
   into plan mode mid-session (D88); whether `/restart` or resume keeps the previous permission mode over
   `defaultMode` (D88 live check); how pasted content appears in the UserPromptSubmit `prompt` (D89); how a hook learns the Claude Code
-  version (input field, env or other), needed by D98/D99
+  version (input field, env or other), needed by D98/D99; whether a plugin skill can be typed as `/continue`
+  without its namespace, and the EnterPlanMode consent prompt when Claude calls it from a skill or after hook
+  context (D106)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[ ]`
@@ -121,7 +123,8 @@ Rules modules, `/rollcage:setup` (profile interview), `/rollcage:init` (stack de
 check, adoption mode), PLAN.md parser, phase machine, approval (all four routes) + plan-mode gates, report skill,
 `/rollcage:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
 `/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks. Approval matcher
-tested against `docs/APPROVAL-CASES.md` (D89); Feedback or side notes question in the plan skill (D90).
+tested against `docs/APPROVAL-CASES.md` (D89); Feedback or side notes question in the plan skill (D90). `/rollcage:continue` (D106), retro + postmortem templates
+and PLAN.md close-out (D108).
 
 ## S4 — TDD + test quality  `[ ]`
 Stack adapters (Node/TS, Python, PHP first-class + generic), red-first, test-integrity, anti-loop, test smells,
@@ -206,3 +209,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
 - 2026-12-11 — Gap found (owner): only S0 had steps. D104: build steps are written last, after the S0 spikes,
   from the full plan (better input, better output, now in DESIGN §1); the same order in /rollcage:plan. D105:
   workflow changes the owner asks for become Rollcage's defaults. P37.
+- 2026-12-11 — Postmortem + retro template (D108, §4.4): 8 sections, retro half a page in docs/retros/,
+  postmortem one page in docs/POSTMORTEM.md, analysis across sprints instead of repeats, PLAN.md close-out as the
+  final action. Owner requests at the opener: /continue switches into plan mode instead of reminding (D106);
+  opener options Continue · Exit, text in Other (D107). P38–P41.

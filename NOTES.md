@@ -3,6 +3,25 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Retro + postmortem template (D108), /continue (D106), opener (D107)
+- One 8-section template for the sprint retro (half a page, `docs/retros/S<n>.md`) and the postmortem (one page,
+  `docs/POSTMORTEM.md`), DESIGN §4.4. One shape means the postmortem is cheap to assemble from the retros. The engine
+  generates the tables; Claude writes the text.
+- Owner additions: an 8th section, "Future updates to consider"; the postmortem must learn from all sprints
+  together instead of repeating what the retros already recorded; and its final action is a PLAN.md close-out, so
+  the plan holds the project's final state.
+- Tradeoff: a fixed one-page cap can squeeze a long project, accepted because a postmortem nobody reads helps
+  nobody.
+- /continue (D106): the owner noticed that "continue plan" works only because it reminds him to switch to plan
+  mode, and asked for a short command that does the switch. A skill can call EnterPlanMode (one click); whether a
+  hook can switch alone is still open (S0.2). The prompt-time reminder became the same switch. Tradeoff: one click
+  per switch, but a mode change started by the model should always need consent.
+- Opener (D107): the owner picked "Before: handle first" and found nowhere to type. Options are now Continue · Exit,
+  and text goes in Other with `before:` / `after:`.
+- Assumed, not asked: the D-numbers, the "Exit" wording, the templates in §4.4, the skill file handed over through
+  `.rollcage/private/`, one follow-up question for opener text without a prefix.
+- → practice candidate: P38–P41 (promoted directly by the owner).
+
 ## 2026-12-11 — Build steps written last (D104), our workflow is Rollcage's (D105)
 - Gap found when the owner asked how the build steps look: only S0 had steps (missing Estimate, Depends, Lenses,
   Budget); S1–S7 were one-paragraph summaries, and nothing said who breaks them down or when.
