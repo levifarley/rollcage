@@ -21,7 +21,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] Interview expectations + idea parking (2026-12-10): D67–D68, §7
 - [x] Rename + standards round 2 (2026-12-10): D69–D80 (Rollcage, local lanes + overnight queue, blast radius,
   reuse, adapters, comments, code standards, self-tests, no tests on prod, test tiers, positioning); ADR 0015–0016
-- [~] Adaptive learning mechanics (D47): signals, thresholds, profile format, how proposals are shown
+- [x] Adaptive learning mechanics (2026-12-10): D47 ✅, D81 (learning never weakens integrity), D52 amended;
+  ADR 0017
 - [ ] Conversational-approval phrase list + negation test cases
 - [ ] Config schema v1, extension manifest v1, `TestProvider` signatures
 - [ ] Minimum Claude Code version + `doctor` checklist
@@ -160,3 +161,7 @@ RENAME, CHANGELOG), CI matrix, marketplace release.
 - 2026-12-10 — Renamed to **Rollcage** (D69, ADR 0015) after a trademark check; D70–D80: local-model lanes and an
   overnight queue in v0.1 (ADR 0016, S0.8 spike, S5b), blast radius, reuse, adapters, comments, code standards,
   self-tests from markdown, no tests on prod, test tiers, positioning. D47 paused, resumes next.
+- 2026-12-10 — D47 settled in three rounds: four signals, 3× over 2+ sessions, explicit statements offered at
+  once and the rest at the retro, a 50-line profile, everything decays, project rules win. D81 + ADR 0017: a
+  `learning-integrity` floor keeps learning away from enforcement. D52 amended: feedback is the first question of
+  the next round (P19).

@@ -101,12 +101,12 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D44 | **File classes** (source / test / exempt) come from each stack adapter's default patterns, overridden by config globs (`files.source`, `files.test`, `files.exempt`). Files nothing matches count as **source** | ✅ |
 | D45 | `/rollcage:mod` renamed **`/rollcage:customize`** (clearer; "update" would read as updating the plugin version) | ✅ |
 | D46 | **Building Rollcage feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone | ✅ |
-| D47 | **Rollcage adapts to each user the same way** (§11.2): it notices signals (repeated corrections, the same override again and again, free-text answers that change a recommendation, "I prefer …"), keeps them as candidates with evidence, and proposes them at the retro. Only human-approved candidates take effect, as a personal profile or project rules. Adaptation never weakens enforcement (that stays `/rollcage:customize` + promote, D41) and every learned preference is visible and reversible. Mechanics in §15 | proposed |
+| D47 | **Rollcage adapts to each user the same way** (§11.2): four signals (explicit statements, repeated corrections, repeated choices, free-text interview answers that change the recommendation) are kept as candidates with short evidence. An explicit statement is offered at once in one line; an implicit signal becomes a proposal after 3 occurrences over 2+ sessions, shown at the retro one block per proposal. Approved preferences go to `~/.claude/rollcage/profile.md` (fixed sections, 50-line cap) or project rules; project rules win, noted once per session. Everything decays: candidates after 30 days without a new signal; a preference that shaped nothing for 90 days, or that the user went against 3 times, is proposed for removal. Never weakens enforcement (D81) | ✅ |
 | D48 | **Background results** (§4.1): anything Rollcage runs or watches that finishes in the background is shown where the user already looks: a live statusline chip first; without one, a one-shot line at the next prompt or tool call (then cleared); always kept in `/rollcage:status` and the step report. Adds two verbs to D42, **done** (green) and **failed** (red), for background results only. Failures and warnings always show; successes are batched; each result shows once. Failures also reach Claude as plain text | ✅ |
 | D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/rollcage:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/rollcage:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
 | D50 | **Usage by source** (§10, §10.1): the ledger tags tokens by source: `work`, and Rollcage's own overhead as `rules`, `hook-context`, `skills`, `gate-rework`, `reports`. `/rollcage:usage`, every retro and the postmortem show the overhead as tokens and % of total, cached vs uncached. Documented fields only, attribution approximate, local only (no telemetry) | ✅ |
 | D51 | **PLAN.md checkboxes kept live, enforced on every project** (§4): entering a step sets its marker to `[~]`; the step can't be reported done, and the next step can't start, until its marker is `[x]` (or `[!]` with the reason) and the sprint header agrees. The engine checks that PLAN.md and the step state agree (PLAN.md parser, S3). **Floor** (ADR 0012); bypass: one human override with a reason. The NOTES.md part of the `docs` gate keeps the D9 ladder | ✅ |
-| D52 | **Feedback pause between interview rounds** (§7): after each round of questions, `/rollcage:plan` asks in plain text "Any feedback before the next round?" and waits. Feedback is recorded like an answer; conflicts are surfaced | ✅ |
+| D52 | **Feedback between interview rounds** (§7): the first question of each next round is "Any feedback on round n?", with a one-line summary of that round's answers; after the last round it comes with the closing summary. Feedback is recorded like an answer; conflicts are surfaced. (Amended 2026-12-10, owner feedback: was a separate plain-text stop) | ✅ |
 | D53 | **Time estimates on every plan, never dates** (§3.4, §10): every step has `Estimate: N h`; every sprint header shows the sum. Actual active time is always recorded (session timestamps, idle gaps > 15 min removed) and shown against the estimate in step reports, retros and the postmortem. **Overrun alerts are opt-in** (`time.alerts: true`, default off): notice at 100%, ask at 150% (re-estimate, split or carry on). Time never blocks on its own | ✅ |
 | D54 | **Planning first** (§7): all planning happens before development. A plan can't be approved while open questions remain. No interview rounds during development: a non-blocking question is parked in the step report and settled at the sprint retro; a blocking one marks the step `[!]` and stops. The first interview round asks what the user already knows they'll want later | ✅ |
 | D55 | **Adoption audit checklist** (§6.1–6.2): fixed checklist; risk rubric for critical untested code, confirmed by the human; static test map + existing coverage; critical first, then checklist order; audit cost estimated, then asked; adopt-as-is keeps criticals visible; closed items re-checked at the Sprint 0 retro | ✅ |
@@ -135,6 +135,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D78 | **No tests on prod** (§4.3, ADR 0012/0013 amended): on a production host, test commands are denied in every profile, incident mode included. Extensions load there only if their manifest says `prodSafe: true` (default false), so test tools such as jackstand never run on prod | ✅ |
 | D79 | **Test tiers during a step** (§4): while working, Claude runs the critical tests (`tests.critical`) plus the tests of the touched and dependent areas (adapter maps area → tests); the full suite runs before a step can be `[x]` | ✅ |
 | D80 | **Positioning** (§1): main goal, good engineering for developers of any skill level (cooperative tool and process, code integrity, tests worth having); second goal, a streamlined process. README leads with both | ✅ |
+| D81 | **Learning never weakens integrity** (§11.2, ADR 0017): only allowlisted areas can be learned (explanations, tone, message density, workflow habits such as interview depth or report length). A signal about gates, tests, approvals, standards or severity is never proposed; one line points to `/rollcage:customize`, where D57 and the floors apply. The `learning-integrity` **floor** rejects any profile or learned-rule line outside the allowlist, hand-written ones included | ✅ |
 
 ## 3. Architecture
 
@@ -178,6 +179,8 @@ check (D57). Engineering-standard keys (D58–D66), all enforcement keys: `check
 `data.production`, `production.{hosts,markerFile}`. D70–D79 add `lanes.backends` (`claude` or `local` with an
 endpoint), `overnight.{window,deferWhile,skipOnBattery}`, `architecture.adapters`, `tests.critical`, and the
 extension manifest's `prodSafe`. Enforcement keys among them: `architecture.adapters`, `tests.critical`.
+D47 adds `learning.enabled` (default true; off = no candidates collected, approved preferences still load). Not an
+enforcement key; learning thresholds and decay are fixed, not config.
 
 ### 3.3 State
 `.rollcage/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
@@ -270,6 +273,7 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | architecture | Edit/Write on source | warn / ask / deny | D74: once `architecture.adapters` is declared, an I/O or third-party import outside the adapter folders, or the core importing an adapter → flagged. Undeclared → advice only |
 | comments | step end | warn / ask / deny | D75: on lines added this step: restating code, AI narration, changelog comments, commented-out code. `keep: <reason>` exempts |
 | code-standards | step end | warn / ask / deny | D76: swallowed errors, nondeterministic tests (sleeps, real network, real clock, unseeded random), hard-coded config or secrets in logs, dead code, unformatted files, files outside the declared layout (notice) |
+| learning-integrity | proposal creation, loading the profile and learned rules, Edit/Write on them | **floor** | D81: a line outside the learning allowlist is neither loaded nor written; the message names the file and line. A line must sit in an allowlisted section and must not name a gate id, profile or severity, or match a disable pattern (skip / stop / disable / ignore / don't + an enforcement word: test, gate, review, approval, check). No override; enforcement changes go through `/rollcage:customize` + promote (D57) |
 | self-protect | Edit/Write/Bash | **floor** | live Rollcage config/extensions/plugin files → deny. No override; human route: stage with `/rollcage:customize`, then `/rollcage:promote` |
 
 **Severities** (D9, D41): `warn / ask / deny` = coach / guided / strict. A **floor** denies in every profile; its
@@ -440,7 +444,8 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    skipped and listed as "assumed: …".
    Every round offers **"use the recommended answers for the rest"**: those are recorded as defaults and listed
    for review at the first retro.
-3. **Feedback pause** (D52): after each round, ask in plain text "Any feedback before the next round?" and wait.
+3. **Feedback** (D52): the first question of the next round is "Any feedback on round n?", with a one-line summary
+   of its answers; after the last round it comes with the closing summary.
 4. **Answer the user's questions in plain language** inside the plan.
 5. **Decision log**: numbered decisions with status and a one-line why. Free-text answers are recorded faithfully;
    conflicts with earlier decisions are surfaced, not silently resolved.
@@ -591,8 +596,9 @@ figures come only from the statusline's list-price estimate.
 
 ## 11. Memory and learning
 - Per project: Claude Code's native auto memory, unchanged.
-- Across projects: `~/.claude/rules/rollcage-lessons.md` (native global rules), capped (~60 lines). The sprint
-  retro proposes lessons; the human approves them.
+- Across projects: `~/.claude/rules/rollcage-lessons.md` (native global rules), capped (~60 lines): engineering
+  lessons, "what to do". The sprint retro proposes lessons in the same list as profile proposals (§11.2), each
+  labelled with its file; the human approves them.
 
 ### 11.1 Learning from building Rollcage (D46)
 How the owner and Claude work together on this repo is evidence for Rollcage's standards.
@@ -602,20 +608,43 @@ How the owner and Claude work together on this repo is evidence for Rollcage's s
 - **Promote:** an approved decision (D-number when it changes the design). It lands in the core rules, a skill
   or a gate, with a test when a gate can check it. Personal taste goes to config or setup questions instead.
 
-### 11.2 Adapting to each user (D47, proposed)
-Rollcage runs the same loop for its users:
-1. **Notice:** signals from the user's own messages and actions: the same correction twice, the same gate
-   overridden repeatedly, question answers typed as free text that change the recommended option, explicit
-   statements ("I prefer…", "don't…").
-2. **Keep as candidates** with evidence (quote, date, count) in `.rollcage/state/candidates.jsonl`; nothing
-   changes yet.
-3. **Propose** at the retro (or when the same signal reaches a threshold): "You've changed X three times; make it
-   your default?" with the evidence.
-4. **Apply only on approval**, to the user's profile (`~/.claude/rollcage/profile.md`: explanation style, tone,
-   message density, workflow habits) or to project rules. Within the D36 write footprint.
-5. **Limits:** adaptation can tune how Rollcage talks and works, never what it enforces (gate changes stay
-   `/rollcage:customize` + promote). Every learned preference is listed, `/rollcage:why` names the preference
-   that shaped a message, and each can be undone.
+### 11.2 Adapting to each user (D47, D81)
+Rollcage runs the same loop for its users. It can tune how Rollcage talks and works with you, never what it
+enforces.
+1. **Notice** four signals: explicit statements ("I prefer…", "don't…", "always…"); the same correction made more
+   than once; repeated choices (the same override, the same non-recommended option, "recommended for the rest");
+   free-text interview answers that change the recommended option.
+2. **Keep as candidates** in `.rollcage/state/candidates.jsonl` (local, gitignored): a one-line paraphrase, a quote
+   of at most ~100 characters, dates, count. Nothing changes yet.
+3. **Propose.** An explicit statement gets one line at once:
+   `[rollcage] notice · learning: save "short reports" as your preference? → yes · no`.
+   An implicit signal becomes a proposal after 3 occurrences over 2+ sessions and waits for the retro (D54), in the
+   same list as cross-project lessons, one block per proposal:
+   ```
+   [rollcage] notice · learning: 2 proposals
+   1. Interview depth → quick by default
+      Where: profile.md · Workflow habits
+      Why:   chose "recommended for the rest" at round 1, 4× over 3 sessions
+      → approve · decline · not yet
+   2. Remove: "explain tradeoffs at length"
+      Where: profile.md · Explanations
+      Why:   shaped nothing in 90 days
+      → remove · keep
+   ```
+4. **Apply only on approval**, to `~/.claude/rollcage/profile.md` or to project rules, within the D36 write
+   footprint. The profile has fixed sections (Explanations, Tone, Message density, Workflow habits), one line per
+   preference with its date, at most 50 lines; at the cap the retro asks which line to drop. Project rules win over
+   the profile; the set-aside preference is noted once per session.
+5. **Forget.** Everything decays: a candidate with no new signal for 30 days is dropped; a preference that shaped
+   nothing for 90 days, or that the user went against 3 times, is proposed for removal at the retro.
+   `/rollcage:why` names the preference that shaped a message (the same attribution tracks use),
+   `/rollcage:status` lists them, and each can be undone.
+6. **Integrity** (D81, ADR 0017). Only the areas above can be learned. A signal about gates, tests, approvals,
+   standards or severity ("stop running the tests", "skip the review") never becomes a candidate; Rollcage answers
+   once with `→ to change enforcement: /rollcage:customize` (D57, floors locked). The `learning-integrity` floor
+   checks every profile and learned-rule line on load and on write, so a hand-edited line outside the allowlist is
+   ignored and reported with its line number. The profile only shapes what Claude reads, never what the engine
+   enforces; the floor is the second line of defence.
 
 ## 12. Visual identity
 One system across statusline, banner, output style, README and social card.
@@ -700,6 +729,14 @@ crashed nightly (deferred until the window ends, then skipped and reported) · n
 `[x]`, D79) · a deliberate "why" comment matching a slop pattern (`keep: <reason>`) · a machine first detected as
 prod mid-session (test commands denied from then on; asked once if uncertain, D66).
 
+Learning (D47, D81): an explicit statement aimed at enforcement ("stop running the tests") → one customize pointer,
+never a candidate · a hand-edited profile line outside the allowlist → ignored and reported with its line number ·
+a learnable line that trips a disable pattern ("don't stop to explain test output") → rejected with the reason;
+reword it · profile at 50 lines → the retro asks which line to drop before adding · a preference that contradicts
+a project rule → the project wins, noted once per session · opposite answers to the same signal in two projects →
+project rules in each, never proposed for the profile · `learning.enabled: false` → nothing collected, approved
+preferences still load.
+
 ## 14. Testing Rollcage
 Test-first with vitest:
 1. unit: gates, parser, config, state, UI rendering
@@ -716,6 +753,9 @@ Test-first with vitest:
    plain-English scenarios in `test/scenarios/*.md`, run with `claude -p --plugin-dir .` on a temp fixture copy,
    asserting on hook decisions, N runs each, transcripts kept. Overnight on the local backend (D71); once on Claude
    before each release, started by the human.
+10. **learning-integrity** tests (D81): the allowlist parser on fixture profiles (valid, outside a section,
+   disable patterns, 51 lines); enforcement-shaped statements never become candidates; a hand-edited bad line is
+   ignored and reported; decay timings with a fake clock.
 Dogfooding from Sprint 2.
 
 ## 15. Open questions (settle before Sprint 0 starts)
@@ -724,8 +764,8 @@ Dogfooding from Sprint 2.
   2026-12-10 (D55, §6)
 - ~~Engineering standards: severities and details for static checks, new dependencies, debug leftovers, step size,
   regression tests for bugs, review lenses, breaking changes, data safety~~ settled 2026-12-10 (D57–D66, §4.2–4.3)
-- Adaptive learning (D47): exact signals and thresholds, profile format and cap, how proposals are shown, how
-  personal and project preferences combine
+- ~~Adaptive learning (D47): exact signals and thresholds, profile format and cap, how proposals are shown, how
+  personal and project preferences combine~~ settled 2026-12-10 (D47, D81, §11.2)
 - Conversational-approval phrase list + negation rules, with test cases from real messages
 - Minimum Claude Code version policy + full `doctor` checklist
 - Config schema v1 (every key, defaults, which keys count as enforcement)

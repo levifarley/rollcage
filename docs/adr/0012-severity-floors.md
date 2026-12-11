@@ -1,6 +1,6 @@
 # ADR 0012: Severity floors for high-cost gates
 
-- Status: Accepted (D41; with D42–D45 from the same walkthrough; amended by D49, D51, D57, D59, D64–D66, D78)
+- Status: Accepted (D41; with D42–D45 from the same walkthrough; amended by D49, D51, D57, D59, D64–D66, D78, D81)
 - Date: 2026-12-10
 - Refines: ADR 0007 (strict by default) and D9 (profiles), D12 (Windows opt-out), D32 (context hygiene), D40 (one session per project)
 
@@ -19,6 +19,7 @@ These gates have a **floor**: they deny in every profile.
 - `prod-host` (D66, added 2026-12-10): on a production host no planning or building step starts. The only route is the human-only `/rollcage:incident "reason"` (ADR 0013).
 - `prod-host`, tests and extensions (D78, added 2026-12-10): on a production host test commands are denied in every profile, incident mode included, and extensions without `prodSafe: true` don't load. No bypass.
 - `data-safety` aimed at production (D65, added 2026-12-10): a command or test config targeting a host or URL in `data.production` is denied. Bypass: one-time override per command.
+- `learning-integrity` (D81, added 2026-12-10): a profile or learned-rule line outside the learning allowlist is neither loaded nor written (ADR 0017). No bypass; enforcement changes go through `/rollcage:customize` + promote.
 
 **Ask floors** ask in every profile (coach asks too) and deny in strict: `test-integrity`, `deps` (D59), `breaking` (D64) and destructive data commands in `data-safety` (D65). All other gates keep the D9 ladder.
 

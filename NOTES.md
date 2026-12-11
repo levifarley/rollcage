@@ -3,6 +3,23 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-10 — Adaptive learning mechanics (D47, D81, D52 amended)
+- D47 settled in three interview rounds. All four signals count; implicit ones need 3 occurrences over 2+ sessions.
+  Explicit statements are offered at once, everything else waits for the retro (D54).
+- Owner chose "everything decays": candidates after 30 quiet days, unused preferences after 90. Tradeoff: Rollcage
+  may ask about stable preferences that just didn't come up.
+- Evidence is a short paraphrase and a quote of at most ~100 characters. Weaker at the retro than full quotes, but
+  keeps secrets and personal details out of state.
+- Assumed, not asked: a preference the user goes against 3 times is also proposed for removal. Check at the first
+  retro.
+- Owner feedback between rounds: learning must never weaken Rollcage's core integrity (D81, ADR 0017). An allowlist
+  plus a `learning-integrity` floor checked on load, so hand edits are covered too. Tradeoff: the keyword match
+  errs toward rejecting harmless lines, which then need rewording.
+- Owner feedback: putting the feedback question in the next round's questions worked better than a separate
+  stop. D52 amended.
+- The rename step's memory copy hadn't happened; done in this step.
+- → practice candidate: P19 (promoted directly by the owner, D52 amended).
+
 ## 2026-12-10 — Renamed to Rollcage; standards round 2 (D69–D80)
 - The project was called **ClaudeMod**. Anthropic's trademark guidelines and the Agent SDK branding rules don't allow
   a name built on "Claude" (or an asterisk glyph like Claude's) without permission, so it was renamed before any code
