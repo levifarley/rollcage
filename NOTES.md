@@ -20,6 +20,9 @@ Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level dec
 - Owner side notes: D131 (local lanes show usage marked `local · free`), D132 (all build work in background
   agents; chat stays free; interviews stay structured; amends D121, P57), production-grade review item (13 points,
   incl. live usage tracking).
+- Owner after the report: map everything Claude Code exposes before more spikes ("we need to know what we are
+  working with"); S0.0 added, live spikes `[!]` waiting on it; D133 (amends D104), P58. Live usage tracking
+  moved into S0.0.
 - Assumed, not asked: `spikes/docs/`; S0.6 finding written by the main session from read-only observation; S0.6
   `[x]` with the live run on the checklist; D131's `local · free` wording.
 

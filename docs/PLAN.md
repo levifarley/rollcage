@@ -65,6 +65,21 @@ S0.4 and S0.8 kits and writes one `spikes/OWNER-CHECKLIST.md`; the owner runs it
 root, terminals, local model); a last agent turns the captures into fixtures and findings. Each spike folder holds
 only `FINDING.md` afterwards.
 
+### S0.0 — Claude Code capability map  `[ ]`
+- Goal (owner, 2026-12-11, D133): one map of everything Claude Code exposes, each entry sourced (doc URL or live
+  probe) with what it is, what the plugin can do with it, and its plan impact (decisions it changes, features it
+  adds, spikes it settles or makes unneeded)
+- Areas: hook events, inputs and outputs (all 35); tools and their inputs; settings and managed settings; plugin
+  parts (skills, commands, agents, output styles, hooks, MCP, LSP, statusline, marketplace); CLI (`-p`,
+  `plugin validate/details/eval`, `--plugin-dir`, `/reload-plugins`); Agent SDK; session files on disk
+  (transcripts, usage); telemetry (OpenTelemetry metrics); statusline input (incl. `version`, rate limits)
+- Owner question: can usage be tracked live (per agent, total, % of the plan limit, reset time), and from which
+  source? If so: live usage % on agent chips and in the metrics
+- Reuses `spikes/docs/FINDING.md` and the spike findings; open live checks stay on `spikes/OWNER-CHECKLIST.md`.
+  Runs as background agents (D132)
+- Done when: `docs/CAPABILITIES.md` covers every area; a plan-impact list (decisions to amend, new items, spikes
+  dropped or changed) is ready for the owner's interview round
+
 ### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[x]`
 - Goal: a clean public repo that already enforces the rename rule (D35)
 - Tests first: brand-leak test (fails when the brand string appears outside brand.json and the allowlist);
@@ -103,7 +118,7 @@ only `FINDING.md` afterwards.
   files with rule-stating index lines; staged `/continue` opens the item's memory files whole; P48 + D47 note.
   23 tests green, typecheck clean, brand scan clean.
 
-### S0.2 — Hook fixture capture  `[~]`
+### S0.2 — Hook fixture capture  `[!]` waits on S0.0
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
@@ -119,17 +134,17 @@ only `FINDING.md` afterwards.
   switched with no consent prompt; check the other modes and whether a hook can switch alone (D106)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
-### S0.3 — Managed-environment install  `[~]`
+### S0.3 — Managed-environment install  `[!]` waits on S0.0
 - Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
   `allowManagedHooksOnly`, using a throwaway hello-world plugin
 - Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
 
-### S0.3b — Live dev loop spike (D39)  `[~]`
+### S0.3b — Live dev loop spike (D39)  `[!]` waits on S0.0
 - Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
   agents and output style; timing of the launcher plus a channel switch (latency added per hook)
 - Done when: findings recorded and ADR 0011 updated
 
-### S0.4 — Statusline rendering  `[~]`
+### S0.4 — Statusline rendering  `[!]` waits on S0.0
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
   composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
   style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
@@ -155,13 +170,13 @@ only `FINDING.md` afterwards.
   Lanes must detect failed isolation and fall back to serial. The integrate flow is in `spikes/S0.6/FINDING.md`;
   an unsandboxed live run is on the owner checklist
 
-### S0.7 — Latency, advisory mode, evals  `[~]`
+### S0.7 — Latency, advisory mode, evals  `[!]` waits on S0.0
 - Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow
   and a first `claude -p --plugin-dir .` scenario run (D77); Rollcage's token overhead per source (D50) on a
   scripted step. (Name check done early: D69, ADR 0015.)
 - Done when: four findings recorded; the §10.1 cost estimate replaced with measured numbers
 
-### S0.8 — Local backend spike (D70)  `[~]`
+### S0.8 — Local backend spike (D70)  `[!]` waits on S0.0
 - Goal: a Claude Code session pointed at a local Anthropic-compatible endpoint: do hooks fire unchanged (same
   inputs as the S0.2 fixtures)? How does a small local model do on one scripted `routine` step (time, retries,
   gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)?
@@ -176,8 +191,7 @@ budget, concurrency cap and rate-limit backoff. Professional baseline: (6) threa
 and deprecation policy for the plugin and config, (8) reproducible bundle and tagged releases, (9) privacy page, (10)
 accessibility (colour never the only signal), (11) Linux / macOS / WSL matrix, (12) failure drills (crashed hook,
 corrupt state, full disk, two sessions, no Node).
-Also (owner, 2026-12-11): (13) live usage tracking while agents run, everywhere (per agent and total, against the
-plan's usage limit and reset time); investigate what Claude Code exposes first.
+(13) live usage tracking while agents run: moved into S0.0 (owner, 2026-12-11).
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -342,3 +356,5 @@ Release checklist: re-record the demo if the message form, the statusline or the
   passes) and advisory mode, with evals and overhead on the checklist; kits and `spikes/OWNER-CHECKLIST.md` built for
   S0.2, S0.3, S0.3b, S0.4, S0.8. Owner side notes: D130 (no git while agents run), D131 (local lanes show usage
   marked local), D132 (all build work in the background); production-grade review item added.
+- 2026-12-11 — Capability map first (owner): S0.0 added; the live spikes wait on it (`[!]`). Mirrored as D133
+  (amends D104), P58.

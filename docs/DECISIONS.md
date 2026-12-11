@@ -108,7 +108,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D101 · README is a ~150-line landing page rendered from `scripts/readme/template.md` with brand fields; details in `docs/`.
 - D102 · The README stats block (decisions, amended or reversed, before code) is generated from the decision log; a test fails when stale.
 - D103 · Demo: one real feature in 60–90 s, asciinema, cuts marked, ≤ 4× speed, captioned with versions; re-recorded when the UI changes.
-- D104 · Build steps are written last: interview → plan approved → spikes → step breakdown with estimates → steps approved → build.
+- D104 · Build steps are written last: capability map (D133) → interview → plan approved → spikes → step breakdown with estimates → steps approved → build.
 - D105 · An owner-asked workflow change becomes a Rollcage default in the same step, mirrored by Claude without asking (D-number, DESIGN, PRACTICES); private setup excluded.
 - D106 · `/continue` recaps the next item and asks the opener; on a planning item outside plan mode Claude calls EnterPlanMode first; fires on commands, not phrases (every item since D129).
 - D107 · Options never need typed text: free text always goes in Other; the opener is Continue · Exit.
@@ -137,3 +137,4 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D130 · While background subagents or lanes run, tell the human "no git until they're done" and say when it's safe; the commit block comes after.
 - D131 · Local-backend lanes show token usage exactly like Claude lanes (chip, usage, reports), marked `local · free` instead of a cost; the ledger tags the backend.
 - D132 · Every approved step or spike runs as background subagents, even one; the main session talks, settles side notes, merges and reports; interviews stay structured.
+- D133 · Every plan starts by mapping what its platforms, tools and APIs expose (sourced, with plan impact); spikes test only what the map couldn't settle.
