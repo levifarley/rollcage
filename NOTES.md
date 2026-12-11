@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — `/continue` switches on every item (D129)
+- Owner: "when i /clear and /continue i keep forgetting to put in /plan mode. can that be done automatically…
+  you were able to do it earlier, and that was beautiful."
+- Cause: `/continue` step 2 switched only on a "planning item" (Pre-S0, step breakdown, interview, design). The
+  S0 spike wave wasn't on the list, so Claude ran tools without switching, although the wave opens with briefs
+  that need approval. Sorting items was a judgement call, and judgement calls drift.
+- Fix: `/continue` calls EnterPlanMode first on every item when the live mode isn't plan (staged in
+  `.rollcage/private/continue-SKILL.md`; the owner copies it in). Build steps pay one ExitPlanMode approval they
+  needed anyway (D119). CLAUDE.md Plan rule updated.
+- Still open for S0.2: whether a hook can switch without Claude, and whether `/clear` keeps plan mode (D88).
+- Assumed, not asked: the D129 number; P55 wording; marking S0.1b's `After commit:` done from the diff evidence
+  (the opener asking about it was interrupted).
+  → practice candidate: P55 (promoted directly by the owner).
+
 ## 2026-12-11 — Drift: standards moved to CLAUDE.md (D128)
 - Owner: "instead of playing whackamole with memory issues for standards we establish… drift is one of the
   biggest pain points for users with AI coding."

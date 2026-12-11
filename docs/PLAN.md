@@ -47,7 +47,12 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   Claude Code, lifecycle in every plan); DESIGN §3.7; D105 amended (Claude mirrors workflow changes without
   asking, rule in CLAUDE.md); D128 (standards live in always-loaded rules: CLAUDE.md "How we work", tested)
   After commit: the owner copies the staged `/continue` skill into `.claude/skills/continue/` and deletes the
-  18 moved memory files (the sandbox can't)
+  18 moved memory files (the sandbox can't). Carried (2026-12-11): the copy at 15:27 took the S0.1b version
+  (staged file changed at 15:44, D128), and the 18 files are still in Claude's memory folder; redo both. Done (2026-12-11): skill matches the staged copy,
+  memory holds only MEMORY.md and tangent-ideas.md
+- [x] `/continue` switches on every item (2026-12-11): D129 (amends D106), P55; CLAUDE.md Plan rule updated
+  After commit: the owner copies the staged `/continue` skill (`.rollcage/private/continue-SKILL.md`) into
+  `.claude/skills/continue/`
 
 ## S0 — Spikes + public skeleton  `[~]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -90,7 +95,8 @@ only `FINDING.md` afterwards.
 - Done when: the decision index exists and a test fails when a D-number is missing from it; CLAUDE.md has the
   commit rule; each index line states a rule; no memory file holds more than one
   topic; the staged skill opens the item's memory files; P48 recorded
-- After commit: the owner copies the staged `/continue` skill into `.claude/skills/continue/`
+- After commit: the owner copies the staged `/continue` skill into `.claude/skills/continue/`. Done (2026-12-11):
+  the live skill matched the staged copy (diff)
 - Status (2026-12-11): built and verified. docs/DECISIONS.md holds 123 one-line rules; its test (7 cases, parser
   limited to DESIGN §2 because the §6.1 audit table reuses `D1`/`D2`) was seen failing on the stub and on a
   planted missing D57. CLAUDE.md carries the commit rule and points to the index; memory split into 19 one-rule
@@ -307,3 +313,6 @@ Release checklist: re-record the demo if the message form, the statusline or the
   work" (Open, Ask, Plan, Build, End), one line each with its D/P ref; `test/docs/claude-md.test.ts` checks every
   ref is recorded and caps CLAUDE.md at 120 lines; moved memory files deleted (one source). Mirrored as D128:
   Rollcage users' standards go in `.rollcage/rules.md`, always loaded, never only in auto memory. P54.
+- 2026-12-11 — `/continue` switches on every item (owner): the planning-item test missed the S0 spike wave, so
+  the session ran tools before entering plan mode. `/continue` now calls EnterPlanMode first whatever the item;
+  build steps leave plan mode by approving the step's plan. Mirrored as D129 (amends D106), P55.

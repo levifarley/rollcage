@@ -62,8 +62,8 @@ Ask
   raise a dialog (D119).
 
 Plan
-- A planning item needs plan mode: if it's off, call EnterPlanMode before any other tool; check the live mode,
-  not the setting (D88, D106).
+- `/continue` and any planning item start in plan mode: if it's off, call EnterPlanMode before any other tool;
+  check the live mode, not the setting (D88, D106, D129).
 - All design is settled before building; mid-build ask only when blocked (→ `[!]`), other questions go in the
   step report (D54).
 - The plan file holds the final text and where it lands; approving the plan is the only approval (D86).

@@ -110,7 +110,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D103 · Demo: one real feature in 60–90 s, asciinema, cuts marked, ≤ 4× speed, captioned with versions; re-recorded when the UI changes.
 - D104 · Build steps are written last: interview → plan approved → spikes → step breakdown with estimates → steps approved → build.
 - D105 · An owner-asked workflow change becomes a Rollcage default in the same step, mirrored by Claude without asking (D-number, DESIGN, PRACTICES); private setup excluded.
-- D106 · `/continue` recaps the next item and asks the opener; on a planning item outside plan mode Claude calls EnterPlanMode first; fires on commands, not phrases.
+- D106 · `/continue` recaps the next item and asks the opener; on a planning item outside plan mode Claude calls EnterPlanMode first; fires on commands, not phrases (every item since D129).
 - D107 · Options never need typed text: free text always goes in Other; the opener is Continue · Exit.
 - D108 · One 8-section template: retro (half a page, `docs/retros/S<n>.md`) and postmortem (one page, `docs/POSTMORTEM.md`); PLAN.md closed out last.
 - D109 · No glyph: the gradient `[rollcage]` tag is the mark and shows the state (enforcing / advisory / off); shimmer only if S0.4 allows.
@@ -133,3 +133,4 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D126 · Updates only through Claude Code's plugin update; first session on a new version shows CHANGELOG lines once and migrates state after a backup.
 - D127 · Every plan covers install, setup, update and remove; the design can't close while one is open (n/a shown as assumed).
 - D128 · Standards live in an always-loaded committed rules file, one line each with its source; never only in auto memory; one source, capped, linted.
+- D129 · `/continue` calls EnterPlanMode first on every item when the live mode isn't plan; build steps leave it by approving the step's plan.
