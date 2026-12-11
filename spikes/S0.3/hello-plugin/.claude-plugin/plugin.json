@@ -1,0 +1,7 @@
+{
+  "name": "s03-hello",
+  "version": "0.0.1",
+  "description": "Throwaway spike S0.3: one hook writes a marker; one statusline script",
+  "author": { "name": "spike kit" },
+  "license": "MIT"
+}

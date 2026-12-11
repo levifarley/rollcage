@@ -125,7 +125,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D118 · `Done when:` ends at the commit; push or publish go on `After commit:`; `[x]` and logs are written before the commit block; the next opener confirms.
 - D119 · Command-driven: state changes only through commands and UI events; `/step` starts a step; approval only by ExitPlanMode, dialog answers or `/approve`.
 - D120 · Learning by context: at step reports and retros Claude proposes profile lines from the record, with evidence; nothing applies without approval.
-- D121 · Spikes and steps are subagent briefs; independent spikes run in parallel, each agent owns `spikes/<id>/`; only the main session edits the record.
+- D121 · Spikes and steps are subagent briefs; independent spikes run in parallel, each agent owns `spikes/<id>/`; only the main session edits the record (every step runs in the background since D132).
 - D122 · Planning opens with problem and solution; on a new project the name comes next, before architecture, checked against existing projects.
 - D123 · Rework ratio = earlier steps' source + test lines deleted or rewritten ÷ lines added (spikes, generated, `Removes:` excluded), in every report.
 - D124 · `/rollcage` = setup (once per user) + init (per project); init writes only `.rollcage/` and `.claude/settings.local.json`, then `/plan` or adoption.
@@ -134,3 +134,6 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D127 · Every plan covers install, setup, update and remove; the design can't close while one is open (n/a shown as assumed).
 - D128 · Standards live in an always-loaded committed rules file, one line each with its source; never only in auto memory; one source, capped, linted.
 - D129 · `/continue` calls EnterPlanMode first on every item when the live mode isn't plan; build steps leave it by approving the step's plan.
+- D130 · While background subagents or lanes run, tell the human "no git until they're done" and say when it's safe; the commit block comes after.
+- D131 · Local-backend lanes show token usage exactly like Claude lanes (chip, usage, reports), marked `local · free` instead of a cost; the ledger tags the backend.
+- D132 · Every approved step or spike runs as background subagents, even one; the main session talks, settles side notes, merges and reports; interviews stay structured.

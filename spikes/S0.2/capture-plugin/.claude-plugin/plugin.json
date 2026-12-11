@@ -1,0 +1,7 @@
+{
+  "name": "s02-capture",
+  "version": "0.0.1",
+  "description": "Throwaway spike S0.2: captures every hook input and probes hook output channels",
+  "author": { "name": "spike kit" },
+  "license": "MIT"
+}

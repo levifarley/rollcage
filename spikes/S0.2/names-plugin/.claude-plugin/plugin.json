@@ -1,0 +1,7 @@
+{
+  "name": "s02-names",
+  "version": "0.0.1",
+  "description": "Throwaway spike S0.2: tests whether bare core names (/status, /plan, /doctor, /continue) and a hub name resolve to plugin skills",
+  "author": { "name": "spike kit" },
+  "license": "MIT"
+}

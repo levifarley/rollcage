@@ -1,0 +1,7 @@
+.cache/
+captures/
+out/
+active
+fake-mode
+compose-mode
+hide

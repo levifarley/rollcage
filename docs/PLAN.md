@@ -103,7 +103,7 @@ only `FINDING.md` afterwards.
   files with rule-stating index lines; staged `/continue` opens the item's memory files whole; P48 + D47 note.
   23 tests green, typecheck clean, brand scan clean.
 
-### S0.2 — Hook fixture capture  `[ ]`
+### S0.2 — Hook fixture capture  `[~]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
@@ -119,44 +119,65 @@ only `FINDING.md` afterwards.
   switched with no consent prompt; check the other modes and whether a hook can switch alone (D106)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
-### S0.3 — Managed-environment install  `[ ]`
+### S0.3 — Managed-environment install  `[~]`
 - Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
   `allowManagedHooksOnly`, using a throwaway hello-world plugin
 - Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
 
-### S0.3b — Live dev loop spike (D39)  `[ ]`
+### S0.3b — Live dev loop spike (D39)  `[~]`
 - Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
   agents and output style; timing of the launcher plus a channel switch (latency added per hook)
 - Done when: findings recorded and ADR 0011 updated
 
-### S0.4 — Statusline rendering  `[ ]`
+### S0.4 — Statusline rendering  `[~]`
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
   composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
   style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
   event or only on the next message (D48 result chips); whether it refreshes fast enough for the tag shimmer (D109)
 - Done when: findings + a screenshot; fallback ladder confirmed; compose behaviour confirmed
 
-### S0.5 — Revert check in the sandbox  `[ ]`
-- Goal: run "new tests against the pre-change source" in a sandboxed scratch copy for Node/TS, Python, PHP
+### S0.5 — Revert check in the sandbox  `[x]`
+- Goal: run "new tests against the pre-change source" in a sandboxed scratch copy, stack-neutral (owner,
+  2026-12-11: any language and stack, no lock-in): the mechanism copies files and runs the project's own test
+  command as an opaque string; shown on every stack installed here (Node/TS, Python, shell-only)
 - Done when: time + disk cost measured on a small and a medium repo; the approach is chosen (full copy, hardlinks,
   or per-file overlay)
+- Finding (2026-12-11): stack-neutral, proven on Node/TS, Python and shell. A full copy outside the project
+  (no `.git`, timestamps kept), reverted files written fresh with a future mtime, a control run that must pass
+  first, and a scan for the absolute root path. Hardlinks write through and symlink overlays give wrong answers.
+  Measured 0.4 s / 162 MB to 1.5 s / 575 MB (warm). Details in `spikes/S0.5/FINDING.md`
 
-### S0.6 — Worktree lanes without agent git  `[ ]`
+### S0.6 — Worktree lanes without agent git  `[x]`
 - Goal: worktree-isolated subagents in a git-denied environment; what the human must run to integrate
 - Done when: finding + the integrate flow sketched
+- Finding (2026-12-11): in the sandbox, Claude Code's worktree isolation creates the worktree (from the last
+  commit, no untracked or ignored files) and then refuses to run the agent; the leftover is locked (`remove -f -f`).
+  Lanes must detect failed isolation and fall back to serial. The integrate flow is in `spikes/S0.6/FINDING.md`;
+  an unsandboxed live run is on the owner checklist
 
-### S0.7 — Latency, advisory mode, evals  `[ ]`
+### S0.7 — Latency, advisory mode, evals  `[~]`
 - Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow
   and a first `claude -p --plugin-dir .` scenario run (D77); Rollcage's token overhead per source (D50) on a
   scripted step. (Name check done early: D69, ADR 0015.)
 - Done when: four findings recorded; the §10.1 cost estimate replaced with measured numbers
 
-### S0.8 — Local backend spike (D70)  `[ ]`
+### S0.8 — Local backend spike (D70)  `[~]`
 - Goal: a Claude Code session pointed at a local Anthropic-compatible endpoint: do hooks fire unchanged (same
   inputs as the S0.2 fixtures)? How does a small local model do on one scripted `routine` step (time, retries,
   gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)?
 - Done when: findings recorded and ADR 0016 confirmed or revised; if hooks don't fire, local lanes are re-planned
   before S1
+
+## Production-grade review (owner, 2026-12-11)  `[ ]`
+Interview, in plan mode, after the S0 spike wave and before the step breakdown. Settle which of these become
+decisions. Lanes safety: (1) overlapping `Touches:` between lanes, (2) shared resources (ports, test databases,
+caches, `.env`), (3) re-test after integrate and merge order, (4) failure isolation and lane cleanup, (5) a wave
+budget, concurrency cap and rate-limit backoff. Professional baseline: (6) threat model + `SECURITY.md`, (7) semver
+and deprecation policy for the plugin and config, (8) reproducible bundle and tagged releases, (9) privacy page, (10)
+accessibility (colour never the only signal), (11) Linux / macOS / WSL matrix, (12) failure drills (crashed hook,
+corrupt state, full disk, two sessions, no Node).
+Also (owner, 2026-12-11): (13) live usage tracking while agents run, everywhere (per agent and total, against the
+plan's usage limit and reset time); investigate what Claude Code exposes first.
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -316,3 +337,8 @@ Release checklist: re-record the demo if the message form, the statusline or the
 - 2026-12-11 — `/continue` switches on every item (owner): the planning-item test missed the S0 spike wave, so
   the session ran tools before entering plan mode. `/continue` now calls EnterPlanMode first whatever the item;
   build steps leave plan mode by approving the step's plan. Mirrored as D129 (amends D106), P55.
+- 2026-12-11 — S0 spike wave, session 1 (D121): five background agents. Docs research, S0.5 and S0.6 have
+  findings (S0.5 and S0.6 `[x]`); S0.7 has latency (Node startup misses p95 80 ms in the sandbox, only a snapshot
+  passes) and advisory mode, with evals and overhead on the checklist; kits and `spikes/OWNER-CHECKLIST.md` built for
+  S0.2, S0.3, S0.3b, S0.4, S0.8. Owner side notes: D130 (no git while agents run), D131 (local lanes show usage
+  marked local), D132 (all build work in the background); production-grade review item added.

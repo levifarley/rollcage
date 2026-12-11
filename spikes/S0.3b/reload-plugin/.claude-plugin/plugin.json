@@ -1,0 +1,7 @@
+{
+  "name": "s03b-reload",
+  "version": "0.0.1",
+  "description": "Throwaway spike S0.3b: reload behaviour of skills, agents, output style and hooks; hook runs through a channel launcher",
+  "author": { "name": "spike kit" },
+  "license": "MIT"
+}

@@ -72,10 +72,13 @@ Plan
 - A mid-step idea gets one line and is settled after the step: small at once, larger as a new item (D87).
 
 Build
-- Independent spikes and steps run as subagents, one each, writing only `spikes/<id>/` (or their lane); human
-  parts go in one `spikes/OWNER-CHECKLIST.md`; only the main session edits the record (D121).
+- Every approved step and spike runs as background subagents, even a single one, writing only `spikes/<id>/` (or
+  their lane); the main session stays free to talk, settles side notes, merges and reports; human parts go in one
+  `spikes/OWNER-CHECKLIST.md`; only the main session edits the record (D121, D132).
 - PLAN.md: `[~]` at a step's first edit; `[x]` and the progress log before the commit block; push or publish go
   on `After commit:` and the next opener asks about it (D51, D118).
+- Background agents running: tell the owner at launch "no git until I say they're done", say when it's safe; the
+  commit block comes after that (D130).
 
 End
 - Step report, in order: what changed · every plan item done or skipped with a reason, including outside the repo

@@ -3,6 +3,26 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — S0 spike wave, session 1 (D121; D130–D132)
+- Five background agents: docs research, S0.5, S0.6 (launch refused), S0.7, kits + owner checklist. Findings in
+  `spikes/*/FINDING.md`; the kits stay for the owner's sitting (keep: owner runs them; session 2 deletes them).
+- S0.5: owner wants any language and stack, no lock-in (same goal for jackstand). Proven stack-neutral; full copy
+  + future mtime + control run + root-path scan. A Python `.pyc` race gave wrong answers 8/9 without the mtime bump.
+- S0.6: worktree isolation fails in the sandbox and leaves a locked worktree; the owner cleaned it with `-f -f`.
+  Cause: sandbox placeholders, incl. `.git/config.lock`, which also broke the owner's git config write.
+- Sandbox placeholders made `git status` list 20 fake files while agents ran → D130 (owner): no git while agents
+  run; the commit block comes after. P56.
+- S0.7: plain Node startup misses p95 < 80 ms in the sandbox (66/83 ms bare); only a V8 snapshot passes (46 ms).
+  Open for the owner: Node floor ≥ 20 vs ≥ 22 (D1, Node 20 is end of life), snapshot vs a looser target.
+  `claude plugin eval` publishes its report unless `--no-publish`.
+- Docs: no hook input carries the version (the statusline input does); a hook can switch to plan mode only via a
+  PermissionRequest `setMode`; `initialUserMessage` is not documented for the interactive terminal (D116 at risk).
+- Owner side notes: D131 (local lanes show usage marked `local · free`), D132 (all build work in background
+  agents; chat stays free; interviews stay structured; amends D121, P57), production-grade review item (13 points,
+  incl. live usage tracking).
+- Assumed, not asked: `spikes/docs/`; S0.6 finding written by the main session from read-only observation; S0.6
+  `[x]` with the live run on the checklist; D131's `local · free` wording.
+
 ## 2026-12-11 — `/continue` switches on every item (D129)
 - Owner: "when i /clear and /continue i keep forgetting to put in /plan mode. can that be done automatically…
   you were able to do it earlier, and that was beautiful."

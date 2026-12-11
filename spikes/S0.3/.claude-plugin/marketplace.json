@@ -1,0 +1,8 @@
+{
+  "name": "s03-spikes",
+  "owner": { "name": "spike kit" },
+  "description": "Local marketplace for the S0.3 managed-install spike",
+  "plugins": [
+    { "name": "s03-hello", "source": "./hello-plugin", "description": "hello-world hook + statusline" }
+  ]
+}

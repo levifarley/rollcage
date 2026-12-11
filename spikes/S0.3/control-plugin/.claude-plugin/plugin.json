@@ -1,0 +1,7 @@
+{
+  "name": "s03-control",
+  "version": "0.0.1",
+  "description": "Throwaway spike S0.3 negative control: NOT force-enabled; its hook should be blocked under allowManagedHooksOnly",
+  "author": { "name": "spike kit" },
+  "license": "MIT"
+}

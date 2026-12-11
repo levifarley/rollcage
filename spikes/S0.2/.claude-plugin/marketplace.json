@@ -1,0 +1,9 @@
+{
+  "name": "s02-spikes",
+  "owner": { "name": "spike kit" },
+  "description": "Local marketplace for the S0.2 spike plugins (used only when a managed drop-in must force-enable them)",
+  "plugins": [
+    { "name": "s02-capture", "source": "./capture-plugin", "description": "hook capture + output-channel probes" },
+    { "name": "s02-names", "source": "./names-plugin", "description": "bare-name probes" }
+  ]
+}

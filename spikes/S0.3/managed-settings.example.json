@@ -1,0 +1,8 @@
+{
+  "allowManagedHooksOnly": true,
+  "extraKnownMarketplaces": {
+    "s03-spikes": { "source": { "source": "directory", "path": "__REPO__/spikes/S0.3" } }
+  },
+  "enabledPlugins": { "s03-hello@s03-spikes": true },
+  "statusLine": { "type": "command", "command": "node __REPO__/spikes/S0.3/hello-plugin/statusline.mjs" }
+}
