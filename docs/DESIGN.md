@@ -38,6 +38,10 @@ The README leads with both, in that order.
 | Enforce | hook gates that return allow / ask / deny with a reason and a next step | deterministic; Claude can't talk its way past them |
 | Verify | sandboxed commands Claude runs (tests, revert checks), observed by hooks | "it should work" is not a result |
 
+**Better input, better output.** An AI writes better code from a better plan. Rollcage puts the effort up front: an
+interview that settles the design, spikes that test risky assumptions, then build steps written from all of it.
+Each step is small, has a test, and can be checked off.
+
 Rollcage is **guardrails for a cooperating agent, not a security boundary.** Real containment comes from
 Claude Code's sandbox and OS permissions. The README says this plainly.
 
@@ -100,7 +104,7 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D43 | **Red means the right failure**: the observed failing run for `tdd-red-first` must fail on an assertion, or on a missing new symbol. Syntax errors, import errors of existing modules and setup crashes don't count | ✅ |
 | D44 | **File classes** (source / test / exempt) come from each stack adapter's default patterns, overridden by config globs (`files.source`, `files.test`, `files.exempt`). Files nothing matches count as **source** | ✅ |
 | D45 | `/rollcage:mod` renamed **`/rollcage:customize`** (clearer; "update" would read as updating the plugin version) | ✅ |
-| D46 | **Building Rollcage feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone. **Amended 2026-12-10, the working session is the blueprint:** how the owner and Claude work together is as much the design of Rollcage as the documents. Claude learns continuously, not only when asked or at the retro: every step report (and every design round's closing summary) has a short "What we learned working together" part: practice candidates seen this step, each with its evidence, ending in the "Any feedback?" line. The owner promotes one at once or leaves it for the retro. For Rollcage users the same part shows the D47 signals noticed this step ("noticed: …"), so learning is visible as it happens; nothing applies without approval (D47, D81) | ✅ |
+| D46 | **Building Rollcage feeds its standards** (§11.1): a lesson that might generalize gets a `→ practice candidate:` line in NOTES.md and an entry in `docs/PRACTICES.md`; every sprint retro reviews the candidates; promoting one is an approved decision that lands in the rules, a skill or a gate (tested where checkable). Universal practice becomes a default; the author's personal taste becomes config or a setup answer, never a default for everyone. **Amended 2026-12-10, the working session is the blueprint:** how the owner and Claude work together is as much the design of Rollcage as the documents. Claude learns continuously, not only when asked or at the retro: every step report (and every design round's closing summary) has a short "What we learned working together" part: practice candidates seen this step, each with its evidence, ending in the "Any feedback?" line. The owner promotes one at once or leaves it for the retro. For Rollcage users the same part shows the D47 signals noticed this step ("noticed: …"), so learning is visible as it happens; nothing applies without approval (D47, D81) **Amended 2026-12-11 (D105):** workflow changes the owner asks for become Rollcage defaults at once; observed lessons stay candidates. | ✅ |
 | D47 | **Rollcage adapts to each user the same way** (§11.2): four signals (explicit statements, repeated corrections, repeated choices, free-text interview answers that change the recommendation) are kept as candidates with short evidence. An explicit statement is offered at once in one line; an implicit signal becomes a proposal after 3 occurrences over 2+ sessions, shown at the retro one block per proposal. Approved preferences go to `~/.claude/rollcage/profile.md` (fixed sections, 50-line cap) or project rules; project rules win, noted once per session. Everything decays: candidates after 30 days without a new signal; a preference that shaped nothing for 90 days, or that the user went against 3 times, is proposed for removal. Never weakens enforcement (D81) | ✅ |
 | D48 | **Background results** (§4.1): anything Rollcage runs or watches that finishes in the background is shown where the user already looks: a live statusline chip first; without one, a one-shot line at the next prompt or tool call (then cleared); always kept in `/rollcage:status` and the step report. Adds two verbs to D42, **done** (green) and **failed** (red), for background results only. Failures and warnings always show; successes are batched; each result shows once. Failures also reach Claude as plain text | ✅ |
 | D49 | **Project postmortem, enforced on every project** (§4): after the last sprint's retro is approved, the project can't be marked complete, and no new sprint can start, until `/rollcage:postmortem` has produced a postmortem and the human has approved it. Content: what went well or badly across all sprints, decisions that held or were reversed, estimate vs actual per sprint, practice candidates harvested (feeds D47), and the full usage summary from `/rollcage:usage` (D50). **Floor** (ADR 0012); no bypass: it may be short, but it must exist | ✅ |
@@ -158,6 +162,8 @@ Decisions marked ✅ were made by the project owner. "Proposed" ones stand unles
 | D101 | **README outline** (§12.1): a short landing page of about 150 lines, details in `docs/`; itself an example of the document structure Rollcage asks of projects (owner). Ten sections, developers first, the process story near the end (D30). Rendered from a template that writes the brand in (D35). *Assumed, not asked:* the template (mechanism decided in S0.1); ~150 lines is a target, not a gate | ✅ |
 | D102 | **Proof that planning pays** (§12.1, P33): the README's "Built with itself" section has a generated stats block ("N decisions, M amended or reversed, all before the first line of code") counted from this decision log, plus links to DESIGN, NOTES, PRACTICES and the ADRs. A tier 0 check fails when the README is stale. *Assumed, not asked:* "amended or reversed" = a row containing `amended`, `amends`, `reverses` or `reversed`; the "before code" count is frozen at S0.1 | ✅ |
 | D103 | **Demo** (§12.1, `docs/DEMO.md`): one feature start to end in ~60–90 s, a real session recorded with asciinema, waits cut, sped up ≤ 4×, rendered to a GIF, captioned "real session, sped up, cuts marked" with the Claude Code and Rollcage versions. Re-recorded when the message form, statusline or install commands change. *Assumed, not asked:* a tiny Python fixture project; the block comes from the user asking on screen to skip the test, never a hidden nudge | ✅ |
+| D104 | **Build steps are written last** (owner, 2026-12-11; §7): planning runs design interview → plan approved → spikes run, findings recorded → step breakdown from the full plan (DESIGN, ADRs, findings) in the §3.4 format, with hour estimates and sprint totals, never dates (D53) → steps approved → build. Until then later sprints stay summaries. Same order in `/rollcage:plan`: a plan with spikes gets a second approval for its steps (new content, so D86 holds); a plan with `No spikes:` writes its steps at once (one approval). Why: better input, better output (§1). Replaces the earlier "no estimates on this repo" choice | ✅ |
+| D105 | **Our workflow is Rollcage's workflow** (owner, 2026-12-11; amends D46, §11.1): a workflow change the owner asks for while building Rollcage becomes Rollcage's default behaviour for its users: it gets a D-number and lands in DESIGN in the same step, and its practice row says "promoted directly by the owner". Requests about the owner's private system setup are excluded. Lessons Claude only observes stay candidates for the retro. That's how Rollcage is honestly built with itself (§12.1, D102) | ✅ |
 
 ## 3. Architecture
 
@@ -591,13 +597,16 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
 7. **Honest pushback** when an answer creates a risk, with options.
 8. **Risky assumptions → spikes** (D82). The plan lists what it takes on trust; each item becomes a spike at the
    start of the plan, and the build steps that rely on it list it in `Depends:`. None → `No spikes: <why>`.
+   Build steps that depend on a spike are not written yet: they come after the findings (D104).
 9. A **plan-critic** pass (strong model, brief, read-only) before approval.
 10. A **closing summary**: decisions made, risks caught early ("X would have caused rework in S3"), assumptions to
    watch, and the spikes with their assumptions. Retros and the postmortem compare what happened with it (held / reversed), so the value of planning
    is visible, and D47 learns which questions matter.
 11. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
    `NOTES.md`; then a "⟲ clear" prompt. The plan holds the final text, so this is the only approval (D86); then
-   "Any feedback?" (D87).
+   "Any feedback?" (D87). With spikes: the approved plan starts with the spikes. After their findings, Rollcage
+   writes the steps in the §3.4 format, with estimates, from the full plan, and asks for a second approval of the
+   steps (D104). A plan with `No spikes:` writes its steps at once (one approval).
 `/rollcage:plan --quick` (the quick depth) does one round without ADRs for small features.
 During development there are no interview rounds (D54): non-blocking questions are parked in the step report for
 the retro.
@@ -784,6 +793,9 @@ figures come only from the statusline's list-price estimate.
 
 ### 11.1 Learning from building Rollcage (D46)
 How the owner and Claude work together on this repo is evidence for Rollcage's standards.
+- **Owner requests (D105):** a workflow change the owner asks for while building Rollcage becomes Rollcage's
+  default for users, decided in the same step (private system setup excluded). Only observed lessons wait for the
+  retro.
 - **Blueprint:** the session is the design too (D46 amended): lessons are surfaced in every step report ("What we
   learned working together"), not only at retros.
 - **Capture:** a lesson that might generalize gets a `→ practice candidate:` line in its NOTES.md entry and a row

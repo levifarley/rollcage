@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Build steps written last (D104), our workflow is Rollcage's (D105)
+- Gap found when the owner asked how the build steps look: only S0 had steps (missing Estimate, Depends, Lenses,
+  Budget); S1–S7 were one-paragraph summaries, and nothing said who breaks them down or when.
+- First version (all steps written before S0) reversed within the session by the owner: the steps are written
+  last, after the S0 spikes, from the full plan (DESIGN, ADRs, findings), with hour estimates and never dates.
+  "Better input = better output" is now a core value in DESIGN §1. `/rollcage:plan` follows the same order for
+  users: a plan with spikes gets a second approval for its steps.
+- Tradeoff: the build plan can't be seen in full until S0 ends, in exchange for steps built on proven assumptions
+  and nothing planned mid-build.
+- D105 (owner): workflow changes the owner asks for while building Rollcage become Rollcage's defaults for users
+  at once (private system setup excluded); only observed lessons wait for the retro. "We are a live test of what
+  we are building."
+- → practice candidate: P37 (promoted directly by the owner).
+
 ## 2026-12-11 — README outline + demo script (D101–D103)
 - Settled in two rounds, all on the recommended option. The README is a short landing page with the details in
   `docs/` (D101, outline in DESIGN §12.1). The owner noted that this itself shows good document organization.
@@ -168,7 +182,8 @@ Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level dec
   the owner and most users don't want time nagging. Built and tested anyway.
 - Planning first (D54): no interview rounds once development starts, for Rollcage users or for building Rollcage.
 - Rollcage's own PLAN.md has no estimates, by the owner's choice. Open: once dogfooding starts (S2, D29), the
-  parser will require them. Either add them then or exempt this repo in config.
+  parser will require them. Either add them then or exempt this repo in config. Resolved 2026-12-11 (D104): hour
+  estimates on every step, no dates.
 - Eight more engineering standards found missing (static checks, new deps, debug leftovers, step size, regression
   tests, review lenses, breaking changes, data safety); designed in the next Pre-S0 item.
 - Plan status colours (D56) are shown on screen only; the file keeps plain markers so the parser, diffs and

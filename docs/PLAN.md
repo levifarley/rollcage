@@ -98,6 +98,11 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 - Done when: findings recorded and ADR 0016 confirmed or revised; if hooks don't fire, local lanes are re-planned
   before S1
 
+## Step breakdown — after the S0 spikes (D104)  `[ ]`
+Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
+Depends, Lenses, Budget, Estimate, Done when) from the full plan: DESIGN, ADRs and the S0 findings. Hour estimates
+and sprint totals, never dates (D53). Several sessions, one or two sprints each; approved per sprint.
+
 ## S1 — Core runtime  `[ ]`
 Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
 writes, locks, per-worktree keys), Gate interface + decision merging, fail-safe wrapper, dormant mode, `doctor`.
@@ -198,3 +203,6 @@ Release checklist: re-record the demo if the message form, the statusline or the
 - 2026-12-11 — README outline + demo script (D101–D103, §12.1, docs/DEMO.md): short landing page with details in
   docs/, generated "planning pays" stats, a real trimmed one-feature demo. D97 amended (owner): the opener asks
   about changes or considerations before or after the task. P36.
+- 2026-12-11 — Gap found (owner): only S0 had steps. D104: build steps are written last, after the S0 spikes,
+  from the full plan (better input, better output, now in DESIGN §1); the same order in /rollcage:plan. D105:
+  workflow changes the owner asks for become Rollcage's defaults. P37.
