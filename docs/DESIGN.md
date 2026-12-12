@@ -195,6 +195,10 @@ step (a test checks every D-number is there).
 | D132 | **Build work runs in the background; the chat stays free** (owner, 2026-12-11; amends D121): every approved step or spike runs as background subagents, even a single one. The main session talks with the human, settles small side notes at once (D87), merges results and writes the record and the report. Interviews stay structured (D90, D110). The no-git notice applies (D130). Owner: "freeing up the main thread while work is done helps a lot with my tangents and getting more shit done conversationally than locked into step by step… this is really how i want to work." Tradeoff accepted: each agent costs some extra context, and the main session merges every result. | ✅ |
 | D133 | **Map the platform first** (owner, 2026-12-11; amends D104): every plan starts with a data-gathering phase. Before the design questions and before any spike, map what the platforms, tools and APIs the project depends on actually expose (docs + live probes, each entry sourced), with each capability's plan impact (decisions it changes, features it adds, spikes it settles). Spikes then test only what the map could not settle. Owner: "we need to do a full mapping of what claude code actually exposes… before we continue anymore spikes. we need to know what we are working with. we should have done that at the beginning… rollcage should too where possible." Why: the S0 spike wave kept finding platform facts by accident (no version in hook input, `setMode` only via PermissionRequest, statusline `refreshInterval` and rate-limit fields). | ✅ |
 | D134 | **Maintainer stance for public projects** (owner, 2026-12-11; extends D21): a public project's maintainer stance is a personal setup answer asked at init. Default "issues welcome, no PRs, fork freely": Rollcage writes a README contributing line and a short CONTRIBUTING.md, and adds an owner-checklist item for GitHub's "Collaborators only" pull-request setting (repo Settings, Feb 2026; human-only). Owner: "with all projects that are open source, i will be updating/maintaining them through my own personal use/updates, and maybe some consideration for feedback left on github if its not spammy and constructive. people are free to clone my repos… but i do not want to be dealing with PRs." This repo uses that default. | ✅ |
+| D135 | **Design coverage checklist** (owner, 2026-12-11; §7; amends D127, which becomes area 10): a design can't close until each of 12 areas is answered with decisions, or shown as `assumed: n/a, <why>`: 1 problem and users (who, what they need, a plain-words glossary) · 2 journeys (every path a user takes, first touch to removal) · 3 parts and boundaries (what each part owns; what is out of scope) · 4 contracts (inputs, outputs, errors, file and message formats between parts, versioned) · 5 data and state (what is stored, where, how long, migrations) · 6 edge cases (D136) · 7 failures and recovery (how each part fails, what the user sees, how it recovers) · 8 security and privacy (what is sensitive, who may do what, threats) · 9 targets (speed, size, cost, limits, as numbers) · 10 lifecycle (D127) · 11 testing (how each part and journey is proven) · 12 operations (release, versioning, monitoring, support). `/rollcage:init`'s DESIGN template uses this order; the plan-critic pass (§7) gets the checklist as its brief. Owner: "plan from end-to-end of the system completely before building anything." Why: Rollcage's own design reached S0 with 7 of these areas never asked about. | ✅ |
+| D136 | **Journeys walked, edge cases decided** (owner, 2026-12-11; §7): before approval Claude walks every journey step by step through the parts: which part acts, which contract carries it, what data is read or written, what can go wrong. Each gap is a question for the next round. Each step gets its edge cases, business logic (limits and boundaries, empty, duplicate, out of order, concurrent, partial, permissions, time and time zones, rounding and units) and general (bad input, network or disk failure, interruption, scale, platform differences). Each goes into the plan's edge-case register as `E<n>` with its decided behaviour; an undecided one is an open question (D54). Owner: "we also want to cover business logic edge cases and edge cases in general." | ✅ |
+| D137 | **Top-down layers** (owner, 2026-12-11; §7; replaces "order by blast radius" across rounds): rounds follow fixed layers: L1 problem, users, name (D122) → L2 journeys → L3 parts and boundaries → L4 contracts and data → L5 edge cases, failures, security, targets → L6 lifecycle, testing, operations → details. A layer closes before the next opens; inside a layer, questions go by blast radius. A detail raised early is noted in one line under its layer and asked there; one that could change a higher layer becomes a spike (D82). The plan file shows each layer's status (D83). Why: AI planning drops into code details too early ("gets in the weeds"), which suits code and not architecture. | ✅ |
+| D138 | **Design-ready check before steps** (owner, 2026-12-11; §3.4, §4, §7; extends D54, D104): before the step breakdown is approved (before plan approval when there are no spikes): (a) every D135 area closed, (b) every journey walked (D136), (c) a pre-mortem, "it shipped and failed: why?", each cause turned into a spike, an edge case, a decision or an accepted risk, (d) every requirement `R<n>` (from the journeys) and edge case `E<n>` named in at least one step's `Covers:` line, and every build step covers at least one (no orphan work). The PLAN.md parser builds the link table from `Covers:` lines; nothing is kept up by hand. Gate `design-ready`, warn / ask / deny. *Assumed, not asked:* the `R<n>`/`E<n>` ids, the `Covers:` field, the gate's severity, the pre-mortem wording. | ✅ |
 
 ## 3. Architecture
 
@@ -308,7 +312,8 @@ calendar dates (D53). The parser reports a step without `Estimate:` as an error 
 Optional fields (D59, D61, D62, D64): `Kind: build | fix | refactor | spike | characterization` (default `build`;
 `fix` needs a `Bug:` line), `Deps:` (packages the step may add), `Breaking:` (planned breaks + migration note),
 `Assumption:` and `Finding:` (D82), `After commit:` (D118), `Removes:` (code the step deletes on purpose, so it
-isn't counted as rework, D123). A `spike` step needs `Assumption:` and, before `[x]`, a `Finding:` (one
+isn't counted as rework, D123), `Covers: R2, E5` (the requirements and edge cases the step delivers; required once
+the plan has `R`/`E` ids, D138). A `spike` step needs `Assumption:` and, before `[x]`, a `Finding:` (one
 paragraph).
 At approval, a step over `stepSize.maxHours` or `stepSize.maxTouches` gets a "split?" warning (D61).
 Status markers: `[ ]` not started → `[~]` in progress → `[x]` done (only when verified this session), `[!]` blocked
@@ -457,6 +462,7 @@ Phases: `uninitialized → adopting? → planning → plan-approved → step-act
 | code-standards | step end | warn / ask / deny | D76: swallowed errors, nondeterministic tests (sleeps, real network, real clock, unseeded random), hard-coded config or secrets in logs, dead code, unformatted files, files outside the declared layout (notice) |
 | learning-integrity | proposal creation, loading the profile and learned rules, Edit/Write on them | **floor** | D81: a line outside the learning allowlist is neither loaded nor written; the message names the file and line. A line must sit in an allowlisted section and must not name a gate id, profile or severity, or match a disable pattern (skip / stop / disable / ignore / don't + an enforcement word: test, gate, review, approval, check). No override; enforcement changes go through `/rollcage:customize` + promote (D57) |
 | spike-first | step start | warn / ask / deny | D82: a step whose `Depends:` names a spike can't start until that spike is `[x]` with a `Finding:`. A disproved assumption sets the dependents `[!]` and reopens planning in plan mode (D38). Source importing from `files.spikes` is flagged |
+| design-ready | step-breakdown approval (plan approval when there are no spikes) | warn / ask / deny | D138: every D135 area closed or `n/a, why`; every journey walked (D136); a pre-mortem whose causes are each a spike, edge case, decision or accepted risk; every `R<n>` and `E<n>` in at least one step's `Covers:`, and every build step covers one. Names what is missing |
 | self-protect | Edit/Write/Bash | **floor** | live Rollcage config/extensions/plugin files → deny. No override; human route: stage with `/rollcage:customize`, then `/rollcage:promote` |
 
 **Severities** (D9, D41): `warn / ask / deny` = coach / guided / strict. A **floor** denies in every profile; its
@@ -666,7 +672,9 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    What solution do you want to build?". On a new or barebones project the next question settles the **name**,
    before any architecture: a few options with a check against existing projects, and the single-source name
    pattern (D35) offered so a later rename stays cheap. An existing project's name is shown as "assumed: <name>".
-2. **Lifecycle (D127).** Before the design closes, the interview has covered how the product is installed, set
+2. **Coverage (D135, D127).** Before the design closes, the interview has covered 12 areas: problem and users,
+   journeys, parts and boundaries, contracts, data and state, edge cases, failures and recovery, security and
+   privacy, targets (as numbers), lifecycle, testing, operations. Lifecycle means how the product is installed, set
    up, updated and removed. One not answered is an open question; one that doesn't apply is listed as
    `assumed: n/a, <why>`. The closing summary lists the four with their answers.
 3. **Explore first, ask second.** Read the brief, code, configs and constraints. Open with "findings that shape
@@ -674,7 +682,10 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
    knows they'll want later, so it's planned now (D54). Every open question settled here is one a subagent won't
    hit during development (D121); the rework ratio (D123) shows how well this worked.
 4. **Rounds of at most four questions.** Every option states its tradeoff; the recommended option comes first and is
-   marked; the user can always answer in their own words. Order by blast radius: architecture first, cosmetics last.
+   marked; the user can always answer in their own words. Rounds go top-down in fixed layers (D137): problem, users, name → journeys → parts and
+   boundaries → contracts and data → edge cases, failures, security, targets → lifecycle, testing, operations →
+   details. A layer closes before the next opens; inside a layer, order by blast radius. A detail raised early is
+   noted in one line under its layer; one that could change a higher layer becomes a spike.
    Each round shows "Round n of ~N". Questions the repo, config or the user's profile (D47) already answer are
    skipped and listed as "assumed: …".
    Every round offers **"use the recommended answers for the rest"**: those are recorded as defaults and listed
@@ -696,6 +707,11 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
 8. **Living plan file** updated after every round, with a shrinking open-questions list and the interview status
    for resuming (D83).
 9. **Honest pushback** when an answer creates a risk, with options.
+9b. **Walk every journey (D136).** Before approval Claude walks each journey through the parts: which part acts,
+   which contract carries it, what data changes, what can go wrong. Each step's edge cases, business logic
+   (limits, empty, duplicate, out of order, concurrent, partial, permissions, time zones, rounding, units) and
+   general (bad input, network or disk failure, interruption, scale, platform), get an `E<n>` with the decided
+   behaviour; every gap is a question for the next round.
 10. **Risky assumptions → spikes** (D82). The plan lists what it takes on trust; each item becomes a spike at the
    start of the plan, and the build steps that rely on it list it in `Depends:`. None → `No spikes: <why>`.
    Build steps that depend on a spike are not written yet: they come after the findings (D104).
@@ -706,8 +722,9 @@ interview opens with a preview; the depth (quick: 1 round · standard · thoroug
 13. On approval (only when no open questions remain, D54): `docs/DESIGN.md`, `docs/PLAN.md`, `docs/adr/`,
    `NOTES.md`; then a "⟲ clear" prompt. The plan holds the final text, so this is the only approval (D86); then
    "Any feedback?" (D87). With spikes: the approved plan starts with the spikes. After their findings, Rollcage
-   writes the steps in the §3.4 format, with estimates, from the full plan, and asks for a second approval of the
-   steps (D104). A plan with `No spikes:` writes its steps at once (one approval).
+   writes the steps in the §3.4 format, with estimates and `Covers:`, from the full plan, runs a
+   pre-mortem ("it shipped and failed: why?") and the `design-ready` check (D138), and asks for a second approval
+   of the steps (D104). A plan with `No spikes:` writes its steps at once (one approval).
 `/rollcage:plan --quick` (the quick depth) does one round without ADRs for small features.
 During development there are no interview rounds (D54): non-blocking questions are parked in the step report for
 the retro.
@@ -1035,7 +1052,8 @@ tier 0 check fails when the committed README differs from a fresh render.
 are in `docs/DEMO.md`, the runbook used every time the demo is re-recorded.
 
 ## 13. Edge-case register
-Each item gets a design answer and a test before its sprint closes.
+Each item gets a design answer and a test before its sprint closes. Converted to `E<n>` ids with decided
+behaviour in the end-to-end design pass (D136).
 Non-git projects · git-denied environments · monorepos with several stacks · no test framework yet (init
 bootstraps one) · test commands that need services or network (sandbox domains) · slow suites (focused runs during
 a step, full run at the end) · flaky tests (re-run once, flag, never "fixed" by retrying) · generated/vendored

@@ -53,6 +53,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
 - [x] `/continue` switches on every item (2026-12-11): D129 (amends D106), P55; CLAUDE.md Plan rule updated
   After commit: the owner copies the staged `/continue` skill (`.rollcage/private/continue-SKILL.md`) into
   `.claude/skills/continue/`
+- [x] End-to-end design coverage (2026-12-11): D135–D138 (12-area checklist, journeys + edge cases, top-down
+  layers, design-ready check), P60–P62; CLAUDE.md Plan rule
 
 ## S0 — Spikes + public skeleton  `[~]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -118,7 +120,7 @@ only `FINDING.md` afterwards.
   files with rule-stating index lines; staged `/continue` opens the item's memory files whole; P48 + D47 note.
   23 tests green, typecheck clean, brand scan clean.
 
-### S0.2 — Hook fixture capture  `[!]` waits on S0.0
+### S0.2 — Hook fixture capture  `[!]` waits on S0.0 and the design pass
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
@@ -134,17 +136,17 @@ only `FINDING.md` afterwards.
   switched with no consent prompt; check the other modes and whether a hook can switch alone (D106)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
-### S0.3 — Managed-environment install  `[!]` waits on S0.0
+### S0.3 — Managed-environment install  `[!]` waits on S0.0 and the design pass
 - Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
   `allowManagedHooksOnly`, using a throwaway hello-world plugin
 - Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
 
-### S0.3b — Live dev loop spike (D39)  `[!]` waits on S0.0
+### S0.3b — Live dev loop spike (D39)  `[!]` waits on S0.0 and the design pass
 - Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
   agents and output style; timing of the launcher plus a channel switch (latency added per hook)
 - Done when: findings recorded and ADR 0011 updated
 
-### S0.4 — Statusline rendering  `[!]` waits on S0.0
+### S0.4 — Statusline rendering  `[!]` waits on S0.0 and the design pass
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
   composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
   style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
@@ -170,21 +172,25 @@ only `FINDING.md` afterwards.
   Lanes must detect failed isolation and fall back to serial. The integrate flow is in `spikes/S0.6/FINDING.md`;
   an unsandboxed live run is on the owner checklist
 
-### S0.7 — Latency, advisory mode, evals  `[!]` waits on S0.0
+### S0.7 — Latency, advisory mode, evals  `[!]` waits on S0.0 and the design pass
 - Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow
   and a first `claude -p --plugin-dir .` scenario run (D77); Rollcage's token overhead per source (D50) on a
   scripted step. (Name check done early: D69, ADR 0015.)
 - Done when: four findings recorded; the §10.1 cost estimate replaced with measured numbers
 
-### S0.8 — Local backend spike (D70)  `[!]` waits on S0.0
+### S0.8 — Local backend spike (D70)  `[!]` waits on S0.0 and the design pass
 - Goal: a Claude Code session pointed at a local Anthropic-compatible endpoint: do hooks fire unchanged (same
   inputs as the S0.2 fixtures)? How does a small local model do on one scripted `routine` step (time, retries,
   gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)?
 - Done when: findings recorded and ADR 0016 confirmed or revised; if hooks don't fire, local lanes are re-planned
   before S1
 
-## Production-grade review (owner, 2026-12-11)  `[ ]`
-Interview, in plan mode, after the S0 spike wave and before the step breakdown. Settle which of these become
+## Rollcage end-to-end design pass (D135–D138)  `[ ]`
+Planning, in plan mode, after S0.0 and before the live spikes. Run the D135 checklist on Rollcage's own DESIGN
+with the capability map as input, layer by layer (D137); walk every journey (install → setup → plan → step →
+retro → update → remove, plus lanes and incident mode, D136); turn §13 into `E<n>` ids with decided behaviour; a
+pre-mortem. Done when: every area closed or `n/a, why`, the open questions listed for interview rounds.
+The production-grade points below (owner, 2026-12-11) are inputs to areas 7–9 and 12; settle which become
 decisions. Lanes safety: (1) overlapping `Touches:` between lanes, (2) shared resources (ports, test databases,
 caches, `.env`), (3) re-test after integrate and merge order, (4) failure isolation and lane cleanup, (5) a wave
 budget, concurrency cap and rate-limit backoff. Professional baseline: (6) threat model + `SECURITY.md`, (7) semver
@@ -196,7 +202,8 @@ corrupt state, full disk, two sessions, no Node).
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
 Depends, Lenses, Budget, Estimate, Done when) from the full plan: DESIGN, ADRs and the S0 findings. Hour estimates
-and sprint totals, never dates (D53). Several sessions, one or two sprints each; approved per sprint. Estimate with
+and sprint totals, never dates (D53). Every step has `Covers:`; the design-ready check (D138) passes before
+approval. Several sessions, one or two sprints each; approved per sprint. Estimate with
 subagent lanes (D121) and compare the total against the 5-week baseline above; the difference is retro evidence.
 
 ## S1 — Core runtime  `[ ]`
@@ -220,7 +227,8 @@ check, adoption mode), PLAN.md parser, phase machine, approval (all four routes)
 `/rollcage:plan` design interview, context-hygiene prompts, `plan-checkbox` floor (D51),
 `/rollcage:postmortem` skill + `postmortem` floor (D49); each gate with a test that it blocks. Approval routes:
 ExitPlanMode, dialog, `/approve` (D119). Interview opens with problem, solution, name (D122). Feedback or side notes question in the plan skill (D90). `/rollcage:continue` (D106), retro + postmortem templates
-and PLAN.md close-out (D108).
+and PLAN.md close-out (D108). `design-ready` gate, the 12-area DESIGN template, journey walk and pre-mortem
+in the plan skill (D135–D138).
 
 ## S4 — TDD + test quality  `[ ]`
 Stack adapters (Node/TS, Python, PHP first-class + generic), red-first, test-integrity, anti-loop, test smells,
@@ -360,3 +368,8 @@ Release checklist: re-record the demo if the message form, the statusline or the
   (amends D104), P58.
 - 2026-12-11 — No-PRs maintainer stance (owner): README line + CONTRIBUTING.md; owner sets GitHub PRs to
   Collaborators only. Mirrored as D134, P59.
+- 2026-12-11 — End-to-end design coverage (owner, before more spikes): a design closes only when 12 areas are
+  answered (D135, lifecycle D127 is one), every journey is walked with its business-logic and general edge cases
+  (D136), rounds go top-down in layers (D137), and a design-ready check with a pre-mortem and `Covers:` links runs
+  before steps (D138). New order: S0.0 map → Rollcage design pass (takes in the production-grade review) → live
+  spikes → step breakdown. P60–P62.

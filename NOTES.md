@@ -3,6 +3,18 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — End-to-end design coverage (D135–D138)
+- Owner: "I want us, and rollcage, plan from end-to-end of the system completely before building anything. less
+  questions later, less bugs, less rewrites, easier automation." AI planning gets in the weeds: good for code, not
+  for architecture; inexperienced users benefit most.
+- Gaps found in our own design: no journeys, contracts between parts, data lifetimes, failure handling, threat
+  model, numeric targets or requirement-to-step links (7 of the 12 areas never asked).
+- Round 1 answers: checklist + journey walk + pre-mortem + link table, plus business-logic and general edge cases
+  (owner's text) → D135, D136, D138; top-down layers → D137; order: S0.0 map → design pass on Rollcage → live
+  spikes → step breakdown. P60–P62.
+- Assumed, not asked: `R<n>`/`E<n>` ids, the `Covers:` field, `design-ready` severity (warn / ask / deny), the
+  pre-mortem wording; no ADR (workflow, not architecture).
+
 ## 2026-12-11 — No-PRs maintainer stance (D134)
 - Owner maintains public projects for their own use: constructive issues welcome, no PRs, fork freely. GitHub's
   "Collaborators only" PR setting (Feb 2026) enforces it; it's human-only. README line + CONTRIBUTING.md.

@@ -131,7 +131,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D124 · `/rollcage` = setup (once per user) + init (per project); init writes only `.rollcage/` and `.claude/settings.local.json`, then `/plan` or adoption.
 - D125 · Human-only `/rollcage:remove` restores settings byte for byte; `statusLine` points at a stable stub that falls back when the plugin is gone.
 - D126 · Updates only through Claude Code's plugin update; first session on a new version shows CHANGELOG lines once and migrates state after a backup.
-- D127 · Every plan covers install, setup, update and remove; the design can't close while one is open (n/a shown as assumed).
+- D127 · Every plan covers install, setup, update and remove; the design can't close while one is open (n/a shown as assumed); area 10 of D135.
 - D128 · Standards live in an always-loaded committed rules file, one line each with its source; never only in auto memory; one source, capped, linted.
 - D129 · `/continue` calls EnterPlanMode first on every item when the live mode isn't plan; build steps leave it by approving the step's plan.
 - D130 · While background subagents or lanes run, tell the human "no git until they're done" and say when it's safe; the commit block comes after.
@@ -139,3 +139,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D132 · Every approved step or spike runs as background subagents, even one; the main session talks, settles side notes, merges and reports; interviews stay structured.
 - D133 · Every plan starts by mapping what its platforms, tools and APIs expose (sourced, with plan impact); spikes test only what the map couldn't settle.
 - D134 · Public projects get a maintainer stance at init (personal); default: issues welcome, no PRs, fork freely → README line, CONTRIBUTING.md, owner sets GitHub PRs to Collaborators only.
+- D135 · A design closes only when 12 areas are answered or `n/a, why`: problem/users, journeys, parts, contracts, data, edge cases, failures, security, targets, lifecycle, testing, operations.
+- D136 · Every journey is walked through the parts before approval; each step's business-logic and general edge cases get an `E<n>` with decided behaviour.
+- D137 · Rounds go top-down in fixed layers (problem → journeys → parts → contracts/data → edge cases/failures/security/targets → lifecycle/testing/ops → details); early details wait for their layer or become spikes.
+- D138 · `design-ready` gate before steps: areas closed, journeys walked, pre-mortem done, every `R<n>`/`E<n>` in a step's `Covers:` and no step without one.
