@@ -202,7 +202,7 @@ step (a test checks every D-number is there).
 | D129 | **`/rollcage:continue` switches on every item** (owner, 2026-12-11; amends D106): `/rollcage:continue` calls EnterPlanMode first whenever `permission_mode` ≠ `plan`, whatever the item is. Build steps leave plan mode by approving that step's plan (ExitPlanMode, D119). Why: the planning-item test was a judgement call, and it missed on the S0 spike wave; one rule with no judgement can't drift. | ✅ |
 | D130 | **No git while agents run** (owner, 2026-12-11; complements D2, D121): when subagents or lanes start in the background, Rollcage tells the human at once: "don't run git until I say they're done"; when the last one finishes it says git is safe again, and the step report's commit block comes only after that. Why: in the S0 spike wave, while agents' sandboxed commands ran, the sandbox kept placeholders at protected names (`.bashrc`, `.mcp.json`, `.claude/settings.json`, `.git/config.lock`…): `git status` listed 20 fake untracked files, `git add -A` would stage or fail on them, and a git config write failed for the human. | ✅ |
 | D131 | **Local lanes show usage like Claude lanes, marked local** (owner, 2026-12-11; extends D50, D70): a lane on a local backend shows its token usage in the same places and the same shape as a Claude subagent (status chip, `/rollcage:usage`, step report, retro), with a `local · free` mark instead of a cost; the ledger tags it by backend so totals separate paid from local. Owner: "in future when we hook up local models for subagent runs… we do the same but mark its local/free in status". Assumed, not asked: the `local · free` wording; local tokens counted but never priced. **Amended 2026-12-11 (D141, capability map):** confirmed by the map, no change. | ✅ |
-| D132 | **Build work runs in the background; the chat stays free** (owner, 2026-12-11; amends D121): every approved step or spike runs as background subagents, even a single one. The main session talks with the human, settles small side notes at once (D87), merges results and writes the record and the report. Interviews stay structured (D90, D110). The no-git notice applies (D130). Owner: "freeing up the main thread while work is done helps a lot with my tangents and getting more shit done conversationally than locked into step by step… this is really how i want to work." Tradeoff accepted: each agent costs some extra context, and the main session merges every result. | ✅ |
+| D132 | **Build work runs in the background; the chat stays free** (owner, 2026-12-11; amends D121): every approved step or spike runs as background subagents, even a single one. The main session talks with the human, settles small side notes at once (D87), merges results and writes the record and the report. Interviews stay structured (D90, D110). The no-git notice applies (D130). Owner: "freeing up the main thread while work is done helps a lot with my tangents and getting more shit done conversationally than locked into step by step… this is really how i want to work." Tradeoff accepted: each agent costs some extra context, and the main session merges every result. Amended (D147): parallel write lanes are separate sessions, not subagents. | ✅ |
 | D133 | **Map the platform first** (owner, 2026-12-11; amends D104): every plan starts with a data-gathering phase. Before the design questions and before any spike, map what the platforms, tools and APIs the project depends on actually expose (docs + live probes, each entry sourced), with each capability's plan impact (decisions it changes, features it adds, spikes it settles). Spikes then test only what the map could not settle. Owner: "we need to do a full mapping of what claude code actually exposes… before we continue anymore spikes. we need to know what we are working with. we should have done that at the beginning… rollcage should too where possible." Why: the S0 spike wave kept finding platform facts by accident (no version in hook input, `setMode` only via PermissionRequest, statusline `refreshInterval` and rate-limit fields). | ✅ |
 | D134 | **Maintainer stance for public projects** (owner, 2026-12-11; extends D21): a public project's maintainer stance is a personal setup answer asked at init. Default "issues welcome, no PRs, fork freely": Rollcage writes a README contributing line and a short CONTRIBUTING.md, and adds an owner-checklist item for GitHub's "Collaborators only" pull-request setting (repo Settings, Feb 2026; human-only). Owner: "with all projects that are open source, i will be updating/maintaining them through my own personal use/updates, and maybe some consideration for feedback left on github if its not spammy and constructive. people are free to clone my repos… but i do not want to be dealing with PRs." This repo uses that default. | ✅ |
 | D135 | **Design coverage checklist** (owner, 2026-12-11; §7; amends D127, which becomes area 10): a design can't close until each of 12 areas is answered with decisions, or shown as `assumed: n/a, <why>`: 1 problem and users (who, what they need, a plain-words glossary) · 2 journeys (every path a user takes, first touch to removal) · 3 parts and boundaries (what each part owns; what is out of scope) · 4 contracts (inputs, outputs, errors, file and message formats between parts, versioned) · 5 data and state (what is stored, where, how long, migrations) · 6 edge cases (D136) · 7 failures and recovery (how each part fails, what the user sees, how it recovers) · 8 security and privacy (what is sensitive, who may do what, threats) · 9 targets (speed, size, cost, limits, as numbers) · 10 lifecycle (D127) · 11 testing (how each part and journey is proven) · 12 operations (release, versioning, monitoring, support). `/rollcage:init`'s DESIGN template uses this order; the plan-critic pass (§7) gets the checklist as its brief. Owner: "plan from end-to-end of the system completely before building anything." Why: Rollcage's own design reached S0 with 7 of these areas never asked about. | ✅ |
@@ -217,28 +217,57 @@ step (a test checks every D-number is there).
 | D144 | **Journeys file** (owner, dialog, 2026-12-11; §1, §7; area 2 of D135): `docs/JOURNEYS.md` walks every user path, J1–J20, from install to removal. Each journey gives its trigger, its numbered steps in the user's words, its requirements `R<n>` (numbered across the file, never reused) and one line of edge cases left for layer 5. Layers 3–4 add the part, contract and data to each step. A new journey or requirement is added in the same step that creates it. `/rollcage:init`'s DESIGN template points area 2 at the same file. *Assumed, not asked:* a separate file rather than a DESIGN section (it keeps DESIGN short, and the D138 parser reads one place); no format test yet (the D138 parser in S1 checks the ids); the first-session hint after install (J1); that an unattended batch keeps D32's clean context because each step runs as a fresh subagent (D121), so the main session needs no `/clear` between batch steps (J7). | ✅ |
 | D145 | **Small changes keep every gate** (owner, dialog, 2026-12-11; §7; clarifies D67): a small change gets a one-step plan, approved in one dialog. Every gate still applies: test-first (docs and config are already exempt, D44), the report, and `/clear` before the next step (D32). There is no size-based shortcut. | ✅ |
 | D146 | **Pause** (owner, dialog, 2026-12-11: "good catch. option 1"; §5.5; new journey J20): `/rollcage:pause "reason"` (human-only) stops every non-floor gate in this project until `/rollcage:resume` or the session ends. The floors keep running (secrets, sandbox, prod-host, budget at 100%, data-safety for production). The statusline shows an amber `paused` chip. The pause, its reason and its length go in the sprint report. *Assumed, not asked:* the pause is refused while a step is `[~]` (finish or park it first, so a step's evidence is never partly unchecked); `/clear` keeps the pause and a new session ends it; `/rollcage:resume` is not human-only (turning checks back on is always safe); at resume, files changed during the pause are listed as unchecked, and the next step's report names any it touches. | ✅ |
+| D147 | **Write lanes are separate sessions** (owner, dialog, 2026-12-11; §9; amends D132 for parallel write lanes; ADR 0020): when more than one build step runs at once, each write lane is its own Claude Code session (`claude --bg`, or `claude -p` for local backends, D70) in its own worktree. Git is human-only (D2), so Rollcage prints the `git worktree add` commands and the human runs them. Rollcage then copies the project's local files (`.claude/settings.local.json`, `.rollcage/config.local.json`) into each worktree, so the sandbox and plan mode hold there too, and starts the lane sessions. One step at a time stays a background subagent in place (D132). Read-only helpers (explorer, test-runner, reviewer, plan-critic) stay subagents. Subagent worktree isolation is not used (refused in the sandbox, S0.6). *Assumed, not asked:* copying the local files into the worktree (inside the D36 footprint, undone by remove); a lane refuses to start when the copy or the worktree is missing, and the steps then run one after another (R32); the main session watches lanes through `claude agents --json`; unverified until the owner's S0.6 live run. | ✅ |
+| D148 | **Usage snapshot is per user** (owner, dialog, 2026-12-11; §3.3, §10; the map's usage snapshot item): each statusline run writes `rate_limits`, `cost` and model to `~/.claude/rollcage/usage-snapshot.json`, with atomic writes (temp file + rename). Hooks read it for the budget gates (D7) and never write it. The limits are account-wide, so every session on the machine sees the freshest value. The file holds no project data. A stale snapshot makes a budget gate ask, not deny (D141); the staleness rule and the contract test are layer 4. *Assumed, not asked:* the file name; a session's own `cost` sits under its session id in the same file. | ✅ |
+| D149 | **Agent SDK only if S0.2 needs it** (owner, dialog, 2026-12-11; §14; the map's Agent SDK item): no new dev dependency now. Approval tests use `claude -p` runs and the recorded fixtures (D77). If the S0.2 live capture shows a dialog path can't be tested that way, Claude asks again with the evidence before adding the SDK as a dev-only dependency. It never ships. | ✅ |
+| D150 | **Parts and boundaries** (Claude, from the answers above, 2026-12-11; §3.0; area 3 of D135): the parts table in DESIGN §3.0 is the one list of parts, each with what it owns, what it never does and how it talks to the others. Boundary rules: (1) markdown parts advise, hooks block, tests verify; (2) only the engine writes `.rollcage/state/` and `~/.claude/rollcage/`, and Claude's own edits to them are denied, so state changes happen when a hook records them; (3) each state file has one writing part; (4) gates never call each other, the dispatcher merges their decisions; (5) only the main session edits the record (D121); (6) the plugin ships from a `plugin/` subfolder, so `package.json`, the lockfile, tests and spikes never ship (a lockfile triggers an automatic package install). Each journey gets a `Parts:` line. *Assumed, not asked:* the whole decision (it follows from the existing decisions and the map); the part names; `plugin/` as the folder name; rule 2's deny as a self-protect floor (D41). | ✅ |
 
 ## 3. Architecture
 
 ```
-rollcage/                     (plugin repo = marketplace)
+rollcage/                     (repo = marketplace: .claude-plugin/marketplace.json → ./plugin)
 ├─ brand.json                  the only place the name, tag, tagline and colours live (D35)
-├─ .claude-plugin/             plugin.json, marketplace.json (generated from brand.json)
-├─ hooks/hooks.json            every hook event → a tiny stable launcher → the channel's engine.js (§8.4)
-├─ dist/engine.js              ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
-├─ src/                        TypeScript: dispatcher, config, state, gates/, adapters/, providers/,
-│                              events/, usage/, ui/
-├─ skills/                     setup, init, continue, plan, sprint, step, report, postmortem, usage, why, doctor,
-│                              customize,
-│                              promote*, integrate*, override*, approve*, incident*, remove*   (* human-only)
-├─ agents/                     explorer, test-runner, reviewer, plan-critic, builder
-├─ output-styles/rollcage.md
-├─ rules/                      core.md (always on, ~1.5k tokens) + modules
-├─ adapters/                   stack adapter definitions (JSON + markdown)
-├─ templates/                  PLAN.md, NOTES.md, journal.md, ARCHITECTURE.md, ADR, CHANGELOG, RETRO.md,
-│                              POSTMORTEM.md
-└─ test/                       unit, hook-contract fixtures, fixture projects per stack
+├─ package.json, src/, test/, scripts/, spikes/, docs/   development only, never shipped (D150)
+│    src/: TypeScript: dispatcher, config, state, gates/, adapters/, providers/, events/, usage/, ui/
+│    test/: unit, hook-contract fixtures, fixture projects per stack
+└─ plugin/                     the shipped plugin root
+   ├─ .claude-plugin/plugin.json   generated from brand.json
+   ├─ hooks/hooks.json         every hook event → a tiny stable launcher → the channel's engine.js (§8.4)
+   ├─ dist/engine.js           ONE bundled, committed, zero-dependency file: `hook <event>` | `statusline`
+   ├─ skills/                  setup, init, continue, plan, sprint, step, report, postmortem, usage, why, doctor,
+   │                           customize,
+   │                           promote*, integrate*, override*, approve*, incident*, remove*   (* human-only)
+   ├─ agents/                  explorer, test-runner, reviewer, plan-critic, builder
+   ├─ output-styles/rollcage.md
+   ├─ rules/                   core.md (always on, ~1.5k tokens) + modules
+   ├─ adapters/                stack adapter definitions (JSON + markdown)
+   └─ templates/               PLAN.md, NOTES.md, journal.md, ARCHITECTURE.md, ADR, CHANGELOG, RETRO.md,
+                               POSTMORTEM.md
 ```
+
+### 3.0 Parts and boundaries (D150)
+Markdown advises, hooks block, tests verify. Only the engine writes Rollcage's state; each state file has one
+writing part; gates never call each other; only the main session edits the record.
+
+| Part | Owns | Never does | Talks to others via |
+|---|---|---|---|
+| launcher | `hooks/hooks.json`, the stable stub (D125), channel choice (§8.4) | parse input, decide | runs the channel's engine |
+| engine dispatcher | dormant check, config load, running gates, merging deny > ask > allow (§3.1) | run project code, use the network | hook stdin/stdout JSON |
+| gates | one module per gate: its events, its decision, its message | call another gate, write outside its own state keys | dispatcher input and result |
+| config | layered config, schema v1, the pin and `rollcage.lock` (§3.2) | write config (promote does, human-only) | read by dispatcher and statusline |
+| state store | `.rollcage/state/`, atomic writes, the lock (§3.3) | let Claude edit state (denied, D150) | engine functions only |
+| statusline | chips, composing the user's statusline (§3.5), `usage-snapshot.json` (D148) | write any other state, run git (D22) | statusline stdin, state reads |
+| usage ledger | `usage.jsonl` from transcript `message.usage` (D50) | read anything else in transcripts | Stop and SubagentStop hooks |
+| skills | the workflow steps and human-only commands, as markdown | block anything, write state | Claude reads them; hooks record what happens |
+| rules + output style | always-loaded guidance (~1.5k tokens) | enforce | context |
+| agents | read-only helpers and the in-place builder (§9) | edit the record, run git | brief in, short return out (§9.2) |
+| lane sessions | one write lane each, in a human-made worktree (D147) | edit the record, merge | `claude --bg`/`-p`, `claude agents --json`, `/rollcage:integrate` |
+| adapters | stack defaults, as data (§8.2) | run code | read by config and gates |
+| extensions | providers such as `TestProvider` (§8.2.1) | run outside the ADR 0018 boundary | versioned API, promote |
+| mod (optional) | display, `/later` with no model turn (D139) | check, block or record | events from the engine |
+| templates | starting text for project files | — | copied by init and the first approved plan |
+| the record | PLAN.md, NOTES.md, DESIGN, ADRs, retros (project files) | — | edited by the main session only (D121) |
+| the human | git, approvals, promote, overrides, human-only commands | — | dialogs, typed commands |
 
 ### 3.1 Engine and hook dispatcher
 - One entry point for every hook event: parse stdin JSON → load layered config → **stay dormant unless the
@@ -307,7 +336,8 @@ learning thresholds and decay (D47), and the extension manifest's `prodSafe` (§
 append-only `events.jsonl` and `usage.jsonl`, and `snapshots/` (pre-edit copies of changed files, used for diffs
 and revert checks without git). Atomic writes (temp file + rename), a lockfile with stale-lock recovery, and
 state keyed per worktree for parallel lanes. State files carry a schema version (§8.4: builds of different ages
-may read the same state).
+may read the same state). The usage snapshot is per user, not per project: `~/.claude/rollcage/usage-snapshot.json`,
+written only by the statusline run, read by the budget gates (D148).
 
 ### 3.4 Machine-readable PLAN.md
 Steps use this format (parser is tolerant and reports precise errors):
@@ -883,11 +913,12 @@ same usage limits (agent teams roughly 7× tokens).
 | test-runner | small | test commands, read | run tests, return counts + failures only |
 | reviewer | standard | read-only | diff vs Done-when + review lenses |
 | plan-critic | strongest, briefly | read-only | missing edge cases, contradictions, untestable criteria |
-| builder | standard | write, worktree isolation | one step lane |
+| builder | standard | write | one step in place, in the background (D132); parallel write lanes are lane sessions (D147) |
 
 **Lane planner** (`/rollcage:sprint parallel`): steps with no dependency path between them and non-overlapping
-`Touches:` become lanes → the user sees the lanes and a cost estimate → approval → each lane runs in its own
-worktree with every gate applied (hooks see the agent id) → green lanes → the human runs `/rollcage:integrate`
+`Touches:` become lanes → the user sees the lanes and a cost estimate → approval → Rollcage prints the `git worktree add`
+commands, the human runs them, Rollcage copies the local settings in and starts one Claude Code session per lane
+(D147, ADR 0020), with every gate applied → green lanes → the human runs `/rollcage:integrate`
 (prints merge commands for `git: human-only`, merges for `git: agent`) → the full suite runs on the result.
 Default cap: 1 write lane on Pro, more on higher plans.
 
@@ -935,6 +966,8 @@ complete brief, so it can go to a subagent with nothing else to read.
 - Budget-aware autonomy: estimate before fan-out, model per agent, budget gate, stop at a clean checkpoint when
   the 5-hour window passes ~85%.
 - Everything stays local. **No telemetry.**
+- Live plan limits come from the statusline input only, so the statusline run saves them to the per-user usage
+  snapshot for the budget gates (D148).
 - By source (D50): every ledger entry is tagged `work` or one of Rollcage's overhead sources (`rules`,
   `hook-context`, `skills`, `gate-rework`, `reports`). `/rollcage:usage`, each retro and the postmortem (D49)
   show the overhead as tokens and % of total, cached vs uncached. Attribution is approximate.
@@ -1188,6 +1221,8 @@ Test-first with vitest:
    timeouts fail safe or open by gate kind; an extension gate can't become a floor; the `TestProvider` two-phase
    round trip on a fixture provider.
 Dogfooding from Sprint 2.
+Approval paths are tested with `claude -p` runs and the recorded fixtures; the Agent SDK is added (dev only) only if
+S0.2 shows a path can't be tested that way, asked first (D149).
 
 ## 15. Open questions (settle before Sprint 0 starts)
 - ~~Gate-by-gate walkthrough: exact wording, severity per profile, exemptions~~ settled 2026-12-10 (D41–D45, §4)

@@ -6,7 +6,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 `(proposed)` = stands unless challenged.
 
 - D1 · Engine in TypeScript, bundled into one committed zero-dependency JS file; Node ≥ 20; tests with vitest.
-- D2 · Git policy `human-only | read-only | agent`; never depend on Claude running git; lanes use worktree isolation, a human runs `/rollcage:integrate`.
+- D2 · Git policy `human-only | read-only | agent`; never depend on Claude running git; lanes use worktrees a human makes (D147), a human runs `/rollcage:integrate`.
 - D3 · The terminal (statusline, banner) is the main surface; editor/ACP surfaces get the in-chat identity (output style, shipped with `force-for-plugin` off).
 - D4 · Managed environments supported: the admin force-enables the plugin in managed `enabledPlugins` and sets a managed `statusLine`.
 - D5 · Distributed as a Claude Code plugin; this repo is its own marketplace (proposed).
@@ -136,7 +136,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D129 · `/continue` calls EnterPlanMode first on every item when the live mode isn't plan; build steps leave it by approving the step's plan.
 - D130 · While background subagents or lanes run, tell the human "no git until they're done" and say when it's safe; the commit block comes after.
 - D131 · Local-backend lanes show token usage exactly like Claude lanes (chip, usage, reports), marked `local · free` instead of a cost; the ledger tags the backend.
-- D132 · Every approved step or spike runs as background subagents, even one; the main session talks, settles side notes, merges and reports; interviews stay structured.
+- D132 · Every approved step or spike runs as background subagents, even one; the main session talks, settles side notes, merges and reports; interviews stay structured (parallel write lanes: D147).
 - D133 · Every plan starts by mapping what its platforms, tools and APIs expose (sourced, with plan impact); spikes test only what the map couldn't settle.
 - D134 · Public projects get a maintainer stance at init (personal); default: issues welcome, no PRs, fork freely → README line, CONTRIBUTING.md, owner sets GitHub PRs to Collaborators only.
 - D135 · A design closes only when 12 areas are answered or `n/a, why`: problem/users, journeys, parts, contracts, data, edge cases, failures, security, targets, lifecycle, testing, operations.
@@ -151,3 +151,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D144 · docs/JOURNEYS.md walks every user path (J1–J20): trigger, steps, R<n> requirements (never reused), edge cases for layer 5; parts/contracts/data added in layers 3–4.
 - D145 · A small change is a one-step plan approved in one dialog; every gate still applies (test-first with D44's exemptions, report, /clear); no size-based shortcut.
 - D146 · /rollcage:pause "reason" (human-only) stops non-floor gates until /rollcage:resume or session end; floors stay; amber chip; logged; refused mid-step.
+- D147 · Parallel write lanes are separate Claude Code sessions in human-made worktrees (local settings copied in); one step stays a subagent; no subagent worktree isolation.
+- D148 · The statusline run writes rate_limits, cost and model to ~/.claude/rollcage/usage-snapshot.json (atomic); hooks only read it; stale means ask (D141).
+- D149 · No Agent SDK now; approval tests use claude -p and fixtures; asked again with S0.2 evidence before any dev-only SDK.
+- D150 · DESIGN §3.0 lists every part (owns, never does, talks via); only the engine writes state; one writer per file; gates never call each other; plugin ships from plugin/.

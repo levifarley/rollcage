@@ -3,6 +3,16 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 4: layer 3, parts and boundaries (D147–D150)
+- Owner chose separate sessions for parallel write lanes (works in the sandbox, usage per lane, one command per
+  lane), a per-user usage snapshot (limits are account-wide), and no Agent SDK unless S0.2 shows it's needed.
+- Walking J9 through the parts found a gap: a worktree has no gitignored local settings, so a lane would run
+  without the sandbox or plan mode. D147 copies them in and a lane refuses to start without them (R57).
+- D2's index line still said "lanes use worktree isolation"; updated with D147.
+- Assumed, not asked: D150 as a whole (parts table, one writer per state file, Claude's state edits denied,
+  `plugin/` folder); the snapshot file name; lanes watched via `claude agents --json`. Nothing mirrored (product
+  decisions).
+
 ## 2026-12-11 — Design pass part 3: layer 2, journeys (D144–D146)
 - Owner chose to walk all journeys in one layer (19 drafted, the pause journey from round 1 made 20), small
   changes with every gate and one dialog, and a pause with the floors kept on ("good catch. option 1").

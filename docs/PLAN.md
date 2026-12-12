@@ -52,7 +52,7 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   memory holds only MEMORY.md and tangent-ideas.md
 - [x] `/continue` switches on every item (2026-12-11): D129 (amends D106), P55; CLAUDE.md Plan rule updated
   After commit: the owner copies the staged `/continue` skill (`.rollcage/private/continue-SKILL.md`) into
-  `.claude/skills/continue/`
+  `.claude/skills/continue/`. Done (2026-12-11): the live skill matches the staged copy (diff)
 - [x] End-to-end design coverage (2026-12-11): D135–D138 (12-area checklist, journeys + edge cases, top-down
   layers, design-ready check), P60–P62; CLAUDE.md Plan rule
 
@@ -230,7 +230,9 @@ while agents run.
   hooks, ADR 0019; D140 approval that waits + batches; D141 small amendments as written). Part 2 done: L1 problem, users,
   name, glossary (D142 solo developers first, Pro-sized defaults; D143 docs/GLOSSARY.md). Part 3 done: L2 journeys,
   J1–J20 and R1–R55 in docs/JOURNEYS.md (D144 journeys file, D145 small changes keep every gate, D146 pause).
-  Next: L3 parts and boundaries
+  Part 4 done: L3 parts and boundaries (D147 write lanes as separate sessions, ADR 0020; D148 per-user usage
+  snapshot; D149 Agent SDK only if S0.2 needs it; D150 parts table DESIGN §3.0, `Parts:` lines in JOURNEYS,
+  R56–R57). Next: L4 contracts and data
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -420,3 +422,6 @@ Release checklist: re-record the demo if the message form, the statusline or the
   plan. Problem (D80) and name (D69) assumed, not re-asked.
 - 2026-12-11 — Design pass part 3 (owner interview, layer 2): docs/JOURNEYS.md walks 20 journeys with R1–R55
   (D144); D145 a small change is a one-step plan with every gate; D146 `/rollcage:pause` with the floors kept on.
+- 2026-12-11 — Design pass part 4 (owner interview, layer 3): D147 parallel write lanes are separate sessions in
+  human-made worktrees (ADR 0020); D148 per-user usage snapshot; D149 no Agent SDK unless S0.2 needs it; D150 parts
+  and boundaries (DESIGN §3.0, `plugin/` subfolder), `Parts:` lines and R56–R57 in JOURNEYS.

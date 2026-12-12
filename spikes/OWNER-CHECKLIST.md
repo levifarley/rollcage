@@ -357,6 +357,7 @@ S0.5 revert check (optional, extends coverage)
 
 S0.6 worktree lanes (in a session without the sandbox)
 - [ ] Ask Claude to launch one subagent with `isolation: "worktree"`: does isolation work, can it write and run tests there, can it write outside the worktree? Afterwards: `git worktree remove -f -f <path>` and `git branch -D worktree-agent-<id>`
+- [ ] A lane session: in a worktree you made, with `.claude/settings.local.json` copied in, start `claude --bg`: do the hooks and the sandbox apply, and does `claude agents --json` list it? (D147)
 
 S0.7 latency and evals (signed in, no sandbox, normal CPU mode)
 - [ ] Rerun the latency benchmark (FINDING.md §1 says how to rebuild it): does plain Node reach p95 < 80 ms without a snapshot?

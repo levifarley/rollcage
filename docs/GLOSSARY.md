@@ -29,12 +29,14 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Interview | The rounds of questions that settle a design before anything is built. |
 | Journey (`J<n>`) | One path a user takes through Rollcage, such as installing it or running a step, walked step by step in JOURNEYS.md. |
 | Lane | A separate Claude Code session doing one step in its own copy of the repo, so steps can run side by side. |
+| Lane session | The separate Claude Code session that runs one lane, started by Rollcage in a worktree you create. |
 | Ledger | The running record of tokens used, split by where they went. |
 | Lens | One angle the reviewer checks a change from, such as security or error handling. |
 | Local lane | A lane that runs on a model on your own machine instead of Claude. |
 | Mod | Optional code inside Claude Code's interface that only changes what you see; it never decides or blocks. |
 | Overnight queue | Approved routine steps that run on a local model while the machine is idle. |
 | Park | Set a step aside as blocked (`[!]`) so a batch can go on with the next one. |
+| Part | One piece of Rollcage with its own job, listed in DESIGN §3.0. |
 | Pause | Turning Rollcage's checks off for a while in one project; the safety floors stay on. |
 | Plan mode | Claude Code's mode where Claude can only read and plan, not change files. |
 | Postmortem | A look back after something went wrong: what happened, why, what changes. |
@@ -51,3 +53,4 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Step | One small, planned, testable piece of work with a Done when list. |
 | Subagent | A helper Claude session started by the main one to do a task in the background. |
 | Usage limit | The amount of Claude your plan allows in a five-hour window and in a week. |
+| Usage snapshot | A small file where the statusline saves your plan-limit numbers so the checks can read them. |
