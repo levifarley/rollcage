@@ -170,3 +170,9 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D163 · Lanes: overlapping Touches or a shared res:<name> run in sequence; full suite after integrate, plan order; a failed lane parks its step; waves fit the window.
 - D164 · Colour never the only signal (text verbs, NO_COLOR); Linux, macOS, WSL2 first-class in CI, Windows per D12; paths normalised, case-folded where needed.
 - D165 · Local only: no network or telemetry; transcripts read for usage fields only; logs never hold secret values or prompt text; prod data never in fixtures.
+- D166 · MAJOR.MINOR.PATCH; a removed/renamed command, key or format still works and warns once per session for ≥ one minor; config/state migrate after a backup; same before 1.0.
+- D167 · A broken release gets a quick patch; until then CHANGELOG + README show pinning the previous tag or /plugin disable; no stable entry, no trial period.
+- D168 · Bug reports via a GitHub issue form with pasted /rollcage:doctor --all output; doctor output never holds secrets, prompt text or home paths (tested).
+- D169 · Release check (owner-run): CI matrix green, clean rebuild = committed dist/, validate --strict, tag --dry-run, overhead ≤ D160, tier-1 on Claude, CHANGELOG, compat.json, demo; then owner tags.
+- D170 · docs/SECURITY.md (D159 scope, latest release only, GitHub private reporting, best effort) and docs/PRIVACY.md (read, written, nothing sent, how to delete).
+- D171 · Tests name the R/E ids they cover; uncovered ids warn from S1, fail at release; fixtures re-recorded per adopted Claude Code minor; CI on GitHub Actions.

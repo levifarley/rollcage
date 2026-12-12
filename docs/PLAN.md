@@ -154,7 +154,8 @@ only `FINDING.md` afterwards.
 ### S0.3b — Live dev loop spike (D39)  `[!]` waits on S0.0 and the design pass
 - Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
   agents and output style; timing of the launcher plus a channel switch (latency added per hook); map (D141): a
-  local `directory` marketplace as a channel candidate (loads in place, no version bump)
+  local `directory` marketplace as a channel candidate (loads in place, no version bump); how a user pins a
+  previous release tag (D167)
 - Done when: findings recorded and ADR 0011 updated
 
 ### S0.4 — Statusline rendering  `[!]` waits on S0.0 and the design pass
@@ -237,8 +238,11 @@ while agents run.
   and R58–R63 in JOURNEYS). Part 6 done: L5 edge cases, failures, security, targets (D158 only floors block when
   Rollcage breaks; D159 threat model, mistakes and planted text; D160 overhead ≤ 10% typical; D161 targets; D162
   failure drills, DESIGN §3.10; D163 lane safety; D164 accessibility and platforms; D165 privacy, local only;
-  E1–E152 in JOURNEYS, §13 moved there; DESIGN §3.9–§3.11). Next: L6 lifecycle, testing, operations (SECURITY.md,
-  the privacy page and the release check for D160 there), then the pre-mortem
+  E1–E152 in JOURNEYS, §13 moved there; DESIGN §3.9–§3.11). Part 7 done: L6 lifecycle, testing, operations (D166
+  versions and deprecation; D167 fix forward; D168 doctor output in bug reports; D169 release check; D170
+  SECURITY and PRIVACY docs; D171 test traceability; R64–R66, E153–E155; DESIGN §3.12). Next: the pre-mortem
+  (part 8), then the design-ready check
+  After commit: the owner turns on GitHub private vulnerability reporting for the repo (D170)
 
 ## Agent and lane status view (owner, 2026-12-11, D157)  `[ ]`
 Planning, in plan mode, after the design pass and before the step breakdown. The owner wants each running agent's
@@ -302,6 +306,7 @@ Events, extensions, mod → stage → promote, `rollcage.lock`, an example exten
 README per §12.1 (hero SVG, generated stats D102, demo GIF recorded per docs/DEMO.md, 30-second install), docs
 (ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING per D134, RENAME, CHANGELOG), CI matrix, marketplace release.
 Release checklist: re-record the demo if the message form, the statusline or the install commands changed (D103).
+The bug-report issue form generated from brand.json (D168); the release check run in full (D169, §3.12).
 
 ## Risks
 - Pro weekly cap slows the pace → human-side tasks move forward; budget features dogfooded early
@@ -447,3 +452,6 @@ Release checklist: re-record the demo if the message form, the statusline or the
   threat model of mistakes and planted text (D159) and overhead ≤ 10% of a typical step (D160); assumed D161–D165
   (targets, failure drills, lane safety, accessibility and platforms, privacy). Every edge case is now an `E<n>`
   with its behaviour in JOURNEYS (E1–E152); `test/docs/journeys.test.ts` checks ids and behaviours.
+- 2026-12-11 — Design pass part 7 (layer 6): owner chose deprecation warnings for at least one minor (D166), fixing
+  a broken release forward with a pin path (D167) and pasted doctor output for bug reports (D168); assumed D169–D171
+  (release check, docs/SECURITY.md + docs/PRIVACY.md, test traceability). Areas 10–12 closed; next the pre-mortem.

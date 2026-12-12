@@ -236,6 +236,10 @@ Data: writes migration backups, then migrated state; reads the channel manifest.
 - R61 Every Rollcage file and message carries a version; newer data makes Rollcage advisory, never crash (D155).
 - E49 downgrade → the older engine reads newer state as advisory (D155); doctor says to update
 - E50 two projects on different state versions → each migrates on its own first use, with a backup
+- R64 A removed or renamed command, key or format still works for at least one minor release and warns once per session, naming the new name (D166).
+- R65 A broken release can be left at once: pin the previous tag or /plugin disable, as the CHANGELOG says (D167).
+- E153 config uses a key removed after its deprecation release → the unknown-key notice names the CHANGELOG migration note (§3.8)
+- E154 user pins an older tag while state is newer → advisory, as E49; doctor says which version wrote it
 
 ## J15 · Remove
 Trigger: `/rollcage:remove` (this project or `--everywhere`).
@@ -292,6 +296,8 @@ Data: reads everything, writes nothing (doctor is read-only).
 - E58 Node removed after setup → advisory mode; the floors hold through deny rules (D162)
 - E59 corrupt config → moved aside, strict defaults apply, doctor names the file (D158)
 - E60 full disk → atomic writes keep the old file whole; amber "disk full" chip; floors still deny (D162)
+- R66 /rollcage:doctor --all output is safe to paste into an issue: no secret values, prompt text or home paths (D168).
+- E155 doctor itself crashes → it prints the error and the issue-form link; the form accepts that instead of the output
 
 ## J20 · Pause
 Trigger: the user wants an hour of throwaway experimenting (D146).

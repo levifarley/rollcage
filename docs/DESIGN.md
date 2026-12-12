@@ -236,6 +236,12 @@ step (a test checks every D-number is there).
 | D163 | **Lane safety** (Claude, 2026-12-11; §9; the design pass's production points 1–5): lanes whose `Touches:` overlap aren't independent and run in sequence; `Touches:` may name a shared resource as `res:<name>` (a port, a test database, `.env`) and two steps naming the same one run in sequence; after integrate the full suite runs on the main tree before any lane step is `[x]`, merges in plan order; a failed lane parks only its step `[!]` and integrate lists the leftover worktrees with the human's remove command (agents never run git); a wave starts only if its estimates fit the five-hour window left minus the checkpoint margin, and at a rate limit lanes stop at their next tool boundary and wait for `resets_at` (D7), never polling. *Assumed, not asked:* the whole decision, including the `res:` form. | ✅ |
 | D164 | **Accessibility and platforms** (Claude, 2026-12-11; §12, §14; production points 10–11): colour is never the only signal (every chip and message carries its verb or text, D42; `NO_COLOR` respected); Linux, macOS and WSL2 are first-class and in CI, native Windows supported per D12; paths are normalised to `/` and compared case-folded on case-insensitive file systems; diffs ignore line endings. *Assumed, not asked:* the whole decision. | ✅ |
 | D165 | **Privacy: local only** (Claude, 2026-12-11; §3.9; area 8 of D135): Rollcage sends nothing anywhere (no network, no telemetry); transcripts are read for usage fields only (D50); logs never hold a secret's value or prompt text, and gate messages give a file and line, not the match; production data never goes into fixtures (the secrets floor scans new test files). The privacy page is written in layer 6. *Assumed, not asked:* the whole decision. | ✅ |
+| D166 | **Versions and deprecation** (owner, dialog, 2026-12-11; §3.12; production point 7): plugin.json `version` is MAJOR.MINOR.PATCH and goes up on every release (D126). A patch only fixes things; a minor adds commands, gates or keys, or makes a default stricter, with a CHANGELOG line. A command, config key or file format that is removed or renamed keeps working for at least one more minor release, printing a deprecation notice in D42 form once per session that names the new name. Config and state migrate forward on their own after a backup (D126, R44). The same rules apply before 1.0. A floor is never loosened in a minor or a patch. *Assumed, not asked:* "at least one minor" and the once-per-session notice. | ✅ |
+| D167 | **A broken release is fixed forward** (owner, dialog, 2026-12-11; §3.12): the fix ships as a patch release as soon as possible; until then the CHANGELOG entry and the README troubleshooting section show how to pin the previous tag, or how to stop the plugin with `/plugin disable`. No second "stable" marketplace entry and no trial period; the owner's own daily use on `dev`/`stable` (D39) is the check before a release. *Assumed, not asked:* the exact pin command; the map has it only as an inference (a marketplace source `ref`), so S0.3b confirms it live. | ✅ |
+| D168 | **Bug reports: paste the doctor output** (owner, dialog, 2026-12-11; §3.12; keeps D100): a GitHub issue form asks for the output of `/rollcage:doctor --all`. Doctor output never holds a secret's value, prompt text or an absolute home path (home shows as `~`), and a test checks this. The form is generated from brand.json in S7 (D35). | ✅ |
+| D169 | **Release check** (Claude, 2026-12-11; §3.12; area 12, production point 8): before each tag the owner runs: tests and typecheck green on the CI matrix (D164); the bundle rebuilt from a clean checkout matches the committed `dist/` byte for byte; `claude plugin validate --strict`; `claude plugin tag --dry-run`; overhead inside D160 on the scripted step; tier-1 scenarios once on Claude (D77, started by the human); a CHANGELOG entry with migration notes (D64) and deprecations (D166); `compat.json` equal to the oldest fixture set (D98); the demo re-recorded if the UI changed (D103). Then the owner runs `claude plugin tag` and pushes (D2). *Assumed, not asked:* the whole list. | ✅ |
+| D170 | **docs/SECURITY.md and docs/PRIVACY.md** (Claude, 2026-12-11; §3.9; production points 6, 9): both live in `docs/`, where GitHub finds SECURITY.md and the brand allowlist covers them. SECURITY.md: the D159 scope and promise, only the latest release supported, reports through GitHub private vulnerability reporting (the owner turns it on), a best-effort reply, no bounty. PRIVACY.md: what is read (only the usage fields in transcripts, D50), what is written (the §3.7 table), nothing sent anywhere, and how to delete everything (`/rollcage:remove`, then delete `.rollcage/`). *Assumed, not asked:* the whole decision. | ✅ |
+| D171 | **Test traceability and fixture refresh** (Claude, 2026-12-11; §14; area 11): each test names the R and E ids it covers (`covers: R12, E40`); a coverage test lists ids no test names, warning from S1 and failing in the release check (D169). Hook fixtures are recorded again for each new Claude Code minor the owner moves to, in a new folder; old folders stay until the minimum goes up (D98). CI runs on GitHub Actions (free for public repos) with the D164 matrix; tier-2 evals stay owner-run and budget-capped (D77). *Assumed, not asked:* the whole decision. | ✅ |
 
 ## 3. Architecture
 
@@ -541,7 +547,7 @@ makes the reader advisory (never a crash); each row gets a contract test with fi
   deny; doctor warns about other hooks on ExitPlanMode and AskUserQuestion.
 - **Privacy:** local only, no network or telemetry; transcripts read for usage fields only (D50); logs never hold
   a secret's value or prompt text (gate messages give file and line); production data never goes into fixtures.
-- SECURITY.md and the privacy page are written in layer 6.
+- docs/SECURITY.md and docs/PRIVACY.md (D170).
 
 ### 3.10 Failures and recovery (D158, D162)
 | Part | How it fails | What the user sees | Recovery |
@@ -574,6 +580,28 @@ sessions in one project (the second reads and plans, but can't start or mark a s
 | Pro defaults | 1 write lane; checkpoint at 85% of five-hour use; a batch stops before a step that won't fit the window |
 | Max | 2 write lanes, by config |
 | log files | roll at 10 MB (D152) |
+
+### 3.12 Versions, releases and support (D166–D169)
+- **Versions (D166):** plugin.json `version` is MAJOR.MINOR.PATCH, raised on every release. Patch: fixes only.
+  Minor: new commands, gates or keys, or a stricter default, each with a CHANGELOG line. A removed or renamed
+  command, config key or file format keeps working for at least one more minor, with a once-per-session D42
+  deprecation notice naming the new name; config and state migrate after a backup. Same before 1.0. A floor is
+  never loosened in a minor or a patch.
+- **A broken release (D167):** fixed forward with a patch as soon as possible. Until then the CHANGELOG entry and
+  the README troubleshooting section show how to pin the previous tag (command confirmed in S0.3b) or stop the
+  plugin with `/plugin disable`. The owner's daily use on `dev`/`stable` (§8.4) is the pre-release check.
+- **Release check (D169), owner-run before each tag:**
+  1. tests and typecheck green on the CI matrix (D164)
+  2. the bundle rebuilt from a clean checkout matches the committed `dist/` byte for byte
+  3. `claude plugin validate --strict` and `claude plugin tag --dry-run`
+  4. overhead inside D160 on the scripted step; no R/E id without a test (D171)
+  5. tier-1 scenarios once on Claude (D77, started by the human)
+  6. CHANGELOG entry with migration notes (D64) and deprecations (D166); `compat.json` = oldest fixtures (D98)
+  7. demo re-recorded if the UI changed (D103)
+  8. the owner runs `claude plugin tag` and pushes (D2)
+- **Bug reports (D168):** a GitHub issue form (generated from brand.json in S7) asks for the pasted output of
+  `/rollcage:doctor --all`, which never holds a secret's value, prompt text or an absolute home path (tested).
+  Security issues go through docs/SECURITY.md instead (D170).
 
 ## 4. Workflow and gates
 
@@ -1232,7 +1260,7 @@ Test-first with vitest:
 2. hook contract tests: recorded real hook inputs per Claude Code version
 3. end-to-end on fixture projects (tiny repos per first-class stack)
 4. `claude plugin eval` scenario evals (manual/weekly, budget-capped)
-5. CI matrix Linux/macOS/Windows × Node 20/22/24; CI also fails if `dist/` is stale or a brand string leaks
+5. CI matrix on GitHub Actions, Linux/macOS/Windows × Node 20/22/24; CI also fails if `dist/` is stale or a brand string leaks
 6. **footprint test** (D36): a fixture HOME with a shell rc, git config and a user statusLine → install + setup
    write only inside the D36 allowlist, and `/rollcage:remove` leaves every file byte-identical; with the plugin gone the stub prints the user's
    original statusline (D125)
@@ -1257,6 +1285,10 @@ Test-first with vitest:
 13. **failure drills** (D162): crashed hook (only floors block), corrupt state (moved aside, rebuilt or warn),
    full disk (old file whole, floors deny), two sessions in one project (the second can't start a step), no Node
    (advisory, deny rules hold); CI runs on Linux, macOS, WSL2 and Windows (D164).
+14. **traceability and fixture refresh** (D171): each test names the R/E ids it covers (`covers: R12, E40`);
+   a coverage test lists ids no test names, a warning from S1 and a failure in the release check (§3.12); hook
+   fixtures recorded again for each new Claude Code minor the owner moves to, in a new folder, old ones kept
+   until the minimum goes up (D98).
 Dogfooding from Sprint 2.
 Approval paths are tested with `claude -p` runs and the recorded fixtures; the Agent SDK is added (dev only) only if
 S0.2 shows a path can't be tested that way, asked first (D149).

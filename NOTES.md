@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 7: layer 6, lifecycle, testing, operations (D166–D171)
+- Owner chose: a removed or renamed name works with a warning for at least one more minor, before 1.0 too;
+  a broken release is fixed forward, with a pin path and `/plugin disable` in the meantime; bug reports paste
+  the `doctor --all` output into an issue form.
+- Writing down the pin path showed that the map lists pinning a tag only as an inference (a marketplace source
+  `ref`), so S0.3b now confirms it live before the README tells anyone to do it.
+- SECURITY.md and PRIVACY.md went into `docs/`: GitHub finds SECURITY.md there, and it's already on the brand
+  allowlist, so no new allowlist entry was needed.
+- Areas 10–12 closed; monitoring is `n/a`, because Rollcage is local only (D165) and doctor output takes its place.
+- Assumed, not asked: D169–D171 as wholes (release check list, both docs and their contents, `covers:` tags with
+  a coverage test that warns from S1 and fails at release, fixtures re-recorded per adopted minor, GitHub
+  Actions); D166's "at least one minor" and once-per-session notice; D167's pin command. Nothing mirrored
+  (product decisions).
+
 ## 2026-12-11 — Design pass part 6: layer 5, edge cases, failures, security, targets (D158–D165)
 - Owner chose: only the floors keep blocking when Rollcage itself breaks; a threat model of Claude's mistakes
   plus planted instructions (not a person who turns it off); Rollcage overhead ≤ 10% of a typical step.
