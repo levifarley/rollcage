@@ -236,6 +236,59 @@ terminal, and tmux inside one of them) and for a dark and a light theme. Screens
 
 ---
 
+## E. Capability-map live checks (S0.0)
+Full wording and the reason for each: `docs/CAPABILITIES.md`, "Open live checks", same lane and number. Most
+fold into the A–D sittings above; run them there.
+
+Hooks and tools (normal session, capture plugin)
+- [ ] 1 Who submitted a prompt: typed vs agent report, cross-session message, scheduled task
+- [ ] 2 Hook-supplied answers to AskUserQuestion / ExitPlanMode: what the plugin's PostToolUse sees
+- [ ] 3 AskUserQuestion timeout: `afkTimeoutMs` / `annotations.unanswered` in `tool_response`
+- [ ] 4 Skill tool input for a Claude-invoked plugin skill
+- [ ] 5 EnterPlanMode: do PreToolUse/PostToolUse fire
+- [ ] 6 MessageDisplay: is ANSI colour rendered
+- [ ] 7 PreSkillShellCommand `invoked_by`, typed vs called by Claude
+- [ ] 8 WorktreeCreate hook in the sandbox (with the S0.6 run)
+- [ ] 9 `onFailure: "block"` with Node missing: the shim keeps calls flowing
+- [ ] 10 ConfigChange blocking a `local_settings` reload
+- [ ] 11 Plugin hook `allow` in auto mode: honoured or ignored
+- [ ] 12 A mod's `tool.check` approving a call the plugin denied
+- [ ] 13 SendMessage, LSP, ToolSearch input shapes (low priority)
+
+Settings and plugin parts
+- [ ] 1 Timed-out dialog as a hook sees it (same as hooks 3)
+- [ ] 2 `showClearContextOnPlanAccept`: ExitPlanMode PostToolUse and next SessionStart `source`
+- [ ] 3 Settings `statusLine` with `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_PLUGIN_DATA}`
+- [ ] 4 Automatic package install: devDependencies too?
+- [ ] 5 Mod `settings.read` supplying `statusLine`, `plansDirectory`, `defaultMode`
+- [ ] 6 Mod `/later` with `immediate: true` mid-turn
+- [ ] 7 Mod redraw rate and band rendering (with C)
+- [ ] 8 Bare `/status`, `/plan`, `/doctor` vs a plugin skill: which runs (same as S0.2 A12)
+- [ ] 9 Local `directory` marketplace: edits apply on `/reload-plugins` (S0.3b Q2)
+- [ ] 10 Reading merged `sandbox` settings from a hook
+
+CLI, Agent SDK, telemetry
+- [ ] 1 `claude --init-only --plugin-dir <hello>`: SessionStart offline
+- [ ] 2 `--setting-sources project,local`: do user-enabled plugins load
+- [ ] 3 `claude plugin eval`: does a grader's trace include hook output
+- [ ] 4 Agent SDK on the subscription login: runs, counts against Pro
+- [ ] 5 `--settings` hook filling AskUserQuestion `answers` in `-p`
+- [ ] 6 `rate_limit_event` in stream-json: every request or only warnings
+- [ ] 7 `--disable-slash-commands`: hooks still run, `/approve` message
+- [ ] 8 Built-in vs plugin bare name (same as settings 8)
+- [ ] 9 SDK model-free mode: none documented, nothing to run
+
+Session files, statusline, live usage
+- [ ] 1 `rate_limits` updates after subagent-only responses while the main session is idle
+- [ ] 2 `rate_limits` present on the Pro account; matches `/usage`
+- [ ] 3 Model-specific weekly limit anywhere in the statusline input
+- [ ] 4 Undocumented transcript records (`cost-state`, `mode`, `api-request`, `.meta.json`) per version
+- [ ] 5 Transcript lag at Stop and SubagentStop
+- [ ] 6 Notification `quota_auto_resume_*` payload
+- [ ] 7 Local endpoint: `message.usage` in transcripts, no `rate_limits` (with D)
+- [ ] 8 `stats-cache.json` format
+- [ ] 9 Statusline run timeout
+
 ## Coverage: PLAN.md question → checklist line
 
 | PLAN step | question | line |

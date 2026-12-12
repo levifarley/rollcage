@@ -18,8 +18,9 @@ plan before code, tests that prove something, honest reports and safe defaults, 
 
 - **Guardrails for a cooperating agent, not a security boundary.** Real containment comes from Claude Code's
   sandbox and your OS permissions.
-- **It costs tokens.** Rules, hooks and reports add overhead; the real figure is measured during the build and
-  published here.
+- **It uses more tokens, on purpose.** Rules, hooks and checks spend tokens up front to catch mistakes before
+  they cost a rewrite: work gets planned, tested and verified instead of redone. The real overhead, and how much
+  rework it saves, is measured during the build and published here.
 - **It depends on Claude Code's hook schema.** A minimum supported version is pinned and checked by `doctor`.
 - **Managed environments** (admin-controlled settings) need an administrator to install it.
 - **First-class stacks:** Node/TypeScript, Python and PHP. Every other language works through a generic adapter.

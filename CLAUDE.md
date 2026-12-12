@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository.
 Sprint 0 (spikes + public skeleton). Add commands here as they appear.
 
 ## Commands
-- `npm test`: vitest, every `test/**/*.test.ts` (brand leak, README freshness, decision index, CLAUDE.md rules, footprint scaffold)
+- `npm test`: vitest, every `test/**/*.test.ts` (brand leak, README freshness, decision index, CLAUDE.md rules, capability map, footprint scaffold)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run render`: rewrite README.md from `scripts/readme/template.md` + brand.json (the tests fail when stale)
 - `node scripts/brand-scan.mjs`: list brand-string leaks with file and line

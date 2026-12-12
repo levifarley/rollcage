@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — S0.0 capability map (D133)
+- Four background lanes wrote `spikes/S0.0/<lane>.md`; the main session merged them into `docs/CAPABILITIES.md`
+  (header, 10 areas, open live checks, plan impact) and deleted the lane files. Interview answers: 4 lanes by
+  area, every capability listed with detail only where the plan changes, a format test written first.
+- Lanes disagreed on per-subagent usage (transcripts vs telemetry only); the disk lane's probe found live
+  subagent transcripts with `message.usage`, so the map says tokens yes, plan share no.
+- The format test caught two real defects in the merged file: an unescaped `|` that split a row, and a
+  "Not documented" row with no source. Mods are the largest open question (proposed ADR before S0.4, S0.7).
+- Owner side note (mid-step, D87): the README cost line should say the extra tokens buy better work; draft
+  avoids "more efficiently" until measured (D123). Settled after the step: wording approved in a dialog,
+  template + README rendered.
+- Assumed, not asked: area order with a 10th "live usage" section, the five table columns, lane files deleted
+  after the merge, no ADR (research, not architecture).
+
 ## 2026-12-11 — End-to-end design coverage (D135–D138)
 - Owner: "I want us, and rollcage, plan from end-to-end of the system completely before building anything. less
   questions later, less bugs, less rewrites, easier automation." AI planning gets in the weeds: good for code, not

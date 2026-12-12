@@ -67,7 +67,7 @@ S0.4 and S0.8 kits and writes one `spikes/OWNER-CHECKLIST.md`; the owner runs it
 root, terminals, local model); a last agent turns the captures into fixtures and findings. Each spike folder holds
 only `FINDING.md` afterwards.
 
-### S0.0 — Claude Code capability map  `[ ]`
+### S0.0 — Claude Code capability map  `[x]`
 - Goal (owner, 2026-12-11, D133): one map of everything Claude Code exposes, each entry sourced (doc URL or live
   probe) with what it is, what the plugin can do with it, and its plan impact (decisions it changes, features it
   adds, spikes it settles or makes unneeded)
@@ -81,6 +81,11 @@ only `FINDING.md` afterwards.
   Runs as background agents (D132)
 - Done when: `docs/CAPABILITIES.md` covers every area; a plan-impact list (decisions to amend, new items, spikes
   dropped or changed) is ready for the owner's interview round
+- Status (2026-12-11): built and verified. `docs/CAPABILITIES.md` (4 background lanes merged): 10 areas, 293
+  sourced rows (35 hook events), 41 open live checks copied to `spikes/OWNER-CHECKLIST.md` §E, and a plan-impact
+  list (decisions to amend, a proposed mods ADR, new items, spike changes). `test/docs/capabilities.test.ts`
+  seen failing on the missing file, an unescaped `|` in a row, an unsourced row and a planted row. Next: an
+  interview round on the plan impact, then the end-to-end design pass
 
 ### S0.1 — Repo skeleton + brand.json + public "coming soon"  `[x]`
 - Goal: a clean public repo that already enforces the rename rule (D35)
@@ -373,3 +378,8 @@ Release checklist: re-record the demo if the message form, the statusline or the
   (D136), rounds go top-down in layers (D137), and a design-ready check with a pre-mortem and `Covers:` links runs
   before steps (D138). New order: S0.0 map → Rollcage design pass (takes in the production-grade review) → live
   spikes → step breakdown. P60–P62.
+- 2026-12-11 — S0.0 capability map (D133): four background lanes (hooks + tools, settings + plugin parts, CLI +
+  SDK + telemetry, disk + statusline + usage) merged into `docs/CAPABILITIES.md` with a format test. Biggest
+  finds: approvals can happen with no human (hooks, dialog timeout, non-typed prompts), mods as an in-process
+  alternative to hook processes, bare `/status` `/plan` `/doctor` taken by built-ins, floors need
+  `onFailure: "block"`. Live usage: plan % and reset yes (statusline), per-agent tokens yes, per-agent plan % no.
