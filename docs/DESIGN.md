@@ -195,7 +195,7 @@ step (a test checks every D-number is there).
 | D122 | **Planning opens with problem, solution, name** (owner, 2026-12-11; §7): round 1 starts with "What problem are you trying to solve? What solution do you want to build?". On a new or barebones project the next question settles the **name**, before any architecture, with a check against existing projects (P17); setup offers the single-source name pattern (D35) so a later rename stays cheap. An existing project's name is shown as "assumed: <name>". Why: a name gives software identity, and a rename after code exists is expensive | ✅ |
 | D123 | **Rework ratio: how well planning worked** (owner, 2026-12-11; §4.4, §12.1): lines of source and tests deleted or rewritten during development that an earlier step of the same project wrote, ÷ lines added. Excluded: `spikes/`, generated files, removals a step declares in `Removes:`. Measured from snapshots (like D61), never git. Shown with it: `[!]` replans and dev-time questions (D54). In every step report, retro, the postmortem and the README stats (D102). Low rework = few surprises, which is also what makes steps safe to hand to subagents (D121) | ✅ |
 | D124 | **Install and init footprint** (owner, 2026-12-11; §3.7): one install per user; `/rollcage` runs setup (once per user) then init (per project). Init writes only `.rollcage/` and `.claude/settings.local.json` (sandbox, `defaultMode: "plan"`), never the shared `.claude/settings.json`, so each teammate installs and runs `/rollcage` themselves; a clone without local settings gets one SessionStart line. Init then goes straight into `/plan` (D122) or adoption (§6); PLAN.md, NOTES.md and ADRs come with the first approved plan. *Assumed, not asked:* the teammate SessionStart line and the hub running only the local half of init **Amended 2026-12-11 (D141, capability map):** per-user setup answers may be `userConfig` options; doctor validates the `settings.local.json` init writes. | ✅ |
-| D125 | **Leaving cleanly** (owner, 2026-12-11; §3.7, amends D36): human-only `/rollcage:remove` (project or `--everywhere`) restores every backed-up key byte for byte, then names `/plugin uninstall`. `statusLine` points at a stable stub in `~/.claude/rollcage/` that runs the plugin's statusline when present and the user's original one (or nothing) when not, so an uninstall without remove never leaves a broken line, and the path survives plugin updates. Project files stay unless asked **Amended 2026-12-11 (D141, capability map):** `${CLAUDE_PLUGIN_DATA}` is deleted on uninstall, so the backups and the statusline stub need another home (decided in the design pass, data layer). | ✅ |
+| D125 | **Leaving cleanly** (owner, 2026-12-11; §3.7, amends D36): human-only `/rollcage:remove` (project or `--everywhere`) restores every backed-up key byte for byte, then names `/plugin uninstall`. `statusLine` points at a stable stub in `~/.claude/rollcage/` that runs the plugin's statusline when present and the user's original one (or nothing) when not, so an uninstall without remove never leaves a broken line, and the path survives plugin updates. Project files stay unless asked **Amended 2026-12-11 (D141, capability map):** `${CLAUDE_PLUGIN_DATA}` is deleted on uninstall, so the backups and the statusline stub need another home (decided in the design pass, data layer). Closed (D154): the home is `<Claude config dir>/rollcage/`. | ✅ |
 | D126 | **Updates through Claude Code only** (owner, 2026-12-11; §3.7): no version check of our own (hooks never use the network, §3.1). First session on a new version shows the CHANGELOG lines once and migrates state after a backup; an update mid-step applies at the next session | ✅ |
 | D127 | **Lifecycle in every plan** (owner, 2026-12-11; §7, D105): the planning interview always covers how the product is installed, set up, updated and removed; the design can't close while one is open. Where one doesn't apply (a script, a library without setup) it is shown as "assumed: n/a, <why>". Why: Rollcage's own plan reached S0 without it until the owner noticed | ✅ |
 | D128 | **Standards live where every session loads them** (owner, 2026-12-11; §11, §14, D77): a standard the project adopts goes into an always-loaded, committed rules file, one line with its source, never only into Claude Code's auto memory, which holds personal notes only. One source: skills and docs point to the rule, never restate it. The always-loaded file has a size cap, and tier 0 lint checks that every line cites a recorded decision. For users: Rollcage's injected `core.md` (D23) plus the project's own approved rules in `.rollcage/rules.md`, injected with it at SessionStart; D120's approved preferences land there too. Why: rules kept only in memory or copied between files drift between sessions, the biggest pain in AI coding (seen on this repo twice on 2026-12-11). *Assumed, not asked:* the file name `.rollcage/rules.md` | ✅ |
@@ -221,6 +221,13 @@ step (a test checks every D-number is there).
 | D148 | **Usage snapshot is per user** (owner, dialog, 2026-12-11; §3.3, §10; the map's usage snapshot item): each statusline run writes `rate_limits`, `cost` and model to `~/.claude/rollcage/usage-snapshot.json`, with atomic writes (temp file + rename). Hooks read it for the budget gates (D7) and never write it. The limits are account-wide, so every session on the machine sees the freshest value. The file holds no project data. A stale snapshot makes a budget gate ask, not deny (D141); the staleness rule and the contract test are layer 4. *Assumed, not asked:* the file name; a session's own `cost` sits under its session id in the same file. | ✅ |
 | D149 | **Agent SDK only if S0.2 needs it** (owner, dialog, 2026-12-11; §14; the map's Agent SDK item): no new dev dependency now. Approval tests use `claude -p` runs and the recorded fixtures (D77). If the S0.2 live capture shows a dialog path can't be tested that way, Claude asks again with the evidence before adding the SDK as a dev-only dependency. It never ships. | ✅ |
 | D150 | **Parts and boundaries** (Claude, from the answers above, 2026-12-11; §3.0; area 3 of D135): the parts table in DESIGN §3.0 is the one list of parts, each with what it owns, what it never does and how it talks to the others. Boundary rules: (1) markdown parts advise, hooks block, tests verify; (2) only the engine writes `.rollcage/state/` and `~/.claude/rollcage/`, and Claude's own edits to them are denied, so state changes happen when a hook records them; (3) each state file has one writing part; (4) gates never call each other, the dispatcher merges their decisions; (5) only the main session edits the record (D121); (6) the plugin ships from a `plugin/` subfolder, so `package.json`, the lockfile, tests and spikes never ship (a lockfile triggers an automatic package install). Each journey gets a `Parts:` line. *Assumed, not asked:* the whole decision (it follows from the existing decisions and the map); the part names; `plugin/` as the folder name; rule 2's deny as a self-protect floor (D41). | ✅ |
+| D151 | **Plan files live in the project, private** (owner, dialog, 2026-12-11; §3.7; the map's `plansDirectory` item): init writes `plansDirectory: ".rollcage/plans"` into `.claude/settings.local.json`, and `.rollcage/.gitignore` lists `plans/`. Each project's plans sit with its state, so `/continue` and D86 read the right file, not the newest one in a shared folder. `/rollcage:remove` restores the key; the plans stay with `.rollcage/`. Init also writes `showClearContextOnPlanAccept: true`, so approving a step's plan can clear context in the same action (D32). *Assumed, not asked:* the `showClearContextOnPlanAccept` write. Whether a hook can tell that choice apart is checked in S0.2 (map open check 2). | ✅ |
+| D152 | **Pre-edit copies are short-lived; logs are kept** (owner, dialog, 2026-12-11; §3.3): `state/snapshots/<step>/` is deleted when the step is marked `[x]` and the next step starts. `events.jsonl` and `usage.jsonl` are kept for retros and the postmortem; at 10 MB a file rolls over to `<name>.<n>.jsonl`, and nothing is deleted. *Assumed, not asked:* the 10 MB size; `sessions/<id>.json` deleted 30 days after its session ends; migration backups keep the last 3; `/rollcage:remove` offers to delete `.rollcage/` but never does so by default (D125). | ✅ |
+| D153 | **Lane state stays in its worktree** (owner, dialog, 2026-12-11; §3.3, §9; amends "state keyed per worktree"): each lane session writes only its own worktree's `.rollcage/state/` (one writer per file, D150). The main session only reads it, for the run's status, and `/rollcage:integrate` folds the lane's usage and events into the main project's logs, tagged with the lane id and deduplicated by `message.id`. The lane's state goes away with its worktree. Totals for the whole run are approximate until integrate runs. *Assumed, not asked:* the lane id tag; integrate refuses to fold the same lane twice (a recorded lane-fold marker). | ✅ |
+| D154 | **The user data home is `<Claude config dir>/rollcage/`** (Claude, 2026-12-11; §3.5, §3.7; closes D125's amendment): user config, profile, settings backups, the statusline stub, the usage snapshot, channels and extensions live in `<Claude config dir>/rollcage/`. The config dir is found from the hook or statusline `transcript_path`, which follows `CLAUDE_CONFIG_DIR`; `~/.claude` is never hard-coded. Setup writes the stub's full path into `statusLine` (a `${…}` substitution there isn't documented). `${CLAUDE_PLUGIN_DATA}` holds only caches that can be rebuilt (the V8 snapshot, verified Claude Code versions), so an uninstall without remove loses nothing that matters, and the stub still falls back cleanly. *Assumed, not asked:* the whole decision. | ✅ |
+| D155 | **Every contract is listed, versioned and tested** (Claude, 2026-12-11; §3.8; area 4 of D135): DESIGN §3.8 lists every contract between parts, with producer, consumer, format, version field and what happens on an error. Rules: (1) every file and message Rollcage writes carries a version (`v` or `apiVersion`); (2) within a version, fields are only added, and they're optional; (3) a reader that meets a newer major version goes advisory and names `doctor`, never crashes and never guesses (§8.4); (4) each contract gets a contract test with fixtures under `test/contracts/` in S1; (5) internal TypeScript types between modules (gate results) aren't contracts, unit tests cover them. *Assumed, not asked:* the whole decision and the table. | ✅ |
+| D156 | **Usage snapshot staleness** (Claude, 2026-12-11; §3.3, §10; the map's staleness item, D141, D148): the snapshot is stale when it is older than 5 minutes or a window's `resets_at` has passed. Usage inside a window only rises, so a stale value is a floor, not a guess: below a threshold, a stale value makes the budget gate ask, never allow silently; at or over the checkpoint (85%) or the 100% floor, a stale value still holds until `resets_at`. No `rate_limits` at all (API key, local, gateway) isn't staleness: the per-step token budgets apply (D7). *Assumed, not asked:* the 5-minute age. | ✅ |
+| D157 | **Agent status at a glance** (owner, dialog, 2026-12-11; §9.2; promoted directly by the owner, D105, P63): owner: "i would like the status details easily accessed for each subagent, similar how subagents show running in claude with token usage underneath." Every background agent appends one line per milestone to `spikes/<id>/PROGRESS.md` (or its lane folder): time, what it is doing, files touched. When asked, the main session shows one block per running agent: id, folder or worktree, latest progress line, tokens so far from its transcript (`message.usage`, D50). The Rollcage feature (what is captured per agent or lane, where it shows) is its own design-pass item before the step breakdown. *Assumed, not asked:* the file name, one line per milestone, the block layout. | ✅ |
 
 ## 3. Architecture
 
@@ -279,7 +286,7 @@ writing part; gates never call each other; only the main session edits the recor
 - **Hooks never run project code.** Hooks run outside the sandbox, so every test or build run goes through
   Claude's sandboxed Bash tool (or the test-runner subagent). Hooks only observe results.
 - `${CLAUDE_PLUGIN_ROOT}` changes on plugin updates; persistent data lives in the project's `.rollcage/` and
-  in `${CLAUDE_PLUGIN_DATA}`.
+  in `<Claude config dir>/rollcage/`; `${CLAUDE_PLUGIN_DATA}` holds only rebuildable caches (D154).
 
 ### 3.2 Configuration
 JSON files with a published JSON Schema (editor autocompletion), layered lowest to highest:
@@ -331,13 +338,31 @@ notice.
 Not config, by design: the sandbox opt-out (a human-only command, recorded in local state, D41), overrides (§5.2),
 learning thresholds and decay (D47), and the extension manifest's `prodSafe` (§8.2).
 
-### 3.3 State
-`.rollcage/state/` (gitignored): `project.json` (phase, sprint/step, approvals), `sessions/<id>.json`,
-append-only `events.jsonl` and `usage.jsonl`, and `snapshots/` (pre-edit copies of changed files, used for diffs
-and revert checks without git). Atomic writes (temp file + rename), a lockfile with stale-lock recovery, and
-state keyed per worktree for parallel lanes. State files carry a schema version (§8.4: builds of different ages
-may read the same state). The usage snapshot is per user, not per project: `~/.claude/rollcage/usage-snapshot.json`,
-written only by the statusline run, read by the budget gates (D148).
+### 3.3 State and data (D152–D154, D156)
+Only the engine writes these, one writing part per file (D150), atomically (temp file + rename) under a lock with
+stale-lock recovery. Every file carries `v`; jsonl lines carry `v` each and are never rewritten. A newer build
+migrates only after a backup at its first session (D126); an older build that meets newer data goes advisory
+(§8.4).
+`<home>` = `<Claude config dir>/rollcage/`, found from `transcript_path`, never a hard-coded `~/.claude` (D154).
+
+| Data | Where | Written by | Kept |
+|---|---|---|---|
+| user config, profile (D47) | `<home>/config.json`, `<home>/profile.md` | setup, approved proposals | until `remove --everywhere` |
+| settings backups | `<home>/backups/` | setup, init | until remove restores them |
+| statusline stub | `<home>/statusline` | setup | until remove |
+| usage snapshot (D148) | `<home>/usage-snapshot.json` | statusline run | overwritten each run; stale rule D156 |
+| channel builds (§8.4) | `<home>/channels/<channel>/<build>/` | human promote | last 5 builds per channel |
+| user extensions | `<home>/extensions/` | the human | until removed |
+| caches (V8 snapshot, verified versions) | `${CLAUDE_PLUGIN_DATA}` | engine | rebuildable; lost on uninstall is fine |
+| project config | `.rollcage/config.json` (committed) | the human, promote | the project's life |
+| local config, `rollcage.lock` | `.rollcage/` (gitignored) | init, promote | the project's life |
+| plan files (D151) | `.rollcage/plans/` (gitignored) | Claude Code plan mode | the project's life |
+| project state | `.rollcage/state/project.json` | engine | migrated, never deleted |
+| session state | `.rollcage/state/sessions/<id>.json` | engine | 30 days after the session ends |
+| events, usage ledger | `.rollcage/state/events.jsonl`, `usage.jsonl` | engine | kept; roll over at 10 MB (D152) |
+| pre-edit copies | `.rollcage/state/snapshots/<step>/` | PreToolUse | until the step is `[x]` and the next starts |
+| migration backups | `.rollcage/state/backups/` | engine at an update | last 3 |
+| lane state (D153) | the lane worktree's `.rollcage/state/` | that lane's session | folded in by integrate, gone with the worktree |
 
 ### 3.4 Machine-readable PLAN.md
 Steps use this format (parser is tolerant and reports precise errors):
@@ -418,7 +443,7 @@ grey not started (D56). The file itself stays plain text.
 |---|---|---|---|
 | Runtime | Claude Code version: below min / verifying / verified / mismatch (D98, D99) | Q | update Claude Code |
 | Runtime | Node ≥ 20 | Q | install Node |
-| Runtime | `${CLAUDE_PLUGIN_DATA}` and `.rollcage/` writable | Q | permissions |
+| Runtime | `<home>`, `${CLAUDE_PLUGIN_DATA}` and `.rollcage/` writable (D154) | Q | permissions |
 | Runtime | Hooks firing: SessionStart heartbeat written this session | | managed-environment guide (ADR 0009) |
 | Runtime | Managed policy blocks plugin hooks or statusline (`allowManagedHooksOnly`) | | administrator, ADR 0009 |
 | Session safety | Live permission mode is `plan` at start, `defaultMode` set (D88) | Q | Shift+Tab, `/rollcage:init` |
@@ -462,14 +487,35 @@ One path, the same for everyone. Each command shows a diff and keeps a backup be
 | Written | Where | Scope | By | Undone by remove |
 |---|---|---|---|---|
 | plugin files | Claude Code's plugin cache | user | `/plugin install` | `/plugin uninstall` |
-| profile, user config, settings backups | `~/.claude/rollcage/` | user | setup | yes (`--everywhere`) |
-| statusline stub | `~/.claude/rollcage/statusline` | user | setup | yes |
+| profile, user config, settings backups | `<Claude config dir>/rollcage/` | user | setup | yes (`--everywhere`) |
+| statusline stub | `<Claude config dir>/rollcage/statusline` | user | setup | yes |
 | `statusLine` | user `~/.claude/settings.json` | user | setup | restored |
 | `sandbox`, `permissions.defaultMode: "plan"` | `.claude/settings.local.json` | this person, this project | init | restored |
+| `plansDirectory`, `showClearContextOnPlanAccept` (D151) | `.claude/settings.local.json` | this person, this project | init | restored |
 | config (committed), local config, state, its .gitignore | `.rollcage/` | project | init | kept unless asked |
 | PLAN.md, NOTES.md, docs/adr/ | project | project | first approved plan | kept |
 
 Never written: the shared `.claude/settings.json`, CLAUDE.md (D23), shell, git or terminal config (D36).
+
+### 3.8 Contracts (D155)
+Every file and message one part hands another, versioned. Fields are only added within a version; a newer major
+makes the reader advisory (never a crash); each row gets a contract test with fixtures in `test/contracts/` (S1).
+
+| Contract | From → to | Format | Version | On error |
+|---|---|---|---|---|
+| hook input | Claude Code → dispatcher | stdin JSON, per event | Claude Code version, checked against fixtures (D98, D99) | enforcement gates deny, advisory fail open (§3.1) |
+| hook output | dispatcher → Claude Code | documented hook JSON; messages in D42 form | Claude Code's | engine error → "run /rollcage:doctor" |
+| statusline input / output | Claude Code → statusline → terminal | stdin JSON → text lines (§3.5) | Claude Code's | amber "degraded" chip |
+| usage snapshot | statusline → budget gates | `{v, at, model, rateLimits: {five_hour, seven_day} or null, sessions: {<id>: {cost, at}}}` | `v: 1` | missing or unreadable = stale (D156) |
+| config | human / promote → config | JSON, schema v1 (§3.2) | `version` | unknown key ignored with a notice; bad file → doctor |
+| `rollcage.lock` | promote → config, launcher | `{v, config: {key: sha256}, extensions: {name: sha256}}` | `v: 1` | mismatch → stricter value applies (D91) |
+| state files | engine → engine | JSON / jsonl (§3.3) | `v` per file or line | newer → advisory; corrupt → backup kept, doctor (layer 5) |
+| events | engine → extensions, mod | `{apiVersion, event, at, sessionId, agentId?, lane?, data}` (§8.1) | `apiVersion: 1` | a listener's error never affects the gate |
+| extension I/O | engine ↔ extension | manifest + JSON in/out (§8.2, D95, D96) | `apiVersion: 1` | timeouts and fail-safe per §8.2 |
+| channel manifest | promote → launcher | `{v, buildId, createdAt, files: {path: sha256}}` | `v: 1` | bad build → fall back to stable, then release (§8.4) |
+| PLAN.md steps | the record → parser | markdown fields (§3.4) | additive fields only | precise parser errors at approval |
+| subagent brief / return | main session ↔ agents | §9.2 fields | additive fields only | a return missing a field is sent back once |
+| lane fold | lane state → integrate | lane `usage.jsonl` + `events.jsonl` lines, tagged by lane | `v` per line | already folded → refused (D153) |
 
 ## 4. Workflow and gates
 
@@ -920,6 +966,7 @@ same usage limits (agent teams roughly 7× tokens).
 commands, the human runs them, Rollcage copies the local settings in and starts one Claude Code session per lane
 (D147, ADR 0020), with every gate applied → green lanes → the human runs `/rollcage:integrate`
 (prints merge commands for `git: human-only`, merges for `git: agent`) → the full suite runs on the result.
+Each lane keeps its state in its own worktree; integrate folds usage and events into the main project (D153).
 Default cap: 1 write lane on Pro, more on higher plans.
 
 ### 9.1 Local-model lanes and the overnight queue (D70, D71, ADR 0016)
@@ -943,7 +990,8 @@ Default cap: 1 write lane on Pro, more on higher plans.
 The way Rollcage itself was built (the S0 spike wave is the reference run): a step written in the §3.4 format is a
 complete brief, so it can go to a subagent with nothing else to read.
 - **Brief in:** Goal, Assumption (spikes), Tests first, Touches (a spike's is only `spikes/<id>/`), Done when,
-  Budget, and the return contract. The relevant DESIGN sections are named, never pasted.
+  Budget, and the return contract. The relevant DESIGN sections are named, never pasted. Each agent appends one
+  progress line per milestone to `PROGRESS.md` in its folder, so its status can be shown with its tokens (D157).
 - **Return out**, fixed and short: `Finding` (one paragraph; for build steps: what was built), evidence (numbers,
   commands run, counts + first failure only), files touched, open questions, an ADR draft if the design changes.
 - **Ownership:** each agent writes only inside its own folder or `Touches:` (scope gate on the agent id). Only the
@@ -967,7 +1015,7 @@ complete brief, so it can go to a subagent with nothing else to read.
   the 5-hour window passes ~85%.
 - Everything stays local. **No telemetry.**
 - Live plan limits come from the statusline input only, so the statusline run saves them to the per-user usage
-  snapshot for the budget gates (D148).
+  snapshot for the budget gates (D148). Stale after 5 minutes or past `resets_at` (D156).
 - By source (D50): every ledger entry is tagged `work` or one of Rollcage's overhead sources (`rules`,
   `hook-context`, `skills`, `gate-rework`, `reports`). `/rollcage:usage`, each retro and the postmortem (D49)
   show the overhead as tokens and % of total, cached vs uncached. Attribution is approximate.

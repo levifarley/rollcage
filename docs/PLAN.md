@@ -232,7 +232,16 @@ while agents run.
   J1–J20 and R1–R55 in docs/JOURNEYS.md (D144 journeys file, D145 small changes keep every gate, D146 pause).
   Part 4 done: L3 parts and boundaries (D147 write lanes as separate sessions, ADR 0020; D148 per-user usage
   snapshot; D149 Agent SDK only if S0.2 needs it; D150 parts table DESIGN §3.0, `Parts:` lines in JOURNEYS,
-  R56–R57). Next: L4 contracts and data
+  R56–R57). Part 5 done: L4 contracts and data (D151 plan files in `.rollcage/plans/`; D152 retention; D153 lane
+  state per worktree; D154 user data home; D155 contracts table DESIGN §3.8; D156 snapshot staleness; `Data:` lines
+  and R58–R63 in JOURNEYS). Next: L5 edge cases, failures, security, targets
+
+## Agent and lane status view (owner, 2026-12-11, D157)  `[ ]`
+Planning, in plan mode, after the design pass and before the step breakdown. The owner wants each running agent's
+status easy to reach, like Claude Code's running subagent list with token use underneath. Settle what is captured
+per agent or lane (step, current tool and target, files touched, tokens, from hooks that see `agent_id` and lane
+state, D153) and where it shows (a `/rollcage:status` tree, statusline chips, the optional mod, D139). Done when:
+the decisions are recorded with R ids in JOURNEYS (J6, J7, J9, J10) and the contract rows added to DESIGN §3.8.
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -425,3 +434,8 @@ Release checklist: re-record the demo if the message form, the statusline or the
 - 2026-12-11 — Design pass part 4 (owner interview, layer 3): D147 parallel write lanes are separate sessions in
   human-made worktrees (ADR 0020); D148 per-user usage snapshot; D149 no Agent SDK unless S0.2 needs it; D150 parts
   and boundaries (DESIGN §3.0, `plugin/` subfolder), `Parts:` lines and R56–R57 in JOURNEYS.
+- 2026-12-11 — Design pass part 5 (owner interview, layer 4): D151 plan files in .rollcage/plans/; D152 short-lived
+  pre-edit copies, logs kept; D153 lane state per worktree, folded by integrate; D154 user data in
+  <Claude config dir>/rollcage/; D155 contracts table (DESIGN §3.8); D156 snapshot staleness; Data: lines and
+  R58–R63 in JOURNEYS. Owner side note settled after the step: an agent and lane status view item (new), and D157
+  per-agent progress lines for our own background agents (mirrored, P63).

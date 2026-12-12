@@ -12,6 +12,7 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Batch | Several approved steps that run one after another under a single approval. |
 | Blast radius | The code outside a step's own files that a change could break. |
 | Checkpoint | A saved stopping point, so work can resume after a usage limit or a crash. |
+| Contract | The agreed shape of a file or message one part hands another, with a version number (DESIGN §3.8). |
 | Covers | A step's line naming the requirements (`R1`) and edge cases (`E1`) it handles. |
 | D-number | The id of one recorded decision (`D42`); its current rule is one line in DECISIONS.md. |
 | Design-ready | The check that the whole design is finished before the build steps are approved. |
@@ -41,6 +42,7 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Plan mode | Claude Code's mode where Claude can only read and plan, not change files. |
 | Postmortem | A look back after something went wrong: what happened, why, what changes. |
 | Practice candidate | A lesson from building Rollcage that might become a default for everyone (`docs/PRACTICES.md`). |
+| Pre-edit copy | A copy Rollcage saves of a file before Claude changes it, so it can show the diff without git. |
 | Pre-mortem | Before building, imagining it shipped and failed and asking why, then guarding against each cause. |
 | Profile | How strict the gates are: `coach` warns, `guided` asks, `strict` blocks. |
 | Requirement (`R<n>`) | Something a user must be able to do, taken from a journey. |
@@ -54,3 +56,4 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Subagent | A helper Claude session started by the main one to do a task in the background. |
 | Usage limit | The amount of Claude your plan allows in a five-hour window and in a week. |
 | Usage snapshot | A small file where the statusline saves your plan-limit numbers so the checks can read them. |
+| Worktree | A second checkout of the same repo in its own folder, so a lane can work without touching yours. |

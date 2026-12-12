@@ -83,6 +83,8 @@ Build
   on `After commit:` and the next opener asks about it (D51, D118).
 - Background agents running: tell the owner at launch "no git until I say they're done", say when it's safe; the
   commit block comes after that (D130).
+- Each brief has the agent append one-line progress to `PROGRESS.md` in its folder; on request show every running
+  agent: folder, latest line, tokens so far (D157, P63).
 
 End
 - Step report, in order: what changed · every plan item done or skipped with a reason, including outside the repo

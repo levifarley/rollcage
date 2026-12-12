@@ -129,7 +129,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D122 · Planning opens with problem and solution; on a new project the name comes next, before architecture, checked against existing projects.
 - D123 · Rework ratio = earlier steps' source + test lines deleted or rewritten ÷ lines added (spikes, generated, `Removes:` excluded), in every report.
 - D124 · `/rollcage` = setup (once per user, answers may be `userConfig`) + init (per project); init writes only `.rollcage/` and `.claude/settings.local.json` (validated by doctor), then `/rollcage:plan` or adoption.
-- D125 · Human-only `/rollcage:remove` restores settings byte for byte; `statusLine` points at a stable stub that falls back when the plugin is gone; backups and the stub live outside `${CLAUDE_PLUGIN_DATA}` (home set in the design pass).
+- D125 · Human-only `/rollcage:remove` restores settings byte for byte; `statusLine` points at a stable stub that falls back when the plugin is gone; backups and stub live in `<Claude config dir>/rollcage/` (D154).
 - D126 · Updates only through Claude Code's plugin update; first session on a new version shows CHANGELOG lines once and migrates state after a backup.
 - D127 · Every plan covers install, setup, update and remove; the design can't close while one is open (n/a shown as assumed); area 10 of D135.
 - D128 · Standards live in an always-loaded committed rules file, one line each with its source; never only in auto memory; one source, capped, linted.
@@ -155,3 +155,10 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D148 · The statusline run writes rate_limits, cost and model to ~/.claude/rollcage/usage-snapshot.json (atomic); hooks only read it; stale means ask (D141).
 - D149 · No Agent SDK now; approval tests use claude -p and fixtures; asked again with S0.2 evidence before any dev-only SDK.
 - D150 · DESIGN §3.0 lists every part (owns, never does, talks via); only the engine writes state; one writer per file; gates never call each other; plugin ships from plugin/.
+- D151 · Init sets plansDirectory to .rollcage/plans (gitignored) and showClearContextOnPlanAccept: true in local settings; remove restores both.
+- D152 · Pre-edit copies are deleted when their step is done and the next starts; event and usage logs are kept, rolled at 10 MB; sessions pruned after 30 days.
+- D153 · Each lane writes only its worktree's .rollcage/state/; the main session reads it; integrate folds usage and events in, tagged by lane, deduped.
+- D154 · User data lives in <Claude config dir>/rollcage/, found from transcript_path (never hard-coded ~/.claude); CLAUDE_PLUGIN_DATA holds only rebuildable caches.
+- D155 · DESIGN §3.8 lists every contract (producer, consumer, format, version, on error); versions are additive; newer major → advisory; each has a contract test.
+- D156 · Snapshot stale after 5 min or past resets_at; stale and below a threshold → ask; at or over the checkpoint or floor still holds; no rate_limits → token budgets.
+- D157 · Background agents append one-line progress to PROGRESS.md in their folder; on request the main session shows each agent: folder, latest line, tokens so far.

@@ -3,6 +3,21 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 5: layer 4, contracts and data (D151–D156)
+- Owner chose plan files in the project (gitignored), short-lived pre-edit copies with logs kept, and lane state
+  in each worktree. Side note: the owner wants each agent's status easy to reach, like Claude Code's running
+  subagent list with token use underneath; settled after the step (D87).
+- Working out the staleness rule showed something useful: plan usage only rises inside a window, so a stale value
+  is a floor. Below a threshold it means ask; at or over the checkpoint or floor it still holds until `resets_at`
+  (D156).
+- D125's open amendment closed: user data moves to <Claude config dir>/rollcage/ (D154), which also covers
+  CLAUDE_CONFIG_DIR.
+- Assumed, not asked: showClearContextOnPlanAccept; 10 MB roll-over, 30-day sessions, last 3 migration backups,
+  last 5 channel builds; the lane-fold marker; D154, D155 and D156 as wholes, including the 5-minute age.
+- Side note settled after the step (dialog): a new planning item, the agent and lane status view, before the step
+  breakdown; and D157 now for our own work (each background agent writes PROGRESS.md, I show per-agent status with
+  tokens on request), mirrored with P63 and a CLAUDE.md Build rule. Assumed, not asked: the file name and layout.
+
 ## 2026-12-11 — Design pass part 4: layer 3, parts and boundaries (D147–D150)
 - Owner chose separate sessions for parallel write lanes (works in the sandbox, usage per lane, one command per
   lane), a per-user usage snapshot (limits are account-wide), and no Agent SDK unless S0.2 shows it's needed.
