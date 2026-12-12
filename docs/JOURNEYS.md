@@ -9,7 +9,7 @@ R and E ids are never reused; a dropped one keeps its id with "dropped" and the 
 
 ## J1 · Install
 Trigger: a developer wants Rollcage on this machine.
-1. `/plugin marketplace add <repo>`, then `/plugin install rollcage`.
+1. `/plugin marketplace add <owner>/<repo>`, then `/plugin install rollcage@<marketplace>` (D5; the only channel).
 2. The first session after install shows one line: run `/rollcage` in a project to start.
 3. In any folder without `.rollcage/`, Rollcage stays silent and changes nothing.
 Parts: human → launcher → engine dispatcher (dormant) → statusline.

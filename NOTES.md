@@ -3,6 +3,11 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Install channel settled (D5)
+- Owner asked how users install; the answer kept getting lost because D5 stayed "proposed". Settled: the plugin
+  marketplace is the only channel; npm and manual copy rejected (reasons in ADR 0001). Install, setup, update and
+  removal are now all settled (D5, D124–D126), so area 10 of D135 has nothing open.
+
 ## 2026-12-11 — Agent and lane status view (D177)
 - Owner chose (one dialog round, terminal-text mockup): the full entry per agent, a chip plus `/rollcage:status`
   plus a mod pane, and an amber flag after 5 quiet minutes that never stops the agent.

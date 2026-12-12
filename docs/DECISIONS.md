@@ -9,7 +9,7 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D2 · Git policy `human-only | read-only | agent`; never depend on Claude running git; lanes use worktrees a human makes (D147), a human runs `/rollcage:integrate`.
 - D3 · The terminal (statusline, banner) is the main surface; editor/ACP surfaces get the in-chat identity (output style, shipped with `force-for-plugin` off).
 - D4 · Managed environments supported: the admin force-enables the plugin in managed `enabledPlugins` and sets a managed `statusLine`.
-- D5 · Distributed as a Claude Code plugin; this repo is its own marketplace (proposed).
+- D5 · The only install: `/plugin marketplace add` this repo, then `/plugin install`; no npm, no manual copy; committed bundle (D1).
 - D6 · No MCP server in v1 (proposed).
 - D7 · Pro-plan defaults: 1 write lane + read-only helpers, per-step budgets, checkpoint stop at 85% of `rate_limits.five_hour`, resume after `resets_at` at a step boundary only; no `rate_limits` → per-step token budgets.
 - D8 · Generic `TestProvider` interface (detect / map / generate / discriminate / report, all optional) for test tools to plug in.
