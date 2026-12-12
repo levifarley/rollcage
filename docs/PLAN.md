@@ -139,23 +139,31 @@ only `FINDING.md` afterwards.
   a message queued mid-run, and whether a `/later` slash command can be blocked with no model turn (D115); whether
   a SessionStart output (`initialUserMessage`) exists and starts a turn after `/clear` (D116). Observed 2026-12-11: Claude's own EnterPlanMode call from auto mode
   switched with no consent prompt; check the other modes and whether a hook can switch alone (D106)
+- Map changes (D141): A3 and most of A4 settled from the docs (live confirm left). Add events UserPromptExpansion,
+  PreSkillShellCommand, PostToolBatch, Interrupt, MessageDisplay, ConfigChange, DirectoryAdded, SubagentStop,
+  StopFailure; a timed-out dialog (what a hook sees, D140); the plan-accept clear-context option; one transcript +
+  `subagents/` folder (usage fields only)
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
 ### S0.3 — Managed-environment install  `[!]` waits on S0.0 and the design pass
 - Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
-  `allowManagedHooksOnly`, using a throwaway hello-world plugin
+  `allowManagedHooksOnly`, using a throwaway hello-world plugin. Map (D141): mostly settled by the docs, a short
+  live confirm
 - Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
 
 ### S0.3b — Live dev loop spike (D39)  `[!]` waits on S0.0 and the design pass
 - Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
-  agents and output style; timing of the launcher plus a channel switch (latency added per hook)
+  agents and output style; timing of the launcher plus a channel switch (latency added per hook); map (D141): a
+  local `directory` marketplace as a channel candidate (loads in place, no version bump)
 - Done when: findings recorded and ADR 0011 updated
 
 ### S0.4 — Statusline rendering  `[!]` waits on S0.0 and the design pass
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
   composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
   style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
-  event or only on the next message (D48 result chips); whether it refreshes fast enough for the tag shimmer (D109)
+  event or only on the next message (D48 result chips); whether it refreshes fast enough for the tag shimmer (D109).
+  Map (D141, D139): `version` documented, `refreshInterval` settles part of the refresh question; add the plan-limit
+  chip and the mod band rendering (display on top of hooks)
 - Done when: findings + a screenshot; fallback ladder confirmed; compose behaviour confirmed
 
 ### S0.5 — Revert check in the sandbox  `[x]`
@@ -180,17 +188,21 @@ only `FINDING.md` afterwards.
 ### S0.7 — Latency, advisory mode, evals  `[!]` waits on S0.0 and the design pass
 - Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow
   and a first `claude -p --plugin-dir .` scenario run (D77); Rollcage's token overhead per source (D50) on a
-  scripted step. (Name check done early: D69, ADR 0015.)
+  scripted step. (Name check done early: D69, ADR 0015.) Map (D139, D141): eval mechanics settled by the docs;
+  latency is met without mods: `if` filters, narrow matchers, the exec form, a V8 snapshot, Node starts counted per
+  tool call; `claude plugin details` measures the always-on overhead offline
 - Done when: four findings recorded; the §10.1 cost estimate replaced with measured numbers
 
 ### S0.8 — Local backend spike (D70)  `[!]` waits on S0.0 and the design pass
 - Goal: a Claude Code session pointed at a local Anthropic-compatible endpoint: do hooks fire unchanged (same
   inputs as the S0.2 fixtures)? How does a small local model do on one scripted `routine` step (time, retries,
-  gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)?
+  gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)? Map
+  (D141): unknown models lack the Task tools and the web-fetch subagent; check local transcripts carry
+  `message.usage` and no `rate_limits`
 - Done when: findings recorded and ADR 0016 confirmed or revised; if hooks don't fire, local lanes are re-planned
   before S1
 
-## Rollcage end-to-end design pass (D135–D138)  `[ ]`
+## Rollcage end-to-end design pass (D135–D138)  `[~]`
 Planning, in plan mode, after S0.0 and before the live spikes. Run the D135 checklist on Rollcage's own DESIGN
 with the capability map as input, layer by layer (D137); walk every journey (install → setup → plan → step →
 retro → update → remove, plus lanes and incident mode, D136); turn §13 into `E<n>` ids with decided behaviour; a
@@ -203,6 +215,20 @@ and deprecation policy for the plugin and config, (8) reproducible bundle and ta
 accessibility (colour never the only signal), (11) Linux / macOS / WSL matrix, (12) failure drills (crashed hook,
 corrupt state, full disk, two sessions, no Node).
 (13) live usage tracking while agents run: moved into S0.0 (owner, 2026-12-11).
+Inputs from the capability map's new items, by layer (D141): L3 parts: plugin root as a subfolder (no
+`package.json`, lockfile, tests or spikes shipped), usage snapshot file written by the statusline run, lanes as
+background sessions beside subagents, Agent SDK dev dependency only if needed (ask). L4 contracts/data: snapshot
+staleness rule + contract test, init writes `plansDirectory` and `showClearContextOnPlanAccept`, D125's new home
+for backups and the stub. L5: threat model (`--bare`, `--safe-mode`, `--disable-slash-commands` turn the plugin
+off; floors hold while active, not tamper-proof; other mods), edge cases (limit hit mid-step, no transcripts,
+`CLAUDE_CONFIG_DIR`, no `rate_limits`), hooks to use (PostToolBatch, SubagentStart context, Stop
+`background_tasks` for D130, FileChanged, Bash `gitOperation`, ReportFindings, WorktreeCreate); never build on
+TaskCreate, TaskCompleted or TodoWrite. L6: release checklist (`plugin tag --dry-run`, `validate`), privacy page
+(transcripts read for usage fields only), footprint test (init never writes a managed-only key), `refreshInterval`
+while agents run.
+- Status (2026-12-11): part 1 done: the map's plan impact settled in an interview round (D139 mods on top of
+  hooks, ADR 0019; D140 approval that waits + batches; D141 small amendments as written). Next: L1 problem, users,
+  name (D137)
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -383,3 +409,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
   finds: approvals can happen with no human (hooks, dialog timeout, non-typed prompts), mods as an in-process
   alternative to hook processes, bare `/status` `/plan` `/doctor` taken by built-ins, floors need
   `onFailure: "block"`. Live usage: plan % and reset yes (statusline), per-agent tokens yes, per-agent plan % no.
+- 2026-12-11 — Design pass part 1 (owner interview on the map's plan impact): D139 command hooks do every check,
+  a mod only adds display and `/later` on top (ADR 0019); D140 approval waits for the human (no timeout ever
+  approves, typed `/approve` only, plan hash, doctor warnings) and one approval may cover a batch run unattended;
+  D141 the small amendments accepted as written. New items routed to the design-pass layers; spike goals updated.

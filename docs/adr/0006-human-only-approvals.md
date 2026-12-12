@@ -2,6 +2,7 @@
 
 - Status: Accepted (D10, D19, D34); D27 and D89 reversed by D119
 - Date: 2026-12-09
+- Amended by: D140 (2026-12-11): typed `/approve` only, timed-out or unanswered dialogs never approve, plan hash at approval, one approval may cover a batch of steps for unattended runs
 
 ## Context
 An approval gate is worthless if the agent can approve itself. The owner also wants to approve conversationally, the way people do in chat.

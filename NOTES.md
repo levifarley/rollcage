@@ -3,6 +3,19 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 1: the map's plan impact (D139–D141)
+- Mods: owner asked "can we stay command/hook based and build the mods on top of that?" → D139, ADR 0019. Mods
+  are restricted on managed and Team/Enterprise machines and can override blocks elsewhere, so nothing correct or
+  safe depends on them; the ~70 ms hook start is engineered down in S0.7 instead.
+- Approvals: owner rejected a timeout ("sometimes i leave my laptop for a bit before starting a run") but wants
+  long unattended runs → D140: dialogs wait, a timed-out answer never approves, one approval covers a batch, and
+  steps needing new approval park as `[!]` while the run goes on.
+- The other map amendments were accepted as written (D141); each row carries an "Amended (D141)" note.
+- The index test caught two lines over 240 characters (D41, D77); shortened, the detail stays on the rows.
+- Assumed, not asked: one umbrella D141 instead of a D-number each; new items and spike changes carried to the
+  design-pass layers and S0.x goals, not decided now; D125's new home left to the data layer; no PRACTICES row
+  and nothing mirrored (product decisions); D38's index line now says `/rollcage:plan`.
+
 ## 2026-12-11 — S0.0 capability map (D133)
 - Four background lanes wrote `spikes/S0.0/<lane>.md`; the main session merged them into `docs/CAPABILITIES.md`
   (header, 10 areas, open live checks, plan impact) and deleted the lane files. Interview answers: 4 lanes by

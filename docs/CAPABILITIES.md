@@ -436,6 +436,9 @@ Copied to `spikes/OWNER-CHECKLIST.md` (section S0.0). Numbered per lane.
 
 For the owner's interview round. Proposals only; each names the decisions it would change.
 
+Settled 2026-12-11: D139 (mods on top of hooks), D140 (approval that waits, batches), D141 (small amendments
+as written). New items and spike changes go to the design-pass layers and the S0.x goals.
+
 ### Decisions to amend
 - **D10, D34, D119 (approval routes): an approval can happen with no human.** A hook can approve ExitPlanMode or
   answer AskUserQuestion (`allow` + `updatedInput`); `askUserQuestionTimeout` submits a dialog by itself;

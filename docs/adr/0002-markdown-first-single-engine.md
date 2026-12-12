@@ -2,6 +2,7 @@
 
 - Status: Accepted (D1, D18)
 - Date: 2026-12-09
+- Amended by: D139 (2026-12-11, ADR 0019): an optional mod entry in the same bundle adds display only; hooks keep every check
 
 ## Context
 The owner wants Rollcage to be markdown files where possible, with no external resources. But markdown can only advise: blocking an action requires a hook, and Claude Code hooks and the statusline must be commands.
