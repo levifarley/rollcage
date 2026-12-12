@@ -146,3 +146,5 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D139 · Command hooks do every check, block and record; an optional mod adds only display and `/later` with no model turn; without mods everything works the same, plainer; latency met without the mod.
 - D140 · Approval waits for the human (no timeout ever approves; typed `/approve` only; plan hashed; doctor warns on timeouts and other approvers); one approval may cover a batch run unattended, steps needing new approval park as `[!]`.
 - D141 · The capability map's small amendments are accepted as written on their rows; surprises come back as questions; its new items go to the design-pass layers.
+- D142 · v0.1 is for solo developers at any skill level (solo wins a clash; teams via D124, no team-only features yet); defaults sized for Pro limits, raised in config.
+- D143 · docs/GLOSSARY.md: one plain line per design term, Claude drafts and the owner reviews; a new term gets its line in the same step; init's template does the same.

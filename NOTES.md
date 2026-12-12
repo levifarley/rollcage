@@ -3,6 +3,14 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 2: layer 1, users and glossary (D142, D143)
+- Owner picked solo developers as the v0.1 tie-breaker, Pro-sized defaults and a Claude-drafted glossary the
+  owner reviews in the plan; the glossary (45 terms) was approved with the plan.
+- Pro first means API users (no `rate_limits`) reuse D141's per-step token budgets rather than a second model.
+- Assumed, not asked: problem and goals from D80 and the name from D69 not re-asked; the deferred team features
+  (shared approvals, review roles, plan merge handling); the API fallback; no glossary test yet; the glossary
+  wording is Claude's draft. Nothing mirrored (product decisions).
+
 ## 2026-12-11 — Design pass part 1: the map's plan impact (D139–D141)
 - Mods: owner asked "can we stay command/hook based and build the mods on top of that?" → D139, ADR 0019. Mods
   are restricted on managed and Team/Enterprise machines and can override blocks elsewhere, so nothing correct or

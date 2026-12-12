@@ -227,8 +227,9 @@ TaskCreate, TaskCompleted or TodoWrite. L6: release checklist (`plugin tag --dry
 (transcripts read for usage fields only), footprint test (init never writes a managed-only key), `refreshInterval`
 while agents run.
 - Status (2026-12-11): part 1 done: the map's plan impact settled in an interview round (D139 mods on top of
-  hooks, ADR 0019; D140 approval that waits + batches; D141 small amendments as written). Next: L1 problem, users,
-  name (D137)
+  hooks, ADR 0019; D140 approval that waits + batches; D141 small amendments as written). Part 2 done: L1 problem, users,
+  name, glossary (D142 solo developers first, Pro-sized defaults; D143 docs/GLOSSARY.md). Next: L2 journeys
+  (D136)
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -413,3 +414,6 @@ Release checklist: re-record the demo if the message form, the statusline or the
   a mod only adds display and `/later` on top (ADR 0019); D140 approval waits for the human (no timeout ever
   approves, typed `/approve` only, plan hash, doctor warnings) and one approval may cover a batch run unattended;
   D141 the small amendments accepted as written. New items routed to the design-pass layers; spike goals updated.
+- 2026-12-11 — Design pass part 2 (owner interview, layer 1): D142 v0.1 is for solo developers at any skill
+  level, defaults sized for Pro limits; D143 docs/GLOSSARY.md drafted by Claude, reviewed by the owner in the
+  plan. Problem (D80) and name (D69) assumed, not re-asked.
