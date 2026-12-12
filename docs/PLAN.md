@@ -234,7 +234,11 @@ while agents run.
   snapshot; D149 Agent SDK only if S0.2 needs it; D150 parts table DESIGN §3.0, `Parts:` lines in JOURNEYS,
   R56–R57). Part 5 done: L4 contracts and data (D151 plan files in `.rollcage/plans/`; D152 retention; D153 lane
   state per worktree; D154 user data home; D155 contracts table DESIGN §3.8; D156 snapshot staleness; `Data:` lines
-  and R58–R63 in JOURNEYS). Next: L5 edge cases, failures, security, targets
+  and R58–R63 in JOURNEYS). Part 6 done: L5 edge cases, failures, security, targets (D158 only floors block when
+  Rollcage breaks; D159 threat model, mistakes and planted text; D160 overhead ≤ 10% typical; D161 targets; D162
+  failure drills, DESIGN §3.10; D163 lane safety; D164 accessibility and platforms; D165 privacy, local only;
+  E1–E152 in JOURNEYS, §13 moved there; DESIGN §3.9–§3.11). Next: L6 lifecycle, testing, operations (SECURITY.md,
+  the privacy page and the release check for D160 there), then the pre-mortem
 
 ## Agent and lane status view (owner, 2026-12-11, D157)  `[ ]`
 Planning, in plan mode, after the design pass and before the step breakdown. The owner wants each running agent's
@@ -439,3 +443,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
   <Claude config dir>/rollcage/; D155 contracts table (DESIGN §3.8); D156 snapshot staleness; Data: lines and
   R58–R63 in JOURNEYS. Owner side note settled after the step: an agent and lane status view item (new), and D157
   per-agent progress lines for our own background agents (mirrored, P63).
+- 2026-12-11 — Design pass part 6 (layer 5): owner chose only the floors blocking when Rollcage breaks (D158), a
+  threat model of mistakes and planted text (D159) and overhead ≤ 10% of a typical step (D160); assumed D161–D165
+  (targets, failure drills, lane safety, accessibility and platforms, privacy). Every edge case is now an `E<n>`
+  with its behaviour in JOURNEYS (E1–E152); `test/docs/journeys.test.ts` checks ids and behaviours.

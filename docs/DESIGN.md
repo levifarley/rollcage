@@ -228,6 +228,14 @@ step (a test checks every D-number is there).
 | D155 | **Every contract is listed, versioned and tested** (Claude, 2026-12-11; §3.8; area 4 of D135): DESIGN §3.8 lists every contract between parts, with producer, consumer, format, version field and what happens on an error. Rules: (1) every file and message Rollcage writes carries a version (`v` or `apiVersion`); (2) within a version, fields are only added, and they're optional; (3) a reader that meets a newer major version goes advisory and names `doctor`, never crashes and never guesses (§8.4); (4) each contract gets a contract test with fixtures under `test/contracts/` in S1; (5) internal TypeScript types between modules (gate results) aren't contracts, unit tests cover them. *Assumed, not asked:* the whole decision and the table. | ✅ |
 | D156 | **Usage snapshot staleness** (Claude, 2026-12-11; §3.3, §10; the map's staleness item, D141, D148): the snapshot is stale when it is older than 5 minutes or a window's `resets_at` has passed. Usage inside a window only rises, so a stale value is a floor, not a guess: below a threshold, a stale value makes the budget gate ask, never allow silently; at or over the checkpoint (85%) or the 100% floor, a stale value still holds until `resets_at`. No `rate_limits` at all (API key, local, gateway) isn't staleness: the per-step token budgets apply (D7). *Assumed, not asked:* the 5-minute age. | ✅ |
 | D157 | **Agent status at a glance** (owner, dialog, 2026-12-11; §9.2; promoted directly by the owner, D105, P63): owner: "i would like the status details easily accessed for each subagent, similar how subagents show running in claude with token usage underneath." Every background agent appends one line per milestone to `spikes/<id>/PROGRESS.md` (or its lane folder): time, what it is doing, files touched. When asked, the main session shows one block per running agent: id, folder or worktree, latest progress line, tokens so far from its transcript (`message.usage`, D50). The Rollcage feature (what is captured per agent or lane, where it shows) is its own design-pass item before the step breakdown. *Assumed, not asked:* the file name, one line per milestone, the block layout. | ✅ |
+| D158 | **When Rollcage breaks, only the floors keep blocking** (owner, dialog, 2026-12-11; §3.1, §3.10; amends §3.1 "enforcement gates deny"): the floors (D41) run in a small **floor core** that loads no config and no state, so a config or state bug can't break it; it is backed by settings deny rules that work with no Node. Any other engine error, or a damaged state or config file, turns the non-floor gates into warnings: the statusline goes amber ("degraded"), a notice names `/rollcage:doctor` once per session, and every error is written to `events.jsonl` when the disk allows. If the floor core itself fails, `onFailure: "block"` holds the call and the manual path is `/plugin disable` (D116). Owner chose "safety rules only" over blocking everything (one bug stops all work, even the fix) and warning only (safety off). *Assumed, not asked:* the floor-core split; the once-per-session notice. | ✅ |
+| D159 | **Threat model: mistakes and planted text** (owner, dialog, 2026-12-11; §3.9; area 8 of D135): Rollcage guards against Claude's mistakes (cutting corners, misreporting, drifting from the plan) and against instructions planted in content Claude reads (repo files, web pages, tool output, subagent returns, cross-session messages) that try to get past a gate. Out of scope: a person with a shell on the machine turning it off (`--bare`, `--safe-mode`, `--disable-slash-commands`, `/plugin disable`, editing settings), a compromised machine, Claude Code itself. Promise: floors hold while the plugin is active; it is not tamper-proof. It rests on human-only approval paths (D140), state edits denied to Claude (D150), extensions pinned by hash (D91), deny > ask > allow across every hook, and doctor warning about other hooks on the approval tools. SECURITY.md (GitHub private vulnerability reporting, latest minor supported) is written in layer 6. | ✅ |
+| D160 | **Overhead target** (owner, dialog, 2026-12-11; §3.11, §10.1): Rollcage's own tokens (the D50 overhead tag) stay **≤ 10% of a typical step** and ≤ 25% of a heavy one (strict profile, many blocks); the always-on context is ≤ 3k tokens. S0.7 measures it, the usage ledger checks it every step, and a release over target fails the release check (layer 6). *Assumed, not asked:* the 25% heavy cap; the 3k always-on cap. | ✅ |
+| D161 | **Targets as numbers** (Claude, 2026-12-11; §3.11; area 9 of D135): hook p95 < 80 ms (the V8 snapshot, S0.7) and the floor core < 40 ms; statusline render < 200 ms, cached value past that (§3.5); `plugin/` ≤ 2 MB; R3 (install to first interview question) ≤ 5 minutes of the user's time; Pro defaults (D7, D142): 1 write lane, checkpoint at 85% of five-hour use, a batch stops before a step whose estimate exceeds the window left; Max gets 2 write lanes by config; logs roll at 10 MB (D152). *Assumed, not asked:* the whole decision. | ✅ |
+| D162 | **Failure drills and recovery** (Claude, 2026-12-11; §3.10; area 7 of D135): §3.10 lists every §3.0 part with how it fails, what the user sees and how it recovers. Drills: crashed hook → D158; corrupt state → moved to `<name>.corrupt-<time>`, a fresh one if it can be rebuilt, else the gate warns and doctor names the file; full disk → temp + rename writes leave the old file whole, gates warn with an amber "disk full" chip, floors still deny; two sessions in one project → the second gets a notice and can read and plan but not start or mark a step (one active step per project, the §3.3 lock); no Node → advisory mode (S0.7), floors held by deny rules. Each drill is an `E<n>` in JOURNEYS and a test in S1 (§14). *Assumed, not asked:* the whole decision. | ✅ |
+| D163 | **Lane safety** (Claude, 2026-12-11; §9; the design pass's production points 1–5): lanes whose `Touches:` overlap aren't independent and run in sequence; `Touches:` may name a shared resource as `res:<name>` (a port, a test database, `.env`) and two steps naming the same one run in sequence; after integrate the full suite runs on the main tree before any lane step is `[x]`, merges in plan order; a failed lane parks only its step `[!]` and integrate lists the leftover worktrees with the human's remove command (agents never run git); a wave starts only if its estimates fit the five-hour window left minus the checkpoint margin, and at a rate limit lanes stop at their next tool boundary and wait for `resets_at` (D7), never polling. *Assumed, not asked:* the whole decision, including the `res:` form. | ✅ |
+| D164 | **Accessibility and platforms** (Claude, 2026-12-11; §12, §14; production points 10–11): colour is never the only signal (every chip and message carries its verb or text, D42; `NO_COLOR` respected); Linux, macOS and WSL2 are first-class and in CI, native Windows supported per D12; paths are normalised to `/` and compared case-folded on case-insensitive file systems; diffs ignore line endings. *Assumed, not asked:* the whole decision. | ✅ |
+| D165 | **Privacy: local only** (Claude, 2026-12-11; §3.9; area 8 of D135): Rollcage sends nothing anywhere (no network, no telemetry); transcripts are read for usage fields only (D50); logs never hold a secret's value or prompt text, and gate messages give a file and line, not the match; production data never goes into fixtures (the secrets floor scans new test files). The privacy page is written in layer 6. *Assumed, not asked:* the whole decision. | ✅ |
 
 ## 3. Architecture
 
@@ -280,8 +288,11 @@ writing part; gates never call each other; only the main session edits the recor
 - One entry point for every hook event: parse stdin JSON → load layered config → **stay dormant unless the
   project is initialized** (a `.rollcage/` folder exists), so sessions in other folders are untouched → run the
   gates subscribed to the event → merge decisions (deny > ask > allow) → write hook JSON.
-- **Fail-safe, never silent.** Every error is caught. Enforcement gates deny with "Rollcage error — run
-  /rollcage:doctor"; advisory gates fail open. The statusline turns amber ("degraded").
+- **Fail-safe, never silent (D158).** Every error is caught. The floors run in a small floor core that loads no
+  config and no state, backed by settings deny rules, so they keep blocking when the rest breaks. Any other engine
+  error, or a damaged state or config file, turns the non-floor gates into warnings; the statusline turns amber
+  ("degraded") and a notice names `/rollcage:doctor` once per session. If the floor core itself fails, the call is
+  held (`onFailure: "block"`) and the manual path is `/plugin disable`.
 - **Latency budget:** < 80 ms p95 per hook. No network, work proportional to changed files only.
 - **Hooks never run project code.** Hooks run outside the sandbox, so every test or build run goes through
   Claude's sandboxed Bash tool (or the test-runner subagent). Hooks only observe results.
@@ -509,13 +520,60 @@ makes the reader advisory (never a crash); each row gets a contract test with fi
 | usage snapshot | statusline → budget gates | `{v, at, model, rateLimits: {five_hour, seven_day} or null, sessions: {<id>: {cost, at}}}` | `v: 1` | missing or unreadable = stale (D156) |
 | config | human / promote → config | JSON, schema v1 (§3.2) | `version` | unknown key ignored with a notice; bad file → doctor |
 | `rollcage.lock` | promote → config, launcher | `{v, config: {key: sha256}, extensions: {name: sha256}}` | `v: 1` | mismatch → stricter value applies (D91) |
-| state files | engine → engine | JSON / jsonl (§3.3) | `v` per file or line | newer → advisory; corrupt → backup kept, doctor (layer 5) |
+| state files | engine → engine | JSON / jsonl (§3.3) | `v` per file or line | newer → advisory; corrupt → moved to `<name>.corrupt-<time>`, rebuilt or warn, doctor (D162) |
 | events | engine → extensions, mod | `{apiVersion, event, at, sessionId, agentId?, lane?, data}` (§8.1) | `apiVersion: 1` | a listener's error never affects the gate |
 | extension I/O | engine ↔ extension | manifest + JSON in/out (§8.2, D95, D96) | `apiVersion: 1` | timeouts and fail-safe per §8.2 |
 | channel manifest | promote → launcher | `{v, buildId, createdAt, files: {path: sha256}}` | `v: 1` | bad build → fall back to stable, then release (§8.4) |
 | PLAN.md steps | the record → parser | markdown fields (§3.4) | additive fields only | precise parser errors at approval |
 | subagent brief / return | main session ↔ agents | §9.2 fields | additive fields only | a return missing a field is sent back once |
 | lane fold | lane state → integrate | lane `usage.jsonl` + `events.jsonl` lines, tagged by lane | `v` per line | already folded → refused (D153) |
+
+
+### 3.9 Security and privacy (D159, D165)
+- **Guards against:** Claude's mistakes (cutting corners, misreporting, drifting from the plan) and instructions
+  planted in what Claude reads (repo files, web pages, tool output, subagent returns, cross-session messages)
+  that try to get past a gate.
+- **Out of scope:** a person with a shell on the machine turning Rollcage off (`--bare`, `--safe-mode`,
+  `--disable-slash-commands`, `/plugin disable`, editing settings), a compromised machine, Claude Code itself.
+- **Promise:** floors hold while the plugin is active; Rollcage is not tamper-proof.
+- **Controls:** approvals only by the human routes (D140); Claude's edits to state denied (D150); extensions
+  pinned by hash (D91); deny > ask > allow across every hook, so another plugin's or a mod's allow can't undo a
+  deny; doctor warns about other hooks on ExitPlanMode and AskUserQuestion.
+- **Privacy:** local only, no network or telemetry; transcripts read for usage fields only (D50); logs never hold
+  a secret's value or prompt text (gate messages give file and line); production data never goes into fixtures.
+- SECURITY.md and the privacy page are written in layer 6.
+
+### 3.10 Failures and recovery (D158, D162)
+| Part | How it fails | What the user sees | Recovery |
+|---|---|---|---|
+| launcher | channel build broken or checksum fails | amber, one notice | falls back to stable, then release (§8.4) |
+| engine dispatcher | uncaught error, bad hook input | amber "degraded"; doctor named once | floors keep blocking (floor core); other gates warn (D158) |
+| floor core | its own crash | the call is held | `/plugin disable` is the manual path (D116) |
+| gates | an error inside one gate | that gate's warning | the gate fails open unless it's a floor |
+| config | unreadable or invalid file | notice + doctor | moved aside, strict defaults apply |
+| state store | corrupt file, full disk, lock held | amber chip ("degraded" / "disk full"), notice | corrupt file moved to `<name>.corrupt-<time>`, rebuilt if possible; temp + rename keeps the old file whole |
+| statusline | slow or failing user statusline, bad input | cached output dimmed, or dropped | doctor reports it (§3.5) |
+| usage ledger | transcript missing or unreadable | "no usage data" in reports | token budgets fall back (D141) |
+| skills, rules, agents | not loaded, a return missing a field | the step report says so | the brief is sent back once (§9.2) |
+| lane sessions | lane crash, rate limit | the lane's step parks `[!]` | others go on; integrate lists the worktree (D163) |
+| extensions, mod | timeout, error | a notice | per §8.2; a mod's error never affects a gate |
+| Node | missing or too old | `[rollcage · advisory]` | floors held by settings deny rules (S0.7) |
+
+Drills, each an `E<n>` in docs/JOURNEYS.md and a test in S1 (§14): crashed hook, corrupt state, full disk, two
+sessions in one project (the second reads and plans, but can't start or mark a step), no Node.
+
+### 3.11 Targets (D160, D161)
+| Target | Number |
+|---|---|
+| Rollcage overhead per step | ≤ 10% typical, ≤ 25% heavy (D160) |
+| always-on context | ≤ 3k tokens |
+| hook latency | p95 < 80 ms; floor core < 40 ms |
+| statusline render | < 200 ms, cached value past that |
+| `plugin/` size | ≤ 2 MB |
+| install to first interview question (R3) | ≤ 5 minutes of the user's time |
+| Pro defaults | 1 write lane; checkpoint at 85% of five-hour use; a batch stops before a step that won't fit the window |
+| Max | 2 write lanes, by config |
+| log files | roll at 10 MB (D152) |
 
 ## 4. Workflow and gates
 
@@ -968,6 +1026,11 @@ commands, the human runs them, Rollcage copies the local settings in and starts 
 (prints merge commands for `git: human-only`, merges for `git: agent`) → the full suite runs on the result.
 Each lane keeps its state in its own worktree; integrate folds usage and events into the main project (D153).
 Default cap: 1 write lane on Pro, more on higher plans.
+**Lane safety (D163):** lanes with overlapping `Touches:`, or naming the same shared resource `res:<name>` (a port,
+a test database, `.env`), run in sequence. After integrate the full suite runs on the main tree before any lane
+step is `[x]`; merges go in plan order. A failed lane parks only its step `[!]`; integrate lists leftover
+worktrees with the human's remove command. A wave starts only if its estimates fit the five-hour window left
+minus the checkpoint margin; at a rate limit lanes stop at their next tool boundary and wait for `resets_at`.
 
 ### 9.1 Local-model lanes and the overnight queue (D70, D71, ADR 0016)
 - **Backends.** A lane is always a Claude Code session (`claude -p` in its own worktree), so every hook and gate
@@ -1034,7 +1097,8 @@ complete brief, so it can go to a subagent with nothing else to read.
 
 Likely increase in tokens per step vs plain Claude Code: **low ~5%** (few blocks), **typical ~10–15%**, **heavy
 ~25–30%** (strict profile, many blocks and rework). Offsets, not yet measured: `/clear` between steps keeps context
-small; fewer failed attempts mean less rework. Design interviews are work the user chooses, not overhead. Dollar
+small; fewer failed attempts mean less rework. Design interviews are work the user chooses, not overhead.
+**Target (D160):** typical ≤ 10%, heavy ≤ 25%, always-on ≤ 3k tokens; a release over target fails the release check. Dollar
 figures come only from the statusline's list-price estimate.
 
 ## 11. Memory and learning
@@ -1093,7 +1157,8 @@ enforces. No keyword detection, counters or timers: Claude judges from the recor
    the floor is the second line of defence.
 
 ## 12. Visual identity
-One system across statusline, banner, output style, README and social card.
+One system across statusline, banner, output style, README and social card. Colour is never the only signal:
+every chip and message carries its verb or text, and `NO_COLOR` is respected (D164).
 - **Mark (D109):** no glyph. The gradient `[rollcage]` tag is the only mark, and it is the "alive" indicator: full
   gradient while enforcing, amber `[rollcage · advisory]` when degraded or advisory, grey `[rollcage · off]` when
   dormant. While a gate or check runs, the gradient shimmers across the word if S0.4 shows the statusline can
@@ -1158,87 +1223,8 @@ tier 0 check fails when the committed README differs from a fresh render.
 are in `docs/DEMO.md`, the runbook used every time the demo is re-recorded.
 
 ## 13. Edge-case register
-Each item gets a design answer and a test before its sprint closes. Converted to `E<n>` ids with decided
-behaviour in the end-to-end design pass (D136).
-Non-git projects · git-denied environments · monorepos with several stacks · no test framework yet (init
-bootstraps one) · test commands that need services or network (sandbox domains) · slow suites (focused runs during
-a step, full run at the end) · flaky tests (re-run once, flag, never "fixed" by retrying) · generated/vendored
-files · huge repos · binary files · CRLF, Windows paths, case-insensitive file systems · two sessions in one
-project · parallel subagents writing state · crash/Ctrl+C mid-step · Claude Code changes its hook JSON (fixture
-contract tests, `doctor`, minimum version, §3.6) · plugin update mid-session · Node missing or too old · plan file edited
-by hand · compaction and `/clear`
-(state on disk, re-injection) · init in a home or root folder (refused) · uninstall restores backed-up settings · uninstall without `/rollcage:remove` (the statusline stub falls back, D125) ·
-teammate clone without local settings (D124) · plugin update mid-step (applies next session, D126) ·
-managed environments that block non-managed hooks and statuslines · a renamed install finding legacy state.
-
-User customizations and dev loop (D36–D40): an existing user statusLine (composed) · a slow, failing or multi-line
-user statusline (timeout → cached dimmed, error → dropped + `doctor`, lines kept verbatim) · a project-scoped
-statusLine (never run, reported) · a shell prompt that already shows git (`statusline.hide`) · existing
-spinnerVerbs/outputStyle (left alone, opt-in) · planning started outside plan mode (switch, then gate) · a planning item started with `/step` or `/continue` outside plan mode (switch: the item, not the wording, makes it planning, D119) · design-doc
-edits through Bash (plan-mode gate) · a dev build that breaks mid-session (launcher falls back, amber) · a promote
-during a running tool call (atomic pointer flip; the running hook finishes on the old build) · an old build reading
-newer state (advisory, no crash) · two windows writing the same state (only the product project runs `dev`; each
-project's state is its own) · session started outside the project root · `/add-dir` into another project (D40).
-
-Commands and cleanup (D114–D117): a bare command name taken by another plugin or user command (`doctor` warns,
-namespaced form shown) · `later:` typed while no step is active (saved, settled at the next step end or by
-`/continue`) · `/continue` mid-step vs at a boundary · a process Claude started that outlives the session (gate
-reports it at the next step end) · a stray file the user wants kept (`keep: <reason>`).
-
-Gates (D41–D45): a secret false positive in a fixture (override per match) · a new test that fails only on an
-import or syntax error (not red) · a new test that passes on the old code (named, fixed or accepted) · the same test
-failing with changing errors (counter resets) · a background result arriving during `/clear` or compaction (kept in
-notices.jsonl, shown after) · many results at once (batched) · a hook output channel that strips ANSI (plain form) · a file no
-pattern matches (source) · budget hit mid-edit (checkpoint first).
-
-Adoption and time (D53–D55): a repo larger than the audit cap (sampled, skipped parts listed) · git history not yet
-scanned by the human ("not checked") · adopt-as-is with open critical items (amber chip) · a step without an
-estimate (parser error at approval) · a laptop asleep mid-step (idle gap removed) · a question arising
-mid-development (parked, or `[!]` if blocking).
-
-Engineering standards (D57–D66): `NODE_ENV=production` on a dev laptop during a build (asked once, remembered) · a
-prod host with a generic hostname (marker file) · the generic adapter's public surface (only `files.public`) · a
-bug that can't be tested (override + reason) · intentional `print` in a CLI (`debug.allow`) · a lint baseline that
-drifts (re-baselined only at a retro) · a customization that both weakens and strengthens (only the weakening
-parts are listed) · a dependency added by an install command rather than a manifest edit (`deps` watches both).
-
-Interview and ideas (D67, D83–D90): a user who takes the "recommended for the rest" exit at round 1 every time (seen
-in the record at the retro → propose `quick` as their default, D120) · an interview that runs past its preview (the preview is an estimate;
-the summary shows the actual) · an off-topic message that is really a blocking question (`[!]`, D54) · an idea
-that changes the active step (`[!]`, planning reopens, D87) · an idea raised in plan mode mid-interview (answered in
-the next round) · a paused interview with no plan file (recap from PLAN.md + NOTES.md, the missing answers asked
-again, D83) · a user whose `defaultMode` is already set (shown and asked, D36, D88) · a resumed session in a
-non-plan mode despite `defaultMode: plan` (live check, D88) · a side note that changes the plan under discussion
-(answered in the next round, not after approval, D90) · Esc on an interview dialog (urgent pause, D90).
-
-Approvals (D119): typed approval language ("go ahead") approves nothing, Claude raises the dialog · `/approve` with
-nothing pending (notice) · `/approve` naming a step that doesn't exist (refused, steps listed) · `/approve` typed
-by the model (human-only command, refused).
-
-Standards, lanes and prod tests (D70–D79): a local endpoint that's down or too slow (the lane fails, shown once,
-never retried on Claude without the human) · a small model that loops (anti-loop applies per lane) · the overnight
-window ending mid-step (the step stays `[~]` with a checkpoint, resumed next window) · a lock file left behind by a
-crashed nightly (deferred until the window ends, then skipped and reported) · no adapter folders declared
-(architecture is advice only) · the regex import scan missing a dynamic import (the full suite still runs before
-`[x]`, D79) · a deliberate "why" comment matching a slop pattern (`keep: <reason>`) · a machine first detected as
-prod mid-session (test commands denied from then on; asked once if uncertain, D66).
-
-Learning (D47, D81, D120): a preference aimed at enforcement ("stop running the tests") → one customize pointer,
-never proposed · a hand-edited profile line outside the allowlist → ignored and reported with its line number ·
-a learnable line that trips a disable pattern ("don't stop to explain test output") → rejected with the reason;
-reword it · profile at 50 lines → the retro asks which line to drop before adding · a preference that contradicts
-a project rule → the project wins, noted once per session · opposite answers to the same signal in two projects →
-project rules in each, never proposed for the profile · `learning.enabled: false` → no proposals, approved
-preferences still load.
-
-Spikes (D82): a spike that can't decide → `[!]` and ask · a risky assumption found mid-build → parked for the
-retro (D54), unless it blocks the step → `[!]` · a spike that only partly proves its assumption → the finding
-states the limits and the human decides whether that's enough.
-
-Subagent briefs (D121): a spike agent that writes outside its `spikes/<id>/` (scope gate on the agent id) · two
-agents that need the same file (not independent: run in sequence) · an agent that returns without a finding
-(the spike stays `[~]`, rerun or `[!]`) · a spike that needs the human (its part goes to the owner checklist) ·
-an agent's code left behind (cleanup gate) · nested `claude -p` unavailable in the sandbox (owner checklist).
+Moved to docs/JOURNEYS.md as `E<n>` ids with decided behaviour, under each journey and in its last section,
+"Cross-cutting edge cases" (D136).
 
 ## 14. Testing Rollcage
 Test-first with vitest:
@@ -1268,6 +1254,9 @@ Test-first with vitest:
    ignored until promoted and a strengthening one applies at once; an unpinned or changed extension never runs;
    timeouts fail safe or open by gate kind; an extension gate can't become a floor; the `TestProvider` two-phase
    round trip on a fixture provider.
+13. **failure drills** (D162): crashed hook (only floors block), corrupt state (moved aside, rebuilt or warn),
+   full disk (old file whole, floors deny), two sessions in one project (the second can't start a step), no Node
+   (advisory, deny rules hold); CI runs on Linux, macOS, WSL2 and Windows (D164).
 Dogfooding from Sprint 2.
 Approval paths are tested with `claude -p` runs and the recorded fixtures; the Agent SDK is added (dev only) only if
 S0.2 shows a path can't be tested that way, asked first (D149).

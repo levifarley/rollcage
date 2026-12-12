@@ -162,3 +162,11 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D155 · DESIGN §3.8 lists every contract (producer, consumer, format, version, on error); versions are additive; newer major → advisory; each has a contract test.
 - D156 · Snapshot stale after 5 min or past resets_at; stale and below a threshold → ask; at or over the checkpoint or floor still holds; no rate_limits → token budgets.
 - D157 · Background agents append one-line progress to PROGRESS.md in their folder; on request the main session shows each agent: folder, latest line, tokens so far.
+- D158 · On an engine error or corrupt state/config, only the floor core (no config/state, backed by deny rules) blocks; other gates warn; amber chip, doctor notice once.
+- D159 · Threat model: Claude's mistakes and planted instructions; not a person who turns it off or a compromised machine; floors hold while active, not tamper-proof.
+- D160 · Rollcage overhead ≤ 10% of a typical step's tokens, ≤ 25% heavy, always-on ≤ 3k; measured by the ledger, a release over target fails.
+- D161 · Targets: hook p95 < 80 ms (floor core < 40), statusline < 200 ms, plugin/ ≤ 2 MB, first question ≤ 5 min; Pro: 1 write lane, checkpoint 85%.
+- D162 · DESIGN §3.10: each part's failure, what the user sees, recovery; drills (crash, corrupt, full disk, two sessions, no Node) are E ids with S1 tests.
+- D163 · Lanes: overlapping Touches or a shared res:<name> run in sequence; full suite after integrate, plan order; a failed lane parks its step; waves fit the window.
+- D164 · Colour never the only signal (text verbs, NO_COLOR); Linux, macOS, WSL2 first-class in CI, Windows per D12; paths normalised, case-folded where needed.
+- D165 · Local only: no network or telemetry; transcripts read for usage fields only; logs never hold secret values or prompt text; prod data never in fixtures.

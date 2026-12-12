@@ -3,6 +3,24 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 6: layer 5, edge cases, failures, security, targets (D158–D165)
+- Owner chose: only the floors keep blocking when Rollcage itself breaks; a threat model of Claude's mistakes
+  plus planted instructions (not a person who turns it off); Rollcage overhead ≤ 10% of a typical step.
+- Working through the breakage question showed a trap in D41's `onFailure: "block"`: if the whole engine is one
+  program, a config or state bug would hold every floor-matched call. D158 splits out a floor core that reads no
+  config or state, so only a bug in that small part can block, and `/plugin disable` is the way out.
+- 152 edge cases now have ids and behaviours (E1–E62 under the journeys, E63–E152 cross-cutting); DESIGN §13 is
+  a pointer. A new test checks unique R/E ids, a behaviour after every `→`, and no "Edge cases:" line left; seen
+  failing on the 20 leftover lines.
+- Assumed, not asked: D161–D165 as wholes (numbers, drills, `res:<name>`, accessibility and platforms, privacy);
+  the floor-core split and once-per-session notice (D158); the 25% heavy and 3k always-on caps (D160); every
+  default behaviour for an edge case §13 left undecided (non-git, monorepo, binaries, setup halfway, remove with
+  changed settings, session outside the root, and the rest listed in the plan).
+- SECURITY.md and the privacy page wait for layer 6 (operations); nothing mirrored (product decisions).
+- My mistake: I flagged DESIGN §3.4's "S2.3" as a stray step from a grep hit without reading around it; it is
+  the step-format template inside a code block. Owner chose to leave it. Read the context before calling
+  something misplaced.
+
 ## 2026-12-11 — Design pass part 5: layer 4, contracts and data (D151–D156)
 - Owner chose plan files in the project (gitignored), short-lived pre-edit copies with logs kept, and lane state
   in each worktree. Side note: the owner wants each agent's status easy to reach, like Claude Code's running
