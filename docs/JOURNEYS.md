@@ -174,7 +174,7 @@ Trigger: `/step` on spikes or independent steps.
 1. The proposal: the lanes, a cost estimate and usage left in both windows; the user approves in a dialog.
 2. Read-only and single-step work runs as background subagents; parallel write lanes run as separate sessions in
    worktrees the user creates from printed commands (D147); the user is told "no git until I say they're done";
-   human-only parts go into one owner checklist.
+   human-only parts are guided in chat, one action per turn (D179).
 3. Each returns a short finding; the main session merges them into the record.
 4. For build lanes the user runs `/rollcage:integrate` (merge commands printed); the full suite runs after.
 Parts: human (dialog, worktree commands) → agents or lane sessions → gates → the record → human (integrate).
@@ -184,6 +184,10 @@ the status views read lane state in place (D177).
 - R31 The user is told when git is safe again.
 - R32 When a lane session can't start (no worktree, local settings not copied, background sessions unavailable),
   lanes run one after another and say so (D147).
+- R73 A step's human part runs as a guided walkthrough (D179): Rollcage writes the step's guided-run script (each
+  check: what it answers, what Claude sets up, one paste-ready line, what to type, the question, how Claude
+  verifies, where it records) and walks the user through it in chat one check per turn; each check is headed "Check N/total" and starts by clearing the test window; the user
+  only pastes, types and pastes the screen back (or says exactly what they saw where a screen can't show it); Claude records, ticks and resumes at the first unticked check after `/clear`.
 - R33 The full suite runs after integrate.
 - R57 A lane starts only with the project's local settings in its worktree (D147).
 - R60 A lane writes state only inside its worktree; integrate folds it in once (D153).
@@ -448,9 +452,9 @@ Cases that belong to no single journey (the former DESIGN §13, D136).
 - E147 a spike agent that writes outside its `spikes/<id>/` → the scope gate on the agent id denies it
 - E148 two agents that need the same file → not independent: run in sequence
 - E149 an agent that returns without a finding → the spike stays `[~]`; rerun or `[!]`
-- E150 a spike that needs the human → its part goes to the owner checklist
+- E150 a spike that needs the human → its part is guided in chat, one action per turn (D179)
 - E151 an agent's code left behind → the cleanup gate
-- E152 nested `claude -p` unavailable in the sandbox → the owner checklist
+- E152 nested `claude -p` unavailable in the sandbox → a guided step in the human's own terminal (D179)
 
 ### Agent status (D177)
 - E162 an agent status file is corrupt → moved aside (D162); the entry shows `unknown` with tokens from the ledger

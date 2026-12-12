@@ -79,8 +79,10 @@ const raw = readStdin();
 let input = null;
 try { input = JSON.parse(raw); } catch {}
 const event = input?.hook_event_name || argEvent;
-const probe = readProbe();
 const hay = JSON.stringify(input?.tool_input ?? '') + ' ' + (input?.prompt ?? '');
+// Guided run (D179): `s02-probe=<channel>` in the prompt or tool input picks the channel for that one call,
+// so a check is one line and no probe stays switched on between checks. Else the probe file, as before.
+const probe = hay.match(/s02-probe=([A-Za-z0-9-]+)/)?.[1] || readProbe();
 const targeted = hay.includes('s02-probe');
 
 // ---- probe outputs: decide before saving so the capture records what was emitted ----
@@ -112,6 +114,15 @@ switch (probe) {
   case 'block-prompt':
     if (event === 'UserPromptSubmit' && targeted) out = { decision: 'block', reason: colour('block-prompt') };
     break;
+  case 'status-probe': {
+    // D177: "/s02-capture:status" answered by a block, multi-line, with no model turn.
+    const p = String(input?.prompt ?? '');
+    if ((event === 'UserPromptSubmit' || event === 'UserPromptExpansion') && (/^\s*\/(?:s02-capture:)?status\b/.test(p) || /status/.test(String(input?.command_name ?? '')))) {
+      const lines = [1, 2, 3, 4, 5].map((n) => (n === 3 ? `status-probe line 3 of 5 ${colour('status-probe')}` : `status-probe line ${n} of 5`));
+      out = { decision: 'block', reason: lines.join('\n'), suppressOriginalPrompt: true };
+    }
+    break;
+  }
   case 'later-probe': {
     // D115: "/later <text>" or "later: <text>" is saved and never reaches the model.
     const p = String(input?.prompt ?? '');

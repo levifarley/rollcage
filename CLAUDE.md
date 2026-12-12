@@ -77,8 +77,9 @@ Plan
 
 Build
 - Every approved step and spike runs as background subagents, even a single one, writing only `spikes/<id>/` (or
-  their lane); the main session stays free to talk, settles side notes, merges and reports; human parts go in one
-  `spikes/OWNER-CHECKLIST.md`; only the main session edits the record (D121, D132).
+  their lane); the main session stays free to talk, settles side notes, merges and reports; human parts are guided
+  in chat, one action per turn, and Claude records the results; only the main session edits the record (D121,
+  D132, D179).
 - PLAN.md: `[~]` at a step's first edit; `[x]` and the progress log before the commit block; push or publish go
   on `After commit:` and the next opener asks about it (D51, D118).
 - Background agents running: tell the owner at launch "no git until I say they're done", say when it's safe; the
@@ -90,3 +91,5 @@ End
 - Step report, in order: what changed · every plan item done or skipped with a reason, including outside the repo
   · What we learned working together · Mirrored into Rollcage · the commit block · "Any feedback?" · "/clear now,
   next is X"; NOTES.md updated first (D84, D46, D105).
+- Before the commit block, a background agent scans every file the step changed for personal data, absolute home
+  paths and the owner's private setup; the main session scrubs what it finds, then writes the block (D181).

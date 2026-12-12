@@ -1,4 +1,4 @@
-# S0.3 results: managed-environment install (owner fills in; IDs match the checklist)
+# S0.3 results: managed-environment install (Claude fills in during the guided run (spikes/guided/GUIDED-RUN.md); line IDs are the old checklist IDs with their G-ids alongside)
 
 Claude Code version: · Date:
 

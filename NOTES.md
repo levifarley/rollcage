@@ -3,6 +3,39 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-12 — Guided run, first 28 checks; D179 refined; D180
+- The guided run works: 28 of 107 checks done in one sitting. The owner refined it live, each mirrored into D179:
+  "Check N/total" headings; paste the screen back as the answer; `/clear` between checks; batch lines that need no
+  answer; a label per paste saying where it goes, compact; questions at the top.
+- My mistakes, each caught by the owner: a dialog in the same turn hid the instructions; a guessed working folder
+  landed test sessions in an unrelated folder, because I hadn't checked how sessions start on this machine;
+  a relative home path in a test session didn't resolve as I assumed; a multi-line paste is one prompt; a probe left
+  switched on blocked the next batch. Fixes: check the human's setup first, a scratch folder, full paths, a
+  per-prompt probe (`s02-probe=<channel>`).
+- Design catches before code: a blocked prompt **always bounces back into the input box** (bad for `/later` and
+  `/rollcage:status`, open); "clear context" on plan accept skips the ExitPlanMode PostToolUse (the approval gate
+  must watch SessionStart `clear`); a `/loop` prompt looks typed (D119); plugin commands don't resolve by bare name,
+  skills do; `decision: block` shows its reason only with `suppressOriginalPrompt`.
+- Owner tangent → D180 (plan walkthrough before build; UI/UX counted as design iterations and committed once
+  settled), P68. Assumed, not asked: the walkthrough as its own item after the step breakdown, the "design
+  iteration" name, the held-back commit block.
+- Mirrored into Rollcage: D179 amendments, R73, D180, P68.
+
+## 2026-12-11 — Owner part guided in chat (D179)
+- Owner tried the spike-wave checklist alone and couldn't: "nothing was clear about it, where to find files, what
+  to run and where, what results im looking for, where to record, where to check off". Chose (dialog): fix it
+  before the rest of the wave, guided in chat.
+- Planning miss (D176). Cause: the 367-line checklist was a reference written for a reader who already knew the
+  kit: shell helpers to define first, a second terminal for probes, several commands and a Look/Record per
+  paragraph, five RESULTS files. Fix: Claude follows a script and does the file work itself; the owner pastes one
+  full command per turn and answers a dialog.
+- Four checks the plan named were never on the checklist (unattended ExitPlanMode, D140; Agent call → `agent_id`
+  and `/rollcage:status` with no model turn, D177; the plan-limit chip). Added to the guided run.
+- Mirrored into Rollcage: D179, P67; CLAUDE.md Build line; JOURNEYS step 2, E150, E152.
+- Assumed, not asked: D179's wording, P67, the run order (S1 blockers first, admin-rights checks last), Claude writing the probe
+  files itself, `spikes/guided/GUIDED-RUN.md`, deleting the old checklist once covered, S0.7's Node 20 vs 22 and
+  snapshot questions waiting for the live latency rerun.
+
 ## 2026-12-11 — Product domain (D178)
 - Owner registered getrollcage.dev for an eventual landing page, built outside the plan. rollcage.dev was taken,
   rollcage.sh too expensive, airollcage.com misreads in lowercase ("air-oll-cage") and drifts from the name;
@@ -303,7 +336,7 @@ Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level dec
   name in its allowlist), now read from `brand.stateDir`. → practice candidate: P46.
 - README render (D101): `scripts/readme/template.md` + `{{field}}` from brand.json, zero dependencies, unknown
   placeholder throws, freshness test. Before-code count frozen: 119 decisions, 23 amended or reversed.
-- Toolchain: Node wasn't installed for the claude user; the owner installed Fedora's `nodejs` (v22). npm's home
+- Toolchain: Node wasn't installed; the owner installed the distro's `nodejs` (v22). npm's home
   cache isn't writable in the sandbox, so installs use `--cache "$TMPDIR/npm-cache"` (in CLAUDE.md).
 - Owner question: why the questions looked different. They were build decisions, not interview rounds, so they
   had Recommended options; the "50" follow-up was improvised because the opener text had no before:/after: prefix.
@@ -508,7 +541,7 @@ Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level dec
 - Local-model lanes ship in v0.1 (D70) instead of "design now, build later": the owner wants design once, build
   once. Lanes always run inside Claude Code so every gate applies; tradeoff: depends on Claude Code accepting a
   local endpoint (S0.8). v0.1 grows by about a sprint (S5b).
-- Overnight runs (D71) must not fight the owner's nightly backup/update chain or its Claude usage: local backend
+- Overnight runs (D71) must not fight other nightly jobs on the machine or its Claude usage: local backend
   only, a window, defer on lock files/processes/battery.
 - Reuse without knock-on effects (D72–D73): the blast-radius gate plus contract tests for shared code. Tradeoff:
   the regex import scan misses dynamic imports; the full suite before `[x]` (D79) is the safety net.

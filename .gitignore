@@ -3,6 +3,8 @@
 .rollcage/config.local.json
 .rollcage/journal.md
 .rollcage/private/
+# Guided-run scripts and staging (private, machine-specific; D179)
+spikes/guided/
 
 # Build / tooling
 node_modules/

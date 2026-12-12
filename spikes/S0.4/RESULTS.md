@@ -1,6 +1,6 @@
-# S0.4 results: statusline rendering (owner fills in; IDs match the checklist)
+# S0.4 results: statusline rendering (Claude fills in during the guided run (spikes/guided/GUIDED-RUN.md); line IDs are the old checklist IDs with their G-ids alongside)
 
-Claude Code version: · Date: · Statusline set via: managed drop-in 45 / `--settings`
+Claude Code version: · Date: · Statusline set via: managed drop-in / `--settings`
 Screenshots: spikes/S0.4/screens/<terminal>-<theme>-<test>.png
 
 ## Per terminal and theme

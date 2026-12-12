@@ -1,4 +1,4 @@
-# S0.3b results: live dev loop (owner fills in; IDs match the checklist)
+# S0.3b results: live dev loop (Claude fills in during the guided run (spikes/guided/GUIDED-RUN.md); line IDs are the old checklist IDs with their G-ids alongside)
 
 Claude Code version: · Date:
 

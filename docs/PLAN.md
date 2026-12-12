@@ -65,8 +65,9 @@ ADR if it changes the design. Spikes are throwaway code (exempt from TDD, kept o
 brief, each writing only `spikes/<id>/` and returning its finding; the main session alone edits this file, DESIGN,
 ADRs and NOTES. Agent-only: S0.5, S0.6, S0.7 (latency, advisory mode), plus a docs-research agent for the
 documentation half of S0.2, S0.3, S0.3b and S0.8. A kit agent builds the S0.2 capture plugin and the S0.3, S0.3b,
-S0.4 and S0.8 kits and writes one `spikes/OWNER-CHECKLIST.md`; the owner runs it in one sitting (live sessions,
-root, terminals, local model); a last agent turns the captures into fixtures and findings. Each spike folder holds
+S0.4 and S0.8 kits; the owner's part (live sessions, root, terminals, local model) is guided in chat by the main
+session from `spikes/guided/GUIDED-RUN.md`, one check per turn (D179; the first self-serve checklist couldn't be
+followed, 2026-12-11); a last agent turns the captures into fixtures and findings. Each spike folder holds
 only `FINDING.md` afterwards.
 
 ### S0.0 — Claude Code capability map  `[x]`
@@ -127,7 +128,7 @@ only `FINDING.md` afterwards.
   files with rule-stating index lines; staged `/continue` opens the item's memory files whole; P48 + D47 note.
   23 tests green, typecheck clean, brand scan clean.
 
-### S0.2 — Hook fixture capture  `[ ]`
+### S0.2 — Hook fixture capture  `[~]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
@@ -149,6 +150,10 @@ only `FINDING.md` afterwards.
   (meta.json `toolUseId`, SubagentStart order), and whether the UserPromptSubmit block can print the agent tree
   for `/rollcage:status` with no model turn
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
+- Status (2026-12-11): the owner couldn't follow the self-serve checklist; it is rewritten as a guided run
+  (D179, `spikes/guided/GUIDED-RUN.md`) with the 4 checks it lacked (unattended ExitPlanMode, Agent call → `agent_id`,
+  `/rollcage:status` with no model turn, the plan-limit chip). The guided run covers S0.2, S0.3, S0.3b, S0.4, S0.7's
+  live part and S0.8
 
 ### S0.3 — Managed-environment install  `[ ]`
 - Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
@@ -272,6 +277,10 @@ subagent lanes (D121) and compare the total against the 5-week baseline above; t
 MVP first (D174): each step tagged `Tier: mvp` or `Tier: later`; the MVP sprints come first and end with the
 release check; later increments follow as needed. Planning misses counted (D176).
 
+## Plan walkthrough with the owner (D180)  `[ ]`
+- Goal: after the step breakdown and before S1, walk the owner through the whole plan, part by part; the last
+  chance to catch things before code. Done when: every part walked, changes recorded, the owner approves
+
 ## S1 — Core runtime  `[ ]`
 Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
 writes, locks, per-worktree keys), Gate interface + decision merging, fail-safe wrapper, dormant mode, `doctor`.
@@ -310,8 +319,8 @@ stats (D123).
 ## S5b — Local lanes + overnight queue (D70, D71)  `[ ]`
 `lanes.backends` (claude / local), `Kind: routine`, ledger by backend, overnight runner (window, deferWhile,
 battery, skip + D48 notice), small-model wording pass on skills and messages, tier 1 scenario runner
-(`test/scenarios/*.md`, D77) runnable overnight. Owner's machine: timer registered with watcher plus a watcher test
-(private setup, staged for promote).
+(`test/scenarios/*.md`, D77) runnable overnight. Owner's machine: the timer is set up locally
+(private, not in this repo).
 
 ## S6 — Hackability  `[ ]`
 Events, extensions, mod → stage → promote, `rollcage.lock`, an example extension and a test-provider stub.
@@ -395,7 +404,7 @@ Moved to DESIGN §3.13, the pre-mortem (D138); its 5 rows are causes 7, 9, 11, 1
   LICENSE, brand-leak scan (`scripts/brand-scan.mjs`; product files only, the design record allowlisted, ADR 0008
   amended), README rendered from `scripts/readme/template.md` (D101 mechanism) with a freshness test, "before code"
   count frozen at 119 decisions / 23 amended or reversed (`scripts/readme/before-code.json`), footprint scaffold
-  with a fixture HOME. Dev deps (owner OK): vitest, typescript, @types/node; Node from Fedora's `nodejs`. P46.
+  with a fixture HOME. Dev deps (owner OK): vitest, typescript, @types/node; Node 22 from the system package manager. P46.
 - 2026-12-11 — D118 (owner): the `[x]` lands in the step's own commit; post-commit human actions (push, publish)
   move to an `After commit:` line, confirmed by the next opener. S0.1 rewritten to match. P47.
 - 2026-12-11 — Rule drift found (owner): a commit-format rule was missed because only the memory index loads and
@@ -477,3 +486,9 @@ Moved to DESIGN §3.13, the pre-mortem (D138); its 5 rows are causes 7, 9, 11, 1
   it with no model tokens; amber `quiet` after 5 minutes, never stopped. R68–R72, E159–E167. S0 spikes unblocked.
 - 2026-12-11 — Domain (D178): the owner registered getrollcage.dev; stored as brand.json `homepage` with a
   test; README and manifests link it from S7.
+- 2026-12-12 — S0 spike wave, session 2: the owner's part is now a guided walkthrough in chat (D179, a product
+  feature too, R73; refined live: Check N/total, labels per paste, questions on top, clear between checks).
+  Checks 1–28 of 107 run (spikes/guided/GUIDED-RUN.md); the 4 missing checks added. Settled: Agent call to agent_id,
+  no unattended plan approval (D140), the hook output channels (D42), one-shot lines (D48), queued prompts and
+  blocked commands (D115), hook switch to plan mode (D88). Open: a blocked prompt always bounces back into the
+  input box (D115/D177 design). D180: plan walkthrough before build.

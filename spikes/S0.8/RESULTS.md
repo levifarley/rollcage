@@ -1,4 +1,4 @@
-# S0.8 results: local backend (owner fills in; IDs match the checklist)
+# S0.8 results: local backend (Claude fills in during the guided run (spikes/guided/GUIDED-RUN.md); line IDs are the old checklist IDs with their G-ids alongside)
 
 Claude Code version: · Date: · Server (Ollama / llama.cpp) + version: · Model:
 
