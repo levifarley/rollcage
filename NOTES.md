@@ -3,6 +3,28 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Owner direction: MVP first, risk sized to stakes, planning misses counted (D174–D176)
+- Owner: "lets focus the timeline a bit more towards MVP first, add everything in as needed", and the MVP must be
+  "a GOOD mvp", secure and to full standards; planning stays complete first; "once we hit BUILD i want this thing
+  firing off ... with little questions or blockers"; "for us, I have no risk in this".
+- My mistake: I framed the pre-mortem's scope cause as if Rollcage carried product risk. A project's stakes
+  decide which causes are worth work (D175).
+- Mirrored into Rollcage: D174–D176, P64–P66. Assumed, not asked: the `Tier:` field, later increments ordered by
+  use, the regroup at the step breakdown, the planning-miss name and target zero.
+
+## 2026-12-11 — Design pass part 8: pre-mortem and design-ready (D172–D173)
+- Owner chose: a step-end sweep for files changed through shell commands; scripted first-run and adoption runs in
+  the release check, no outside trial; and on scope, in their words, "why cant we just plan it out, built it, and
+  if it takes longer than 5 weeks its acceptable?", so a long build is an accepted risk, not a cut line.
+- The pre-mortem found a real gap: tdd-red-first, regression and test-integrity triggered only on Edit/Write, so
+  `sed -i`, `cat >` or a script could change source or delete a test unseen. E85 had covered this for plan mode
+  only. D172 closes it at step end.
+- The old PLAN.md Risks list folded into DESIGN §3.13 (causes 7, 9, 11, 12, 21), so there is one copy.
+- Design-ready check: areas closed, J1–J20 walked, pre-mortem done; `Covers:` waits for the step breakdown.
+- Assumed, not asked: D172's and D173's details (hash list, size/mtime first, step end only, fixture projects,
+  "more than the last release" fails); E156's 2 GB cap; E157; the S0.2 ExitPlanMode check; the wording of each
+  accepted risk. Nothing mirrored (product decisions).
+
 ## 2026-12-11 — Design pass part 7: layer 6, lifecycle, testing, operations (D166–D171)
 - Owner chose: a removed or renamed name works with a warning for at least one more minor, before 1.0 too;
   a broken release is fixed forward, with a pin path and `/plugin disable` in the meantime; bug reports paste

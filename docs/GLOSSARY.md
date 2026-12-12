@@ -35,11 +35,13 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Lens | One angle the reviewer checks a change from, such as security or error handling. |
 | Local lane | A lane that runs on a model on your own machine instead of Claude. |
 | Mod | Optional code inside Claude Code's interface that only changes what you see; it never decides or blocks. |
+| MVP | Minimum viable product: the smallest version that does the whole job; here it's still secure and built to full standards. |
 | Overnight queue | Approved routine steps that run on a local model while the machine is idle. |
 | Park | Set a step aside as blocked (`[!]`) so a batch can go on with the next one. |
 | Part | One piece of Rollcage with its own job, listed in DESIGN §3.0. |
 | Pause | Turning Rollcage's checks off for a while in one project; the safety floors stay on. |
 | Plan mode | Claude Code's mode where Claude can only read and plan, not change files. |
+| Planning miss | A question or blocker during the build that the plan should have answered. |
 | Postmortem | A look back after something went wrong: what happened, why, what changes. |
 | Practice candidate | A lesson from building Rollcage that might become a default for everyone (`docs/PRACTICES.md`). |
 | Pre-edit copy | A copy Rollcage saves of a file before Claude changes it, so it can show the diff without git. |
@@ -53,6 +55,7 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Sprint | A group of steps with one goal. |
 | Statusline | The line at the bottom of Claude Code showing Rollcage's state, tests and usage. |
 | Step | One small, planned, testable piece of work with a Done when list. |
+| Step-end sweep | At the end of a step, checking every file changed outside Claude's edit tools as if it had been edited. |
 | Subagent | A helper Claude session started by the main one to do a task in the background. |
 | Usage limit | The amount of Claude your plan allows in a five-hour window and in a week. |
 | Usage snapshot | A small file where the statusline saves your plan-limit numbers so the checks can read them. |

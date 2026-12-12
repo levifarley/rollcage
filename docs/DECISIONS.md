@@ -176,3 +176,8 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D169 · Release check (owner-run): CI matrix green, clean rebuild = committed dist/, validate --strict, tag --dry-run, overhead ≤ D160, tier-1 on Claude, CHANGELOG, compat.json, demo; then owner tags.
 - D170 · docs/SECURITY.md (D159 scope, latest release only, GitHub private reporting, best effort) and docs/PRIVACY.md (read, written, nothing sent, how to delete).
 - D171 · Tests name the R/E ids they cover; uncovered ids warn from S1, fail at release; fixtures re-recorded per adopted Claude Code minor; CI on GitHub Actions.
+- D172 · Step-end sweep: a source or test file changed outside Edit/Write this step (hash list + test copy from step start) gets the edit checks before `[x]`.
+- D173 · Release check adds scripted first-run and adoption runs (J2, J3) counted against R3; no outside trial; newcomer confusion is an accepted risk.
+- D174 · Build MVP first: the smallest set of steps that runs the whole workflow with every floor, full security and full standards (`Tier: mvp`); the rest are later increments, added as needed; the design stays complete.
+- D175 · Area 1 records the project's stakes; the pre-mortem marks causes that cost nothing at those stakes `n/a at these stakes`.
+- D176 · Every mid-build question and `[!]` is a planning miss, logged with its cause and shown in reports, retros and the postmortem against a target of zero.

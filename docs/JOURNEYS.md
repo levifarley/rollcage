@@ -115,6 +115,7 @@ Data: writes pre-edit copies, session state, events and the usage ledger; reads 
 - R56 Claude's edits to Rollcage's state files are denied; state changes only when a hook records them (D150).
 - R59 Pre-edit copies are deleted when their step is done; the event and usage logs are kept (D152).
 - R63 A budget gate never allows on a stale snapshot below its threshold; it asks (D156).
+- R67 Every source or test file changed during a step, by any tool, has passed the edit checks before `[x]` (D172).
 - E21 flaky test → re-run once and flagged, never "fixed" by retrying
 - E22 slow suite → focused runs during the step, the full run before `[x]`
 - E23 test needs the network → sandbox domains listed in config, asked once
@@ -123,6 +124,11 @@ Data: writes pre-edit copies, session state, events and the usage ledger; reads 
 - E26 two sessions in one project → the second can read and plan but can't start or mark a step (D162)
 - E27 85% of the 5-hour window → checkpoint, stop at the next safe point, resume after `resets_at` (D7)
 - E28 budget at 100% → floor: denied until the window resets or the human raises the budget (D41)
+- E156 the revert-check copy is bigger than 2 GB or than the free disk space → asks first and shows the size;
+  skipping is a one-time override listed in the report (D25)
+- E157 the generic adapter can't tell an assertion failure from a crash → asks the human whether the red run is
+  the right failure, instead of denying (D43)
+- E158 a test file deleted or renamed through Bash → counted as changed; test-integrity asks at step end (D172)
 
 ## J7 · Unattended batch
 Trigger: the user approves several steps, or a queue, as one batch and walks away.

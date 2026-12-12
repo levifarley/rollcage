@@ -138,7 +138,8 @@ only `FINDING.md` afterwards.
   context (D106); the bare `/rollcage` hub and the other bare core names (D114); whether UserPromptSubmit fires for
   a message queued mid-run, and whether a `/later` slash command can be blocked with no model turn (D115); whether
   a SessionStart output (`initialUserMessage`) exists and starts a turn after `/clear` (D116). Observed 2026-12-11: Claude's own EnterPlanMode call from auto mode
-  switched with no consent prompt; check the other modes and whether a hook can switch alone (D106)
+  switched with no consent prompt; check the other modes and whether a hook can switch alone (D106); whether
+  ExitPlanMode can be accepted with no human in `-p`, bypassPermissions or auto mode (pre-mortem #6, D140)
 - Map changes (D141): A3 and most of A4 settled from the docs (live confirm left). Add events UserPromptExpansion,
   PreSkillShellCommand, PostToolBatch, Interrupt, MessageDisplay, ConfigChange, DirectoryAdded, SubagentStop,
   StopFailure; a timed-out dialog (what a hook sees, D140); the plan-accept clear-context option; one transcript +
@@ -203,7 +204,7 @@ only `FINDING.md` afterwards.
 - Done when: findings recorded and ADR 0016 confirmed or revised; if hooks don't fire, local lanes are re-planned
   before S1
 
-## Rollcage end-to-end design pass (D135–D138)  `[~]`
+## Rollcage end-to-end design pass (D135–D138)  `[x]`
 Planning, in plan mode, after S0.0 and before the live spikes. Run the D135 checklist on Rollcage's own DESIGN
 with the capability map as input, layer by layer (D137); walk every journey (install → setup → plan → step →
 retro → update → remove, plus lanes and incident mode, D136); turn §13 into `E<n>` ids with decided behaviour; a
@@ -240,9 +241,12 @@ while agents run.
   failure drills, DESIGN §3.10; D163 lane safety; D164 accessibility and platforms; D165 privacy, local only;
   E1–E152 in JOURNEYS, §13 moved there; DESIGN §3.9–§3.11). Part 7 done: L6 lifecycle, testing, operations (D166
   versions and deprecation; D167 fix forward; D168 doctor output in bug reports; D169 release check; D170
-  SECURITY and PRIVACY docs; D171 test traceability; R64–R66, E153–E155; DESIGN §3.12). Next: the pre-mortem
-  (part 8), then the design-ready check
-  After commit: the owner turns on GitHub private vulnerability reporting for the repo (D170)
+  SECURITY and PRIVACY docs; D171 test traceability; R64–R66, E153–E155; DESIGN §3.12). Part 8 done: the
+  pre-mortem, DESIGN §3.13 (21 causes: D172 step-end sweep, D173 scripted first-run checks, E156–E158, R67, one
+  S0.2 check, accepted risks incl. scope past 5 weeks). Design-ready check: (a) 12 areas closed, (b) J1–J20
+  walked with Parts and Data lines, (c) pre-mortem done; (d) `Covers:` waits for the step breakdown. No open
+  questions left; next item: the agent and lane status view.
+  After commit: the owner turns on GitHub private vulnerability reporting for the repo (D170). Done (2026-12-11).
 
 ## Agent and lane status view (owner, 2026-12-11, D157)  `[ ]`
 Planning, in plan mode, after the design pass and before the step breakdown. The owner wants each running agent's
@@ -257,6 +261,8 @@ Depends, Lenses, Budget, Estimate, Done when) from the full plan: DESIGN, ADRs a
 and sprint totals, never dates (D53). Every step has `Covers:`; the design-ready check (D138) passes before
 approval. Several sessions, one or two sprints each; approved per sprint. Estimate with
 subagent lanes (D121) and compare the total against the 5-week baseline above; the difference is retro evidence.
+MVP first (D174): each step tagged `Tier: mvp` or `Tier: later`; the MVP sprints come first and end with the
+release check; later increments follow as needed. Planning misses counted (D176).
 
 ## S1 — Core runtime  `[ ]`
 Build/bundle pipeline (stale-dist check in CI), dispatcher, layered config + JSON Schema, state store (atomic
@@ -309,11 +315,7 @@ Release checklist: re-record the demo if the message form, the statusline or the
 The bug-report issue form generated from brand.json (D168); the release check run in full (D169, §3.12).
 
 ## Risks
-- Pro weekly cap slows the pace → human-side tasks move forward; budget features dogfooded early
-- Claude Code hook schema changes → fixture contract tests per version, `doctor`
-- Local endpoint doesn't run hooks the same way → S0.8 decides before S1; lanes stay Claude-only meanwhile
-- Revert check too slow on large repos → S0.5 decides the approach; mutation providers as an alternative
-- Rollcage overhead higher than the §10.1 estimate → trim core.md, move rules to on-demand modules
+Moved to DESIGN §3.13, the pre-mortem (D138); its 5 rows are causes 7, 9, 11, 12 and 21.
 
 ## Progress log
 - 2026-12-09 — Design interview rounds 1–7; D1–D35 decided; DESIGN.md, PLAN.md and ADRs written.
@@ -455,3 +457,9 @@ The bug-report issue form generated from brand.json (D168); the release check ru
 - 2026-12-11 — Design pass part 7 (layer 6): owner chose deprecation warnings for at least one minor (D166), fixing
   a broken release forward with a pin path (D167) and pasted doctor output for bug reports (D168); assumed D169–D171
   (release check, docs/SECURITY.md + docs/PRIVACY.md, test traceability). Areas 10–12 closed; next the pre-mortem.
+- 2026-12-11 — Design pass part 8 (pre-mortem): 21 causes in DESIGN §3.13; owner chose a step-end sweep for
+  shell edits (D172), scripted first-run checks with no outside trial (D173), and accepted that the build may run
+  past 5 weeks. E156–E158, R67, one S0.2 check added. Design-ready (a)–(c) pass; the design pass is done.
+- 2026-12-11 — Owner direction (D174–D176): build MVP first (a good MVP: every floor, full security and
+  standards), the rest as needed; risk sized to the project's stakes; mid-build questions and blockers counted as
+  planning misses. Mirrored as P64–P66.
