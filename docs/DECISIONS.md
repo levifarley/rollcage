@@ -182,3 +182,4 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D175 · Area 1 records the project's stakes; the pre-mortem marks causes that cost nothing at those stakes `n/a at these stakes`.
 - D176 · Every mid-build question and `[!]` is a planning miss, logged with its cause and shown in reports, retros and the postmortem against a target of zero.
 - D177 · Agent status: hooks record each agent's state, time, tokens, current tool and file, files changed and latest PROGRESS.md line; shown read-only in an `agents` chip, `/rollcage:status` and a mod pane; amber `quiet` after 5 min, never stopped.
+- D178 · Product domain getrollcage.dev, stored only as brand.json `homepage`; the landing page is outside the plan; README and manifests link it from S7.

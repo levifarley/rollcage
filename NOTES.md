@@ -3,6 +3,13 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Product domain (D178)
+- Owner registered getrollcage.dev for an eventual landing page, built outside the plan. rollcage.dev was taken,
+  rollcage.sh too expensive, airollcage.com misreads in lowercase ("air-oll-cage") and drifts from the name;
+  getrollcage.dev matches the .dev of the owner's next tool and keeps the name intact.
+- Stored as brand.json `homepage` (D35); not linked from the coming-soon README, since it only redirects back to
+  the repo for now. No docs/RENAME.md yet (S7), so its "check the homepage" line waits for that file.
+
 ## 2026-12-11 — Install channel settled (D5)
 - Owner asked how users install; the answer kept getting lost because D5 stayed "proposed". Settled: the plugin
   marketplace is the only channel; npm and manual copy rejected (reasons in ADR 0001). Install, setup, update and

@@ -55,6 +55,8 @@ Settle the open questions in DESIGN.md §15 in design-interview rounds, then bre
   `.claude/skills/continue/`. Done (2026-12-11): the live skill matches the staged copy (diff)
 - [x] End-to-end design coverage (2026-12-11): D135–D138 (12-area checklist, journeys + edge cases, top-down
   layers, design-ready check), P60–P62; CLAUDE.md Plan rule
+- [x] Domain (owner, 2026-12-11): getrollcage.dev registered; D178, brand.json `homepage`; landing page outside
+  the plan
 
 ## S0 — Spikes + public skeleton  `[~]`
 Goal: prove the risky assumptions before building on them. Each spike ends with a one-paragraph finding, and an
@@ -319,6 +321,7 @@ README per §12.1 (hero SVG, generated stats D102, demo GIF recorded per docs/DE
 (ARCHITECTURE, EXTENDING, CONFIG, SECURITY, CONTRIBUTING per D134, RENAME, CHANGELOG), CI matrix, marketplace release.
 Release checklist: re-record the demo if the message form, the statusline or the install commands changed (D103).
 The bug-report issue form generated from brand.json (D168); the release check run in full (D169, §3.12).
+The homepage link in the README and the plugin manifests, from `brand.homepage` (D178).
 
 ## Risks
 Moved to DESIGN §3.13, the pre-mortem (D138); its 5 rows are causes 7, 9, 11, 12 and 21.
@@ -472,3 +475,5 @@ Moved to DESIGN §3.13, the pre-mortem (D138); its 5 rows are causes 7, 9, 11, 1
 - 2026-12-11 — Agent and lane status view (D177): hooks record each agent's state, tokens, current tool and
   file, files changed and latest progress line; an `agents` chip, a `/rollcage:status` tree and a mod pane show
   it with no model tokens; amber `quiet` after 5 minutes, never stopped. R68–R72, E159–E167. S0 spikes unblocked.
+- 2026-12-11 — Domain (D178): the owner registered getrollcage.dev; stored as brand.json `homepage` with a
+  test; README and manifests link it from S7.

@@ -5,6 +5,7 @@
   "tagline": "Build it right, whoever you are.",
   "description": "A plugin for Claude Code",
   "nonAffiliation": "unofficial, not affiliated with Anthropic",
+  "homepage": "https://getrollcage.dev",
   "stateDir": ".rollcage",
   "configFile": "config.json",
   "colors": {
