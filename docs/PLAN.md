@@ -125,7 +125,7 @@ only `FINDING.md` afterwards.
   files with rule-stating index lines; staged `/continue` opens the item's memory files whole; P48 + D47 note.
   23 tests green, typecheck clean, brand scan clean.
 
-### S0.2 — Hook fixture capture  `[!]` waits on S0.0 and the design pass
+### S0.2 — Hook fixture capture  `[ ]`
 - Goal: record real hook inputs for every event we use (incl. subagents, ExitPlanMode with `plan`/`planFilePath`,
   AskUserQuestion results, EnterPlanMode, and `permission_mode` captured in every mode — needed by D38); for each
   hook output channel (deny reason, `systemMessage`, stderr, additionalContext), record whether ANSI colour reaches
@@ -143,23 +143,25 @@ only `FINDING.md` afterwards.
 - Map changes (D141): A3 and most of A4 settled from the docs (live confirm left). Add events UserPromptExpansion,
   PreSkillShellCommand, PostToolBatch, Interrupt, MessageDisplay, ConfigChange, DirectoryAdded, SubagentStop,
   StopFailure; a timed-out dialog (what a hook sees, D140); the plan-accept clear-context option; one transcript +
-  `subagents/` folder (usage fields only)
+  `subagents/` folder (usage fields only). Status view (D177): how an Agent call links to its `agent_id`
+  (meta.json `toolUseId`, SubagentStart order), and whether the UserPromptSubmit block can print the agent tree
+  for `/rollcage:status` with no model turn
 - Done when: fixtures saved under test/fixtures/hooks/<claude-code-version>/ with a note of the version
 
-### S0.3 — Managed-environment install  `[!]` waits on S0.0 and the design pass
+### S0.3 — Managed-environment install  `[ ]`
 - Goal: prove the `enabledPlugins` force-enable exemption for hooks and a managed `statusLine` under
   `allowManagedHooksOnly`, using a throwaway hello-world plugin. Map (D141): mostly settled by the docs, a short
   live confirm
 - Done when: a hello-world hook and statusline run in a locked-down setup; documented as an ADR
 
-### S0.3b — Live dev loop spike (D39)  `[!]` waits on S0.0 and the design pass
+### S0.3b — Live dev loop spike (D39)  `[ ]`
 - Goal: whether `--plugin-dir` hooks run under `allowManagedHooksOnly`; plugin reload behaviour for skills,
   agents and output style; timing of the launcher plus a channel switch (latency added per hook); map (D141): a
   local `directory` marketplace as a channel candidate (loads in place, no version bump); how a user pins a
   previous release tag (D167)
 - Done when: findings recorded and ADR 0011 updated
 
-### S0.4 — Statusline rendering  `[!]` waits on S0.0 and the design pass
+### S0.4 — Statusline rendering  `[ ]`
 - Goal: 24-bit gradient, Unicode glyphs, refresh behaviour, narrow-terminal truncation in common terminals;
   composing an existing user statusline (timeout, error, multi-line) and `statusline.hide` (D37); the D42 message
   style (gradient tag, verb colours) on dark and light themes; whether the statusline can refresh on a background
@@ -187,7 +189,7 @@ only `FINDING.md` afterwards.
   Lanes must detect failed isolation and fall back to serial. The integrate flow is in `spikes/S0.6/FINDING.md`;
   an unsandboxed live run is on the owner checklist
 
-### S0.7 — Latency, advisory mode, evals  `[!]` waits on S0.0 and the design pass
+### S0.7 — Latency, advisory mode, evals  `[ ]`
 - Goal: hook latency p95 (< 80 ms target); advisory mode when Node is missing; the `claude plugin eval` workflow
   and a first `claude -p --plugin-dir .` scenario run (D77); Rollcage's token overhead per source (D50) on a
   scripted step. (Name check done early: D69, ADR 0015.) Map (D139, D141): eval mechanics settled by the docs;
@@ -195,7 +197,7 @@ only `FINDING.md` afterwards.
   tool call; `claude plugin details` measures the always-on overhead offline
 - Done when: four findings recorded; the §10.1 cost estimate replaced with measured numbers
 
-### S0.8 — Local backend spike (D70)  `[!]` waits on S0.0 and the design pass
+### S0.8 — Local backend spike (D70)  `[ ]`
 - Goal: a Claude Code session pointed at a local Anthropic-compatible endpoint: do hooks fire unchanged (same
   inputs as the S0.2 fixtures)? How does a small local model do on one scripted `routine` step (time, retries,
   gate passes)? Can the runner read lock files, processes and battery state without running commands (D71)? Map
@@ -248,12 +250,16 @@ while agents run.
   questions left; next item: the agent and lane status view.
   After commit: the owner turns on GitHub private vulnerability reporting for the repo (D170). Done (2026-12-11).
 
-## Agent and lane status view (owner, 2026-12-11, D157)  `[ ]`
+## Agent and lane status view (owner, 2026-12-11, D157)  `[x]`
 Planning, in plan mode, after the design pass and before the step breakdown. The owner wants each running agent's
 status easy to reach, like Claude Code's running subagent list with token use underneath. Settle what is captured
 per agent or lane (step, current tool and target, files touched, tokens, from hooks that see `agent_id` and lane
 state, D153) and where it shows (a `/rollcage:status` tree, statusline chips, the optional mod, D139). Done when:
 the decisions are recorded with R ids in JOURNEYS (J6, J7, J9, J10) and the contract rows added to DESIGN §3.8.
+- Status (2026-12-11): done. The owner chose the full entry, all three views and the 5-minute quiet flag (D177,
+  DESIGN §9.3). Recorded: R68–R72 in J6, J7, J9, J10; E159–E167; three DESIGN §3.8 rows (agent status,
+  progress line, lane list), the §3.3 data row, the `agents.quietAfter` key, the `agents` chip; two S0.2 checks.
+  The S0 spikes no longer wait (S0.0 and the design pass are done): next, the spike wave.
 
 ## Step breakdown — after the S0 spikes (D104)  `[ ]`
 Planning, in plan mode, before any S1 code. Write every S1–S7 step in the §3.4 format (Goal, Tests first, Touches,
@@ -463,3 +469,6 @@ Moved to DESIGN §3.13, the pre-mortem (D138); its 5 rows are causes 7, 9, 11, 1
 - 2026-12-11 — Owner direction (D174–D176): build MVP first (a good MVP: every floor, full security and
   standards), the rest as needed; risk sized to the project's stakes; mid-build questions and blockers counted as
   planning misses. Mirrored as P64–P66.
+- 2026-12-11 — Agent and lane status view (D177): hooks record each agent's state, tokens, current tool and
+  file, files changed and latest progress line; an `agents` chip, a `/rollcage:status` tree and a mod pane show
+  it with no model tokens; amber `quiet` after 5 minutes, never stopped. R68–R72, E159–E167. S0 spikes unblocked.

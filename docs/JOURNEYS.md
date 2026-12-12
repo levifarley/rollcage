@@ -105,7 +105,8 @@ Trigger: `/step`.
    feedback?", the next command.
 6. The user commits, runs `/clear`, then `/step` again.
 Parts: skills (step) → gates → agents (test-runner, reviewer) → state store → usage ledger → statusline → the record.
-Data: writes pre-edit copies, session state, events and the usage ledger; reads the usage snapshot.
+Data: writes pre-edit copies, session state, events, the usage ledger and the step's agent status files (D177);
+reads the usage snapshot.
 - R18 The current step, last test result and usage left are always visible.
 - R19 No production edit happens before an observed failing test (D44's exempt files aside).
 - R20 Every block says why and what to do next.
@@ -116,6 +117,8 @@ Data: writes pre-edit copies, session state, events and the usage ledger; reads 
 - R59 Pre-edit copies are deleted when their step is done; the event and usage logs are kept (D152).
 - R63 A budget gate never allows on a stale snapshot below its threshold; it asks (D156).
 - R67 Every source or test file changed during a step, by any tool, has passed the edit checks before `[x]` (D172).
+- R68 While a step's agent runs, its entry (state, time running, tokens so far, current tool and target, files
+  changed, latest progress line) shows in the `agents` chip and `/rollcage:status` (D177).
 - E21 flaky test → re-run once and flagged, never "fixed" by retrying
 - E22 slow suite → focused runs during the step, the full run before `[x]`
 - E23 test needs the network → sandbox domains listed in config, asked once
@@ -129,6 +132,9 @@ Data: writes pre-edit copies, session state, events and the usage ledger; reads 
 - E157 the generic adapter can't tell an assertion failure from a crash → asks the human whether the red run is
   the right failure, instead of denying (D43)
 - E158 a test file deleted or renamed through Bash → counted as changed; test-integrity asks at step end (D172)
+- E159 an agent never writes PROGRESS.md → its `says` line is left out; `now` still shows from the hooks (D177)
+- E160 an agent makes no tool call for 5 min and has no open command → amber `quiet Nm` on the chip and the tree;
+  it is never stopped (D177)
 
 ## J7 · Unattended batch
 Trigger: the user approves several steps, or a queue, as one batch and walks away.
@@ -138,13 +144,17 @@ Trigger: the user approves several steps, or a queue, as one batch and walks awa
 3. A step that needs a new approval parks as `[!]`; the run goes on with the next independent step.
 4. On return: one batch report with what ran, what parked and why, and usage.
 Parts: human (batch dialog) → agents (builder, fresh per step) → gates → state store → the record.
-Data: as J6, per step; project state (batch approval).
+Data: as J6, per step (agent status files included); project state (batch approval).
 - R24 A batch approval names its steps; nothing outside them runs.
 - R25 Nothing is ever approved by a timeout or an unanswered dialog.
 - R26 Parked steps are listed with the reason and the dialog that clears each.
+- R69 The batch's agents are all in one `/rollcage:status` tree, running, done and parked, with their tokens;
+  nothing is stopped by a timer (D177).
 - E29 every remaining step depends on a parked one → the batch stops and lists every parked step (D140)
 - E30 weekly limit reached → the batch stops at a step boundary and reports; it resumes in the next window
 - E31 laptop sleeps mid-step → the idle gap is removed from the step's time (D55)
+- E161 an agent ends with no SubagentStop (crash, killed) → once Stop's `background_tasks` no longer lists it, its
+  entry reads `ended · no finding` (E149, D177)
 
 ## J8 · Resume
 Trigger: `/continue` after `/clear`, a crash, a closed laptop or a usage-limit stop.
@@ -168,7 +178,8 @@ Trigger: `/step` on spikes or independent steps.
 3. Each returns a short finding; the main session merges them into the record.
 4. For build lanes the user runs `/rollcage:integrate` (merge commands printed); the full suite runs after.
 Parts: human (dialog, worktree commands) → agents or lane sessions → gates → the record → human (integrate).
-Data: lane state in each worktree; integrate folds it into the main logs (D153).
+Data: lane state in each worktree, agent status files included; integrate folds it into the main logs (D153);
+the status views read lane state in place (D177).
 - R30 Lanes are proposed only for steps with no dependency and no overlapping `Touches:`, with the cost first.
 - R31 The user is told when git is safe again.
 - R32 When a lane session can't start (no worktree, local settings not copied, background sessions unavailable),
@@ -176,11 +187,15 @@ Data: lane state in each worktree; integrate folds it into the main logs (D153).
 - R33 The full suite runs after integrate.
 - R57 A lane starts only with the project's local settings in its worktree (D147).
 - R60 A lane writes state only inside its worktree; integrate folds it in once (D153).
+- R70 Each lane is a node in the same status tree with its own agents, read from its worktree's state (D177).
+- R71 The status views only read state and use no model tokens; recording costs one small write per tool call,
+  inside the D160 and D161 targets (D177).
 - E35 overlap found mid-run → the scope gate denies the lane's edit outside its Touches and the step parks `[!]` (D163)
 - E36 shared ports or databases → steps naming the same `res:<name>` run in sequence (D163)
 - E37 one lane fails → only its step parks `[!]`; the others go on; integrate lists the leftover worktree (D163)
 - E38 rate limit → lanes stop at their next tool boundary and wait for `resets_at`, with no polling (D163)
 - E39 merge conflict → integrate stops and names the files; the human resolves them
+- E163 `claude agents --json` fails → lanes are listed from worktree state only, marked "lane list unavailable" (D177)
 
 ## J10 · Local lanes and the overnight queue
 Trigger: steps marked `Kind: routine` and a local backend in config.
@@ -192,6 +207,7 @@ Data: as J9; reads user config (overnight window).
 - R34 Only `routine` steps go local, and every gate applies to them.
 - R35 Rollcage never installs system jobs.
 - R36 Skipped or failed runs are shown once at the next session.
+- R72 Local lanes show in the same status tree as Claude lanes, marked `local · free` (D131, D177).
 - E40 model too weak → the anti-loop gate parks the step for the human
 - E41 local endpoint down or too slow → the lane fails, shown once, never retried on Claude without the human
 - E42 machine asleep during the window → the lost time isn't made up; the remaining steps run in the next window
@@ -435,3 +451,11 @@ Cases that belong to no single journey (the former DESIGN §13, D136).
 - E150 a spike that needs the human → its part goes to the owner checklist
 - E151 an agent's code left behind → the cleanup gate
 - E152 nested `claude -p` unavailable in the sandbox → the owner checklist
+
+### Agent status (D177)
+- E162 an agent status file is corrupt → moved aside (D162); the entry shows `unknown` with tokens from the ledger
+- E164 mods off or restricted → no pane; the chip and `/rollcage:status` show the same data (D139)
+- E165 more agents than the chip can name → the chip shows counts only; the tree lists every agent
+- E166 the brief's label can't be linked to the agent → the label is the agent type and a short id
+- E167 the transcript lags (written async) → tokens read "so far"; the final count comes from the ledger at
+  SubagentStop

@@ -3,6 +3,20 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Agent and lane status view (D177)
+- Owner chose (one dialog round, terminal-text mockup): the full entry per agent, a chip plus `/rollcage:status`
+  plus a mod pane, and an amber flag after 5 quiet minutes that never stops the agent.
+- What the map showed: the Agent tool gives no running totals for background agents (`totalTokens` is the last
+  request only), so tokens so far come from each agent's `subagents/` transcript; `agent_id` in every hook input
+  inside a subagent lets the engine record "now" with no model tokens; the agent's own PROGRESS.md line is a
+  bonus, not the source of truth.
+- Open for S0.2: how an Agent call links to its `agent_id`, and whether `/rollcage:status` can be answered by the
+  UserPromptSubmit hook with no model turn.
+- Mockup in the terminal, not an artifact: plan mode is read-only, and the view is terminal text anyway.
+- Assumed, not asked: the file location and fields, the 60-char target, `says` from PROGRESS.md, init writing
+  `refreshInterval: 2`, the hook-answered status command, the config key, retention with session state, the chip
+  text. Nothing mirrored (a product decision; D157 already mirrored the working rule).
+
 ## 2026-12-11 — Owner direction: MVP first, risk sized to stakes, planning misses counted (D174–D176)
 - Owner: "lets focus the timeline a bit more towards MVP first, add everything in as needed", and the MVP must be
   "a GOOD mvp", secure and to full standards; planning stays complete first; "once we hit BUILD i want this thing

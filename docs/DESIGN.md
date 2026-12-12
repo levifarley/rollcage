@@ -247,6 +247,7 @@ step (a test checks every D-number is there).
 | D174 | **MVP first** (owner, 2026-12-11; amends D104, §3.4, §7): the whole design is still planned before any build (D54, D135, the spikes), but the step breakdown orders the build MVP first. The MVP is the smallest set of steps that runs the end-to-end workflow with every floor, the full security model (D159) and the full engineering standards; a step below that bar can't be called MVP. Everything else is a later increment, its own sprint, added as needed and ordered by use. Each step gets `Tier: mvp` or `Tier: later`; the MVP ends with the release check (D169). The design stays complete; only the build order changes. Owner: "a GOOD mvp not some shit one, must be secure and good engineering standards all the same". *Assumed, not asked:* the `Tier:` field name, later increments ordered by use, the §3.4 template and S1–S7 regrouped at the step breakdown. | ✅ |
 | D175 | **Risk sized to the stakes** (owner, 2026-12-11; amends D135 area 1, D138): area 1 records the project's stakes: who depends on it and what failure costs (a personal tool, a public showcase, a product with users). The pre-mortem weighs each cause against them: one that costs nothing at these stakes is marked `n/a at these stakes, <why>` instead of becoming work. Rollcage's own stakes: the owner's personal tool and a public showcase; schedule risk is n/a. | ✅ |
 | D176 | **Planning misses counted** (owner, 2026-12-11; amends D54, D140; §4.4): the plan should be detailed enough that the build runs as approved batches with no questions. Every mid-build question to the human and every `[!]` is logged as a planning miss with its cause; the step report, retro and postmortem show the count against a target of zero, and the retro turns each into a planning check for next time. Owner: "once we hit BUILD i want this thing firing off and building according to the detailed plan by itself with little questions or blockers". *Assumed, not asked:* the name, logging both kinds, target zero. | ✅ |
+| D177 | **Agent and lane status view** (owner, dialog, 2026-12-11; §9.3; extends D157, D48, D50, D131, D139, D153): owner: "i would like the status details easily accessed for each subagent, similar how subagents show running in claude with token usage underneath." Each agent's entry shows its state, time running, tokens so far, what it is doing now and on which file, files changed, and its own latest `PROGRESS.md` line. The engine's hooks record it (`agent_id` is in every hook input inside a subagent), one status file per agent written only by that agent's hooks; tokens come from its `subagents/` transcript, deduped by `message.id` (D50). It shows in three read-only views that use no model tokens: an `agents` statusline chip while any run, the full tree in `/rollcage:status`, and a live mod pane where mods run (D139); lanes are nodes in the same tree, read from their worktree state (D153), local ones marked `local · free` (D131). An agent with no tool call for `agents.quietAfter` (5 min), not counting an open command, shows amber `quiet Nm`; Rollcage never stops an agent on a timer. Owner chose the full entry, all three views and the 5-min flag (each the recommended option). *Assumed, not asked:* the file location and fields, the 60-char target, `says` read from `PROGRESS.md`, init writing `refreshInterval: 2` with the statusline, `/rollcage:status` answered by the UserPromptSubmit hook with no model turn (as D115, S0.2 checks it), the config key, retention with session state, the chip text. | ✅ |
 
 ## 3. Architecture
 
@@ -349,6 +350,7 @@ notice.
 | `budget.warnAt` · `.windowCheckpoint` | fraction | 0.8 · 0.85 | all | up (the 100% floor is fixed) |
 | `lanes.write` | number (D7) | 1 | all | — |
 | `lanes.backends` | `claude` or `local` + endpoint (D70) | `claude` | U L | — |
+| `agents.quietAfter` | minutes (D177) | 5 | all | — |
 | `overnight.window` · `.deferWhile` · `.skipOnBattery` | string · strings · bool (D71) | `01:00–05:00` · [] · true | U L | — |
 | `adoption.auditBudget` | number (§6) | 150k | all | — |
 | `time.alerts` | bool (D53) | false | all | — |
@@ -385,6 +387,7 @@ migrates only after a backup at its first session (D126); an older build that me
 | pre-edit copies | `.rollcage/state/snapshots/<step>/` | PreToolUse | until the step is `[x]` and the next starts |
 | migration backups | `.rollcage/state/backups/` | engine at an update | last 3 |
 | lane state (D153) | the lane worktree's `.rollcage/state/` | that lane's session | folded in by integrate, gone with the worktree |
+| agent status (D177) | `.rollcage/state/sessions/<id>/agents/<agentId>.json` | that agent's hooks only | with its session state (30 days) |
 
 ### 3.4 Machine-readable PLAN.md
 Steps use this format (parser is tolerant and reports precise errors):
@@ -538,6 +541,9 @@ makes the reader advisory (never a crash); each row gets a contract test with fi
 | PLAN.md steps | the record → parser | markdown fields (§3.4) | additive fields only | precise parser errors at approval |
 | subagent brief / return | main session ↔ agents | §9.2 fields | additive fields only | a return missing a field is sent back once |
 | lane fold | lane state → integrate | lane `usage.jsonl` + `events.jsonl` lines, tagged by lane | `v` per line | already folded → refused (D153) |
+| agent status (D177) | engine hooks → statusline, status command, mod | `{v, agentId, type, label, step, lane?, folder?, startedAt, lastEventAt, openCommandSince?, now: {tool, target} or null, filesChanged: [path], tokens: {input, output, cacheRead, cacheWrite}, offset, endedAt?, result?: done or no-finding}` | `v: 1` | missing or corrupt → entry shows `unknown`, tokens from the ledger (D162) |
+| progress line (D157) | agent → status views | one appended line in `PROGRESS.md`: `HH:MM · doing · files` | additive | missing → no `says` line |
+| lane list (D177) | Claude Code → status views | `claude agents --json` | Claude Code's | fails → lanes from worktree state only, "lane list unavailable" |
 
 
 ### 3.9 Security and privacy (D159, D165)
@@ -1115,7 +1121,7 @@ The way Rollcage itself was built (the S0 spike wave is the reference run): a st
 complete brief, so it can go to a subagent with nothing else to read.
 - **Brief in:** Goal, Assumption (spikes), Tests first, Touches (a spike's is only `spikes/<id>/`), Done when,
   Budget, and the return contract. The relevant DESIGN sections are named, never pasted. Each agent appends one
-  progress line per milestone to `PROGRESS.md` in its folder, so its status can be shown with its tokens (D157).
+  progress line per milestone to `PROGRESS.md` in its folder, so its status can be shown with its tokens (D157, §9.3).
 - **Return out**, fixed and short: `Finding` (one paragraph; for build steps: what was built), evidence (numbers,
   commands run, counts + first failure only), files touched, open questions, an ADR draft if the design changes.
 - **Ownership:** each agent writes only inside its own folder or `Touches:` (scope gate on the agent id). Only the
@@ -1130,6 +1136,41 @@ complete brief, so it can go to a subagent with nothing else to read.
   session folds the finding into PLAN.md and any ADR.
 - **Testing:** test-runner and reviewer agents (§9) run during and after each step; their returns are counts and
   findings, never full logs.
+
+### 9.3 Agent and lane status view (D177)
+What each running agent is doing, at a glance, like Claude Code's running subagent list with tokens underneath.
+- **Captured by the engine's hooks, never by Claude** (D150): one file per agent (§3.3, contract §3.8).
+  SubagentStart creates it (type, label from the Agent call's `description`/`name`, step, start time). Every
+  PreToolUse and PostToolUse fired inside the agent (`agent_id` in the input) sets `now` (the tool and its target:
+  the file path, or the command's first 60 characters), `lastEventAt`, the open-command time, adds to
+  `filesChanged`, and adds tokens read from its `subagents/agent<id>.jsonl` from a saved byte offset, deduped by
+  `message.id` (D50). SubagentStop marks it done with its final tokens; the usage ledger stays the record of
+  totals. Each agent's hooks write only its own file, so parallel agents never wait on one lock.
+- **`says`:** the agent's own latest `PROGRESS.md` line (D157), read from the folder its brief names. Missing is
+  fine; `now` comes from the hooks and is always true.
+- **Lanes** (D147, D153): `claude agents --json` lists lane sessions; each lane is a node in the tree with its own
+  agents, read from its worktree's `.rollcage/state/`. Local lanes are marked `local · free` (D131).
+- **Views, read-only, no model tokens:** the `agents` statusline chip while any agent runs (`agents 3 · 1 quiet ·
+  118k`, hideable by id, §12); the full tree from `/rollcage:status`, answered by the UserPromptSubmit hook with no
+  model turn the way `/later` is (D115; S0.2 confirms), or by a mod command where mods run; a live mod pane with
+  the same tree (D139). Without mods everything works the same, plainer. Init writes `refreshInterval: 2` with the
+  statusline, since its triggers go quiet while the main session waits on background agents.
+- **Quiet:** an agent with no tool call for `agents.quietAfter` minutes (default 5) shows amber `quiet Nm`; with a
+  command still open it reads `running command Nm`. Rollcage never stops an agent on a timer (R25).
+- **Kept:** the tree shows running agents and the current step's finished ones (`done`, or `ended · no finding`
+  when an agent vanished with no SubagentStop, E161); files go with session state (D152).
+- Mockup:
+  ```
+  [rollcage] agents · 3 running · 1 done · 118k tokens
+  ├ ● S2.3 builder       running 6m · 41k
+  │   now    Edit src/gates/scope.ts
+  │   says   red test seen failing, writing the gate
+  │   files  3 changed
+  ├ ● S2.4 test-runner   running 2m · 9k
+  │   now    Bash npm test -- scope
+  ├ ◌ S2.5 reviewer      quiet 7m · 22k
+  └ ✓ S0.6 docs          done 12m ago · 46k
+  ```
 
 ## 10. Usage and token tracking
 - Statusline: cost (list-price estimate, labelled as such), context %, cache state, 5-hour and 7-day plan limits.
@@ -1227,7 +1268,7 @@ every chip and message carries its verb or text, and `NO_COLOR` is respected (D1
   or Anthropic's marks (D69).
 - **Wordmark:** per-letter 24-bit gradient violet `#A78BFA` → blue `#60A5FA` → green `#34D399`. Fallbacks: 256
   colours → 16 colours → `NO_COLOR` → ASCII (`[rollcage]`, `[rollcage · advisory]`, `[rollcage · off]`: the words carry the state).
-- **Chips:** phase violet, test summary `✓ 12 passed` green / `✕ 1 failed` red (non-zero parts only, D111), sandbox green/amber, budget green→amber→red at 60/85%, `later N` neutral when notes are waiting (D115), neutral
+- **Chips:** phase violet, test summary `✓ 12 passed` green / `✕ 1 failed` red (non-zero parts only, D111), sandbox green/amber, budget green→amber→red at 60/85%, `later N` neutral when notes are waiting (D115), `agents 3 · 1 quiet · 118k` neutral while agents run, the quiet part amber (D177, tree in §9.3), neutral
   dim grey. Contrast checked on dark and light themes.
 - **Statusline** (signed off 2026-12-11, D111; two lines when wide, one when narrow; chips drop by priority):
   ```

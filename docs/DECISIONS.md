@@ -181,3 +181,4 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D174 · Build MVP first: the smallest set of steps that runs the whole workflow with every floor, full security and full standards (`Tier: mvp`); the rest are later increments, added as needed; the design stays complete.
 - D175 · Area 1 records the project's stakes; the pre-mortem marks causes that cost nothing at those stakes `n/a at these stakes`.
 - D176 · Every mid-build question and `[!]` is a planning miss, logged with its cause and shown in reports, retros and the postmortem against a target of zero.
+- D177 · Agent status: hooks record each agent's state, time, tokens, current tool and file, files changed and latest PROGRESS.md line; shown read-only in an `agents` chip, `/rollcage:status` and a mod pane; amber `quiet` after 5 min, never stopped.
