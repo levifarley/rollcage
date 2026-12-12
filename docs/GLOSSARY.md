@@ -27,6 +27,7 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Incident mode | The only way to work on a production machine: a human starts it with a reason, and tests never run there. |
 | Init | Setting Rollcage up in one project (writes `.rollcage/` and your local settings). |
 | Interview | The rounds of questions that settle a design before anything is built. |
+| Journey (`J<n>`) | One path a user takes through Rollcage, such as installing it or running a step, walked step by step in JOURNEYS.md. |
 | Lane | A separate Claude Code session doing one step in its own copy of the repo, so steps can run side by side. |
 | Ledger | The running record of tokens used, split by where they went. |
 | Lens | One angle the reviewer checks a change from, such as security or error handling. |
@@ -34,6 +35,7 @@ Plain words for the terms in the design. One line each; a new term gets its line
 | Mod | Optional code inside Claude Code's interface that only changes what you see; it never decides or blocks. |
 | Overnight queue | Approved routine steps that run on a local model while the machine is idle. |
 | Park | Set a step aside as blocked (`[!]`) so a batch can go on with the next one. |
+| Pause | Turning Rollcage's checks off for a while in one project; the safety floors stay on. |
 | Plan mode | Claude Code's mode where Claude can only read and plan, not change files. |
 | Postmortem | A look back after something went wrong: what happened, why, what changes. |
 | Practice candidate | A lesson from building Rollcage that might become a default for everyone (`docs/PRACTICES.md`). |

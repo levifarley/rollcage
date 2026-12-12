@@ -34,6 +34,10 @@ team clash, the solo developer wins for now; teammates can each install it (D124
 Defaults fit the **Pro plan's** usage limits; on Max you raise them in config. Terms are explained in
 [GLOSSARY.md](GLOSSARY.md).
 
+### Journeys (D144)
+Every path a user takes, from install to removal, is walked step by step in [JOURNEYS.md](JOURNEYS.md), with the
+requirements (`R<n>`) each one creates. Build steps name them in `Covers:` (D138).
+
 ### Core principle
 
 **Markdown advises, hooks enforce, scripts verify.**
@@ -210,6 +214,9 @@ step (a test checks every D-number is there).
 | D141 | **Capability-map amendments accepted as written** (owner, dialog, 2026-12-11): the small amendments from `docs/CAPABILITIES.md` Plan impact are recorded on their rows (D3, D7, D14, D18, D19, D22, D28, D35, D36, D40, D41, D50, D77, D98, D100, D114, D124, D125, D131); any that surprises the owner later comes back as a question. The map's new items go to the design-pass layers | ✅ |
 | D142 | **Who v0.1 is for** (owner, dialog, 2026-12-11; §1; area 1 of D135): the first user is a **solo developer** working on their own repo, at any skill level (D80). When solo and team needs clash, solo wins in v0.1. Teams still work through D124 (each teammate installs and runs `/rollcage`), with no team-only features (shared approvals, review roles, plan merge handling) until after v0.1. Defaults are **sized for the Pro plan**: budgets, batch sizes, checkpoints and lane counts fit Pro's five-hour and weekly limits, and users on Max raise them in config. Users with API billing (no `rate_limits`) fall back to per-step token budgets (D141 on D7/D14). The numbers come in the targets layer (area 9). *Assumed, not asked:* the team features listed as deferred; the API fallback reuses D141, with no second budget model. | ✅ |
 | D143 | **A plain-words glossary** (owner, dialog, 2026-12-11; §1; area 1 of D135): `docs/GLOSSARY.md` holds one plain line for each term the design uses, written by Claude and reviewed by the owner. A new term in DESIGN gets its line in the same step. Product side: `/rollcage:init`'s DESIGN template opens area 1 with a glossary the same way (Claude drafts, the user reviews it in the plan). *Assumed, not asked:* no test yet (a tier 0 check that each glossary term appears in DESIGN can be added in S1 if drift shows). | ✅ |
+| D144 | **Journeys file** (owner, dialog, 2026-12-11; §1, §7; area 2 of D135): `docs/JOURNEYS.md` walks every user path, J1–J20, from install to removal. Each journey gives its trigger, its numbered steps in the user's words, its requirements `R<n>` (numbered across the file, never reused) and one line of edge cases left for layer 5. Layers 3–4 add the part, contract and data to each step. A new journey or requirement is added in the same step that creates it. `/rollcage:init`'s DESIGN template points area 2 at the same file. *Assumed, not asked:* a separate file rather than a DESIGN section (it keeps DESIGN short, and the D138 parser reads one place); no format test yet (the D138 parser in S1 checks the ids); the first-session hint after install (J1); that an unattended batch keeps D32's clean context because each step runs as a fresh subagent (D121), so the main session needs no `/clear` between batch steps (J7). | ✅ |
+| D145 | **Small changes keep every gate** (owner, dialog, 2026-12-11; §7; clarifies D67): a small change gets a one-step plan, approved in one dialog. Every gate still applies: test-first (docs and config are already exempt, D44), the report, and `/clear` before the next step (D32). There is no size-based shortcut. | ✅ |
+| D146 | **Pause** (owner, dialog, 2026-12-11: "good catch. option 1"; §5.5; new journey J20): `/rollcage:pause "reason"` (human-only) stops every non-floor gate in this project until `/rollcage:resume` or the session ends. The floors keep running (secrets, sandbox, prod-host, budget at 100%, data-safety for production). The statusline shows an amber `paused` chip. The pause, its reason and its length go in the sprint report. *Assumed, not asked:* the pause is refused while a step is `[~]` (finish or park it first, so a step's evidence is never partly unchecked); `/clear` keeps the pause and a new session ends it; `/rollcage:resume` is not human-only (turning checks back on is always safe); at resume, files changed during the pause are listed as unchecked, and the next step's report names any it touches. | ✅ |
 
 ## 3. Architecture
 
@@ -576,7 +583,7 @@ becomes `complete` only after this (postmortem floor).
 ## 5. Human control
 
 ### 5.1 Human-only commands
-`/rollcage:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), `:remove` (D125), and the setup choices that weaken enforcement.
+`/rollcage:approve`, `:override`, `:promote` (incl. `--accept`, D57), `:integrate`, `:incident` (D66), `:remove` (D125), `:pause` (D146), and the setup choices that weaken enforcement.
 They are skills with model invocation disabled, and the UserPromptSubmit hook confirms they came from the user.
 Every session starts in plan mode (D88), so leaving it always takes a human plan approval.
 
@@ -609,6 +616,13 @@ always works and `doctor` warns on a collision:
 - `/status`, `/doctor`, `/later`.
 Nothing is detected from free text: no planning-intent wording, no typed approvals (D119). The user is steered by
 the plan's own prompts (every report ends with the next command) and by plan mode.
+
+### 5.5 Pause (D146)
+`/rollcage:pause "reason"` (human-only) turns off every gate except the floors in this project, for throwaway
+experimenting. It is refused while a step is `[~]`. It lasts until `/rollcage:resume` or the end of the session
+(`/clear` keeps it). An amber `paused` chip shows the whole time. At resume, Rollcage lists the files changed during
+the pause as unchecked, and the next step's report names any of them it touches. Every pause, with its reason and
+length, goes in the sprint report.
 
 ## 6. Adoption mode (existing projects)
 Running `/rollcage:init` in a project that already has code:
@@ -673,7 +687,7 @@ The standard way Rollcage plans anything non-trivial. It runs in plan mode.
 **No surprises, visible value (D67).** `/rollcage:setup` shows a one-screen tour of the workflow (interview →
 approve → small tested steps → retro) and why planning comes first. A full interview runs only for a new project,
 a feature of more than one step, a change to a recorded decision, or adoption; a small change gets a one-step plan
-with stated assumptions and approval. Rollcage says which case it chose and why, and the user can switch. Every
+with stated assumptions and approval in one dialog; every gate still applies (D145). Rollcage says which case it chose and why, and the user can switch. Every
 interview opens with a preview; the depth (quick: 1 round · standard · thorough) is suggested from the work's size:
 ```
 [rollcage] notice · plan: standard interview, ~3 rounds, ~10 questions, ~15 min, ~40k tokens

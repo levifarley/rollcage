@@ -3,6 +3,16 @@
 Decisions, tradeoffs, mistakes and lessons, newest first. Architecture-level decisions also get an ADR in
 `docs/adr/`.
 
+## 2026-12-11 — Design pass part 3: layer 2, journeys (D144–D146)
+- Owner chose to walk all journeys in one layer (19 drafted, the pause journey from round 1 made 20), small
+  changes with every gate and one dialog, and a pause with the floors kept on ("good catch. option 1").
+- Walking the batch journey (J7) found a gap: D32 needs `/clear` between steps, but nobody is there to type it.
+  D121 already resolves it (each batch step is a fresh subagent), recorded on D144.
+- Assumed, not asked: JOURNEYS.md as its own file; no format test yet (the D138 parser checks the ids in S1); the
+  first-session install hint; batch steps as fresh subagents; pause refused mid-step, kept by `/clear`, ended by
+  a new session, `/rollcage:resume` not human-only, files changed while paused listed as unchecked. Nothing
+  mirrored (product decisions).
+
 ## 2026-12-11 — Design pass part 2: layer 1, users and glossary (D142, D143)
 - Owner picked solo developers as the v0.1 tie-breaker, Pro-sized defaults and a Claude-drafted glossary the
   owner reviews in the plan; the glossary (45 terms) was approved with the plan.

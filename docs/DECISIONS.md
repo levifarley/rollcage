@@ -148,3 +148,6 @@ here, in order (`test/docs/decisions.test.ts`). When a decision changes, its lin
 - D141 · The capability map's small amendments are accepted as written on their rows; surprises come back as questions; its new items go to the design-pass layers.
 - D142 · v0.1 is for solo developers at any skill level (solo wins a clash; teams via D124, no team-only features yet); defaults sized for Pro limits, raised in config.
 - D143 · docs/GLOSSARY.md: one plain line per design term, Claude drafts and the owner reviews; a new term gets its line in the same step; init's template does the same.
+- D144 · docs/JOURNEYS.md walks every user path (J1–J20): trigger, steps, R<n> requirements (never reused), edge cases for layer 5; parts/contracts/data added in layers 3–4.
+- D145 · A small change is a one-step plan approved in one dialog; every gate still applies (test-first with D44's exemptions, report, /clear); no size-based shortcut.
+- D146 · /rollcage:pause "reason" (human-only) stops non-floor gates until /rollcage:resume or session end; floors stay; amber chip; logged; refused mid-step.
